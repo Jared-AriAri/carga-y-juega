@@ -1,0 +1,243 @@
+import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useLocation, useNavigate } from 'react-router-dom';
+import {
+    User,
+    LogOut,
+    Menu,
+    X,
+    ChevronDown,
+    Fuel,
+    Gamepad2,
+    Trophy,
+    MapPin,
+    Phone,
+    LogIn,
+    ShieldCheck,
+    Gift
+} from 'lucide-react';
+import { useAuth } from '../../../context/AuthContext';
+import { AuthModal } from '../../auth/AuthModal';
+
+export const Navbar = () => {
+    const { user, signOut } = useAuth();
+    const [isScrolled, setIsScrolled] = useState(false);
+    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+    const [isProfileOpen, setIsProfileOpen] = useState(false);
+    const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+
+    const location = useLocation();
+    const navigate = useNavigate();
+
+    useEffect(() => {
+        const handleScroll = () => setIsScrolled(window.scrollY > 20);
+        window.addEventListener('scroll', handleScroll);
+        return () => window.removeEventListener('scroll', handleScroll);
+    }, []);
+
+    const navLinks = [
+        { name: 'Inicio', href: 'hero', icon: Fuel },
+        { name: 'Juegos', href: 'juegos', icon: Gamepad2 },
+        { name: 'Premios', href: 'premios', icon: Trophy },
+        { name: 'Estaciones', href: 'mapa', icon: MapPin },
+        { name: 'Contacto', href: 'contacto', icon: Phone },
+    ];
+
+    const handleNavigation = (id: string) => {
+        setIsMobileMenuOpen(false);
+        setIsProfileOpen(false);
+
+        if (location.pathname !== '/') {
+            navigate(`/#${id}`);
+            return;
+        }
+
+        const element = document.getElementById(id);
+        if (element) {
+            element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            window.history.replaceState(null, '', `/#${id}`);
+        }
+    };
+
+    const handleSignOut = async () => {
+        setIsProfileOpen(false);
+        setIsMobileMenuOpen(false);
+        await signOut();
+        navigate('/');
+    };
+
+    return (
+        <>
+            <nav className={`fixed top-0 left-0 right-0 z-[100] transition-all duration-500 ${isScrolled
+                ? 'bg-[#006847]/95 backdrop-blur-md py-3 shadow-2xl border-b border-white/10'
+                : 'bg-transparent py-6'
+                }`}>
+                <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
+                    <button
+                        onClick={() => handleNavigation('hero')}
+                        className="flex items-center gap-3 group border-none bg-transparent outline-none p-0 focus:outline-none cursor-pointer"
+                    >
+                        <div className="bg-white p-2 rounded-xl shadow-lg group-hover:rotate-12 transition-transform duration-300">
+                            <Fuel className="text-[#006847] w-7 h-7" />
+                        </div>
+                        <div className="flex flex-col text-left">
+                            <span className="text-white font-black text-2xl tracking-tighter leading-none uppercase">PEMEX</span>
+                            <span className="text-[10px] text-white/70 font-bold uppercase tracking-widest leading-none">Activations</span>
+                        </div>
+                    </button>
+
+                    <div className="hidden lg:flex items-center gap-1 bg-black/10 p-1 rounded-2xl border border-white/5">
+                        {navLinks.map((link) => (
+                            <button
+                                key={link.name}
+                                onClick={() => handleNavigation(link.href)}
+                                className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-black text-white/80 hover:text-white hover:bg-white/10 transition-all uppercase tracking-tight border-none bg-transparent cursor-pointer focus:outline-none"
+                            >
+                                <link.icon className="w-4 h-4 text-[#EE3D43]" />
+                                {link.name}
+                            </button>
+                        ))}
+                    </div>
+
+                    <div className="flex items-center gap-4">
+                        {user ? (
+                            <div className="relative">
+                                <button
+                                    onClick={() => setIsProfileOpen(!isProfileOpen)}
+                                    className="flex items-center gap-3 p-1.5 pr-4 rounded-2xl bg-white/10 border border-white/20 hover:bg-white/20 transition-all focus:outline-none cursor-pointer"
+                                >
+                                    <div className="relative w-10 h-10 rounded-xl overflow-hidden border-2 border-[#EE3D43] bg-white/20 flex items-center justify-center">
+                                        {user?.avatar_url ? (
+                                            <img src={user.avatar_url} alt="" className="w-full h-full object-cover" />
+                                        ) : (
+                                            <User className="text-white w-5 h-5" />
+                                        )}
+                                    </div>
+                                    <div className="hidden md:block text-left">
+                                        <p className="text-[11px] font-black text-white uppercase leading-none truncate max-w-[120px]">
+                                            {user.full_name || 'Socio'}
+                                        </p>
+                                    </div>
+                                    <ChevronDown className={`w-4 h-4 text-white/70 transition-transform duration-300 ${isProfileOpen ? 'rotate-180' : ''}`} />
+                                </button>
+
+                                <AnimatePresence>
+                                    {isProfileOpen && (
+                                        <motion.div
+                                            initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                                            exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                                            className="absolute right-0 mt-3 w-72 bg-white rounded-[2.5rem] shadow-2xl border border-gray-100 overflow-hidden py-4"
+                                        >
+                                            <div className="px-2 space-y-1">
+                                                <ProfileMenuItem icon={User} label="Mi Perfil" onClick={() => navigate('/perfil')} />
+                                                <ProfileMenuItem icon={Gift} label="Mis Premios" onClick={() => navigate('/premios')} />
+                                                <ProfileMenuItem icon={Gamepad2} label="Jugar" onClick={() => handleNavigation('juegos')} />
+
+                                                {user.role === 'admin' && (
+                                                    <>
+                                                        <div className="h-px bg-gray-100 my-2 mx-4" />
+                                                        <ProfileMenuItem
+                                                            icon={ShieldCheck}
+                                                            label="Administrar Activaciones"
+                                                            variant="admin"
+                                                            onClick={() => navigate('/admin')}
+                                                        />
+                                                    </>
+                                                )}
+
+                                                <div className="h-px bg-gray-100 my-2 mx-4" />
+                                                <ProfileMenuItem
+                                                    icon={LogOut}
+                                                    label="Cerrar Sesión"
+                                                    variant="danger"
+                                                    onClick={handleSignOut}
+                                                />
+                                            </div>
+                                        </motion.div>
+                                    )}
+                                </AnimatePresence>
+                            </div>
+                        ) : (
+                            <button
+                                onClick={() => setIsAuthModalOpen(true)}
+                                className="flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#EE3D43] text-white font-black text-sm uppercase tracking-widest hover:bg-red-700 hover:scale-105 transition-all shadow-lg shadow-red-600/20 cursor-pointer border-none focus:outline-none"
+                            >
+                                <LogIn className="w-5 h-5" />
+                                Iniciar Sesión
+                            </button>
+                        )}
+
+                        <button
+                            className="lg:hidden p-2 text-white hover:bg-white/10 rounded-xl transition-colors bg-transparent border-none focus:outline-none cursor-pointer"
+                            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                        >
+                            {isMobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
+                        </button>
+                    </div>
+                </div>
+
+                <AnimatePresence>
+                    {isMobileMenuOpen && (
+                        <motion.div
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: 'auto' }}
+                            exit={{ opacity: 0, height: 0 }}
+                            className="lg:hidden bg-[#006847] border-t border-white/10 overflow-hidden shadow-2xl"
+                        >
+                            <div className="p-6 space-y-2">
+                                {navLinks.map((link) => (
+                                    <button
+                                        key={link.name}
+                                        onClick={() => handleNavigation(link.href)}
+                                        className="flex w-full items-center gap-4 py-4 px-4 rounded-2xl font-black text-white hover:bg-white/10 transition-all text-xl border-none bg-transparent text-left focus:outline-none cursor-pointer"
+                                    >
+                                        <link.icon className="w-6 h-6 text-[#EE3D43]" />
+                                        {link.name}
+                                    </button>
+                                ))}
+
+                                {!user && (
+                                    <button
+                                        onClick={() => setIsAuthModalOpen(true)}
+                                        className="flex w-full items-center gap-4 py-4 px-4 rounded-2xl font-black text-[#EE3D43] bg-white transition-all text-xl border-none mt-4 focus:outline-none cursor-pointer"
+                                    >
+                                        <LogIn className="w-6 h-6" />
+                                        Iniciar Sesión
+                                    </button>
+                                )}
+                            </div>
+                        </motion.div>
+                    )}
+                </AnimatePresence>
+            </nav>
+
+            <AuthModal
+                isOpen={isAuthModalOpen}
+                onClose={() => setIsAuthModalOpen(false)}
+            />
+        </>
+    );
+};
+
+const ProfileMenuItem = ({ icon: Icon, label, variant = "default", onClick }: any) => {
+    const getVariantStyles = () => {
+        switch (variant) {
+            case 'danger': return 'text-red-600 hover:bg-red-50';
+            case 'admin': return 'text-[#006847] hover:bg-[#006847]/5';
+            default: return 'text-gray-700 hover:bg-gray-50';
+        }
+    };
+
+    return (
+        <button
+            onClick={onClick}
+            className={`w-full flex items-center justify-between px-4 py-3 rounded-xl transition-all border-none bg-transparent cursor-pointer focus:outline-none ${getVariantStyles()}`}
+        >
+            <div className="flex items-center gap-3">
+                <Icon className="w-5 h-5" />
+                <span className="font-black text-sm uppercase tracking-tight">{label}</span>
+            </div>
+        </button>
+    );
+};
