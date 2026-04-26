@@ -19,6 +19,7 @@ export const useRewards = () => {
                     redeemed_at,
                     created_at,
                     expires_at,
+                    code,
                     rewards_catalog!reward_id (
                         title,
                         description,

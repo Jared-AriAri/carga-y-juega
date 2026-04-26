@@ -30,13 +30,45 @@ export const useAdminData = () => {
         }
     };
 
-    const redeemReward = async (id: string) => {
-        const { error } = await supabase
-            .from('user_rewards')
-            .update({ redeemed: true, redeemed_at: new Date().toISOString() })
-            .eq('id', id);
-        if (!error) fetchData();
-        return { success: !error };
+    const redeemReward = async (inputCode: string) => {
+        try {
+            const { data: reward, error: findError } = await supabase
+                .from('user_rewards')
+                .select(`
+                    id, 
+                    rewards_catalog!reward_id (title)
+                `)
+                .eq('code', inputCode)
+                .eq('redeemed', false)
+                .single();
+
+            if (findError || !reward) {
+                return { success: false, error: 'CÓDIGO INVÁLIDO O YA CANJEADO' };
+            }
+
+            const { error: updateError } = await supabase
+                .from('user_rewards')
+                .update({
+                    redeemed: true,
+                    redeemed_at: new Date().toISOString()
+                })
+                .eq('id', reward.id);
+
+            if (updateError) throw updateError;
+
+            await fetchData();
+
+            return {
+                success: true,
+                prizeName: Array.isArray(reward.rewards_catalog) 
+                    ? reward.rewards_catalog[0]?.title 
+                    : (reward.rewards_catalog as any)?.title
+            };
+
+        } catch (error) {
+            console.error(error);
+            return { success: false, error: 'ERROR AL PROCESAR EL CANJE' };
+        }
     };
 
     const toggleUserAdmin = async (id: string, isAdmin: boolean) => {

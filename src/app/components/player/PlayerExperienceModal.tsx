@@ -118,18 +118,21 @@ export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({ is
                     .insert({
                         user_id: user.id,
                         reward_id: rewardData.id,
+                        code: rewardData.code,
                         expires_at: expiresAt.toISOString(),
                         redeemed: false
                     })
                     .select()
                     .single()
 
+                if (rewardError) throw rewardError
+
                 setWonPrize({
-                    id: userReward?.id || sessionId,
+                    id: userReward.id,
                     code: rewardData.code || 'PROMO2024',
                     prizeName: rewardData.title || rewardData.name,
                     expiresAt: expiresAt.toISOString(),
-                    instructions: rewardData.instructions || rewardData.description || 'Presenta este código en caja.',
+                    instructions: rewardData.description || rewardData.instructions || 'Presenta este código en caja.',
                     image_url: rewardData.image_url,
                     game_session_id: sessionId
                 })
