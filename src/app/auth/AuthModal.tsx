@@ -11,6 +11,7 @@ import {
     AlertCircle,
     CheckCircle2,
     Loader2,
+    Phone
 } from 'lucide-react';
 
 interface AuthModalProps {
@@ -30,7 +31,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
     const [formData, setFormData] = useState({
         email: '',
         password: '',
-        fullName: ''
+        fullName: '',
+        phone: ''
     });
 
     useEffect(() => {
@@ -39,7 +41,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                 setMode('login');
                 setStatus(null);
                 setErrors([]);
-                setFormData({ email: '', password: '', fullName: '' });
+                setFormData({ email: '', password: '', fullName: '', phone: '' });
             }, 300);
         }
     }, [isOpen]);
@@ -58,7 +60,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
         setErrors([]);
 
         const missingFields = [];
-        if (mode === 'register' && !formData.fullName) missingFields.push('fullName');
+        if (mode === 'register') {
+            if (!formData.fullName) missingFields.push('fullName');
+            if (formData.phone.length !== 10) {
+                setLoading(false);
+                triggerError('EL TELÉFONO DEBE TENER 10 DÍGITOS', ['phone']);
+                return;
+            }
+        }
         if (!formData.email) missingFields.push('email');
         if (mode !== 'recovery' && !formData.password) missingFields.push('password');
 
@@ -80,7 +89,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                 const { data, error } = await supabase.auth.signUp({
                     email: formData.email,
                     password: formData.password,
-                    options: { data: { full_name: formData.fullName } }
+                    options: {
+                        data: {
+                            full_name: formData.fullName,
+                            phone: formData.phone
+                        }
+                    }
                 });
                 if (error) throw error;
                 if (data.user) onClose();
@@ -96,8 +110,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
         }
     };
 
+    const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const val = e.target.value.replace(/\D/g, '').slice(0, 10);
+        setFormData({ ...formData, phone: val });
+    };
+
     const inputClasses = (field: string) => `
-        w-full pl-14 pr-6 py-5 rounded-[1.5rem] outline-none transition-all font-bold text-sm uppercase placeholder:text-gray-300 border-2
+        w-full pl-14 pr-6 py-5 rounded-[2rem] outline-none transition-all font-bold text-sm uppercase placeholder:text-gray-300 border-2
         ${errors.includes(field)
             ? 'bg-red-50 border-red-200 text-red-900 focus:border-red-400'
             : 'bg-gray-50 border-transparent focus:border-[#006847] focus:bg-white text-gray-900'}
@@ -137,7 +156,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                             <div className="flex flex-col items-center mb-10">
                                 <motion.div
                                     whileHover={{ rotate: 15, scale: 1.1 }}
-                                    className="w-20 h-20 bg-[#006847] rounded-[2rem] flex items-center justify-center mb-6 shadow-2xl shadow-[#006847]/30"
+                                    className="w-20 h-20 bg-[#006847] rounded-[2.2rem] flex items-center justify-center mb-6 shadow-2xl shadow-[#006847]/30"
                                 >
                                     <Fuel className="w-10 h-10 text-white" />
                                 </motion.div>
@@ -154,16 +173,33 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                             <form onSubmit={handleSubmit} noValidate className="space-y-4">
                                 <AnimatePresence mode="popLayout">
                                     {mode === 'register' && (
-                                        <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }} className="relative group">
-                                            <User className={`absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 transition-colors ${errors.includes('fullName') ? 'text-red-400' : 'text-gray-400 group-focus-within:text-[#006847]'}`} />
-                                            <input
-                                                type="text"
-                                                placeholder="NOMBRE COMPLETO"
-                                                className={inputClasses('fullName')}
-                                                value={formData.fullName}
-                                                onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                                            />
-                                        </motion.div>
+                                        <>
+                                            <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }} className="relative group">
+                                                <User className={`absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 transition-colors ${errors.includes('fullName') ? 'text-red-400' : 'text-gray-400 group-focus-within:text-[#006847]'}`} />
+                                                <input
+                                                    type="text"
+                                                    placeholder="NOMBRE COMPLETO"
+                                                    className={inputClasses('fullName')}
+                                                    value={formData.fullName}
+                                                    onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                                                />
+                                            </motion.div>
+
+                                            <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }} className="relative group">
+                                                <Phone className={`absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 transition-colors ${errors.includes('phone') ? 'text-red-400' : 'text-gray-400 group-focus-within:text-[#006847]'}`} />
+                                                <input
+                                                    type="tel"
+                                                    maxLength={10}
+                                                    placeholder="TELÉFONO (10 DÍGITOS)"
+                                                    className={inputClasses('phone')}
+                                                    value={formData.phone}
+                                                    onChange={handlePhoneChange}
+                                                />
+                                                <span className="absolute right-6 top-1/2 -translate-y-1/2 text-[9px] font-black text-gray-300">
+                                                    {formData.phone.length}/10
+                                                </span>
+                                            </motion.div>
+                                        </>
                                     )}
                                 </AnimatePresence>
 

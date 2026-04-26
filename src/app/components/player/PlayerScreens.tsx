@@ -1,0 +1,5 @@
+export { default as WelcomeScreen } from './screens/WelcomeScreen'
+export { default as ResultWonScreen } from './screens/ResultWonScreen'
+export { default as ResultLostScreen } from './screens/ResultLostScreen'
+export { default as PrizeScreen } from './screens/PrizeScreen'
+export { default as ConfirmationScreen } from './screens/ConfirmationScreen'

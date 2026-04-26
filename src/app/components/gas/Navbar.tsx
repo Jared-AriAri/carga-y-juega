@@ -14,17 +14,56 @@ import {
     Phone,
     LogIn,
     ShieldCheck,
-    Gift
+    Gift,
+    Loader2
 } from 'lucide-react';
 import { useAuth } from '../../../context/AuthContext';
 import { AuthModal } from '../../auth/AuthModal';
+import { ProfileModal } from '../../components/profile/ProfileModal';
+import { RewardsModal } from '../profile/RewardsModal';
+import { PlayerExperienceModal } from '../player/PlayerExperienceModal';
+import { AdminActivationsModal } from '../admin/AdminActivationsModal';
+
+const ProfileMenuItem = ({ icon: Icon, label, variant = "default", onClick }: any) => {
+    const getVariantStyles = () => {
+        switch (variant) {
+            case 'danger': return 'text-red-600 hover:bg-red-50';
+            case 'admin': return 'text-[#006847] hover:bg-[#006847]/5';
+            default: return 'text-gray-700 hover:bg-gray-50';
+        }
+    };
+
+    const getIconStyles = () => {
+        switch (variant) {
+            case 'danger': return 'text-red-500';
+            case 'admin': return 'text-[#006847]';
+            default: return 'text-gray-400';
+        }
+    };
+
+    return (
+        <button
+            onClick={onClick}
+            className={`w-full flex items-center justify-start gap-3 px-6 py-4 transition-all border-none bg-transparent cursor-pointer focus:outline-none ${getVariantStyles()}`}
+        >
+            <Icon className={`w-5 h-5 flex-shrink-0 ${getIconStyles()}`} />
+            <span className="font-black text-[11px] uppercase tracking-tighter leading-none text-left">
+                {label}
+            </span>
+        </button>
+    );
+};
 
 export const Navbar = () => {
-    const { user, signOut } = useAuth();
+    const { user, loading, signOut } = useAuth();
     const [isScrolled, setIsScrolled] = useState(false);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [isProfileOpen, setIsProfileOpen] = useState(false);
     const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+    const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+    const [isRewardsModalOpen, setIsRewardsModalOpen] = useState(false);
+    const [isGameModalOpen, setIsGameModalOpen] = useState(false);
+    const [isAdminModalOpen, setIsAdminModalOpen] = useState(false);
 
     const location = useLocation();
     const navigate = useNavigate();
@@ -37,25 +76,34 @@ export const Navbar = () => {
 
     const navLinks = [
         { name: 'Inicio', href: 'hero', icon: Fuel },
-        { name: 'Juegos', href: 'juegos', icon: Gamepad2 },
+        { name: 'Jugar', type: 'modal', icon: Gamepad2 },
         { name: 'Premios', href: 'premios', icon: Trophy },
         { name: 'Estaciones', href: 'mapa', icon: MapPin },
         { name: 'Contacto', href: 'contacto', icon: Phone },
     ];
 
-    const handleNavigation = (id: string) => {
+    const handleNavigation = (link: any) => {
         setIsMobileMenuOpen(false);
         setIsProfileOpen(false);
 
-        if (location.pathname !== '/') {
-            navigate(`/#${id}`);
+        if (link.type === 'modal') {
+            if (!user) {
+                setIsAuthModalOpen(true);
+            } else {
+                setIsGameModalOpen(true);
+            }
             return;
         }
 
-        const element = document.getElementById(id);
+        if (location.pathname !== '/') {
+            navigate(`/#${link.href}`);
+            return;
+        }
+
+        const element = document.getElementById(link.href);
         if (element) {
             element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            window.history.replaceState(null, '', `/#${id}`);
+            window.history.replaceState(null, '', `/#${link.href}`);
         }
     };
 
@@ -74,7 +122,7 @@ export const Navbar = () => {
                 }`}>
                 <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
                     <button
-                        onClick={() => handleNavigation('hero')}
+                        onClick={() => navigate('/')}
                         className="flex items-center gap-3 group border-none bg-transparent outline-none p-0 focus:outline-none cursor-pointer"
                     >
                         <div className="bg-white p-2 rounded-xl shadow-lg group-hover:rotate-12 transition-transform duration-300">
@@ -90,17 +138,21 @@ export const Navbar = () => {
                         {navLinks.map((link) => (
                             <button
                                 key={link.name}
-                                onClick={() => handleNavigation(link.href)}
+                                onClick={() => handleNavigation(link)}
                                 className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-black text-white/80 hover:text-white hover:bg-white/10 transition-all uppercase tracking-tight border-none bg-transparent cursor-pointer focus:outline-none"
                             >
-                                <link.icon className="w-4 h-4 text-[#EE3D43]" />
+                                <link.icon className={`w-4 h-4 ${link.type === 'modal' ? 'text-yellow-400 animate-pulse' : 'text-[#EE3D43]'}`} />
                                 {link.name}
                             </button>
                         ))}
                     </div>
 
                     <div className="flex items-center gap-4">
-                        {user ? (
+                        {loading ? (
+                            <div className="w-10 h-10 flex items-center justify-center">
+                                <Loader2 className="w-5 h-5 text-white animate-spin opacity-20" />
+                            </div>
+                        ) : user ? (
                             <div className="relative">
                                 <button
                                     onClick={() => setIsProfileOpen(!isProfileOpen)}
@@ -127,26 +179,50 @@ export const Navbar = () => {
                                             initial={{ opacity: 0, y: 10, scale: 0.95 }}
                                             animate={{ opacity: 1, y: 0, scale: 1 }}
                                             exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                                            className="absolute right-0 mt-3 w-72 bg-white rounded-[2.5rem] shadow-2xl border border-gray-100 overflow-hidden py-4"
+                                            className="absolute right-0 mt-3 w-72 bg-white rounded-[2.8rem] shadow-2xl border border-gray-100 overflow-hidden py-4"
                                         >
-                                            <div className="px-2 space-y-1">
-                                                <ProfileMenuItem icon={User} label="Mi Perfil" onClick={() => navigate('/perfil')} />
-                                                <ProfileMenuItem icon={Gift} label="Mis Premios" onClick={() => navigate('/premios')} />
-                                                <ProfileMenuItem icon={Gamepad2} label="Jugar" onClick={() => handleNavigation('juegos')} />
+                                            <div className="px-2">
+                                                <ProfileMenuItem
+                                                    icon={User}
+                                                    label="Mi Perfil"
+                                                    onClick={() => {
+                                                        setIsProfileOpen(false);
+                                                        setIsProfileModalOpen(true);
+                                                    }}
+                                                />
+                                                <ProfileMenuItem
+                                                    icon={Gift}
+                                                    label="Mis Premios"
+                                                    onClick={() => {
+                                                        setIsProfileOpen(false);
+                                                        setIsRewardsModalOpen(true);
+                                                    }}
+                                                />
+                                                <ProfileMenuItem
+                                                    icon={Gamepad2}
+                                                    label="Jugar Ahora"
+                                                    onClick={() => {
+                                                        setIsProfileOpen(false);
+                                                        setIsGameModalOpen(true);
+                                                    }}
+                                                />
 
                                                 {user.role === 'admin' && (
                                                     <>
-                                                        <div className="h-px bg-gray-100 my-2 mx-4" />
+                                                        <div className="h-px bg-gray-100 my-2 mx-6" />
                                                         <ProfileMenuItem
                                                             icon={ShieldCheck}
-                                                            label="Administrar Activaciones"
+                                                            label="Panel Admin"
                                                             variant="admin"
-                                                            onClick={() => navigate('/admin')}
+                                                            onClick={() => {
+                                                                setIsProfileOpen(false);
+                                                                setIsAdminModalOpen(true);
+                                                            }}
                                                         />
                                                     </>
                                                 )}
 
-                                                <div className="h-px bg-gray-100 my-2 mx-4" />
+                                                <div className="h-px bg-gray-100 my-2 mx-6" />
                                                 <ProfileMenuItem
                                                     icon={LogOut}
                                                     label="Cerrar Sesión"
@@ -189,7 +265,7 @@ export const Navbar = () => {
                                 {navLinks.map((link) => (
                                     <button
                                         key={link.name}
-                                        onClick={() => handleNavigation(link.href)}
+                                        onClick={() => handleNavigation(link)}
                                         className="flex w-full items-center gap-4 py-4 px-4 rounded-2xl font-black text-white hover:bg-white/10 transition-all text-xl border-none bg-transparent text-left focus:outline-none cursor-pointer"
                                     >
                                         <link.icon className="w-6 h-6 text-[#EE3D43]" />
@@ -197,7 +273,7 @@ export const Navbar = () => {
                                     </button>
                                 ))}
 
-                                {!user && (
+                                {!user && !loading && (
                                     <button
                                         onClick={() => setIsAuthModalOpen(true)}
                                         className="flex w-full items-center gap-4 py-4 px-4 rounded-2xl font-black text-[#EE3D43] bg-white transition-all text-xl border-none mt-4 focus:outline-none cursor-pointer"
@@ -216,28 +292,26 @@ export const Navbar = () => {
                 isOpen={isAuthModalOpen}
                 onClose={() => setIsAuthModalOpen(false)}
             />
+
+            <ProfileModal
+                isOpen={isProfileModalOpen}
+                onClose={() => setIsProfileModalOpen(false)}
+            />
+
+            <RewardsModal
+                isOpen={isRewardsModalOpen}
+                onClose={() => setIsRewardsModalOpen(false)}
+            />
+
+            <PlayerExperienceModal
+                isOpen={isGameModalOpen}
+                onClose={() => setIsGameModalOpen(false)}
+            />
+
+            <AdminActivationsModal
+                isOpen={isAdminModalOpen}
+                onClose={() => setIsAdminModalOpen(false)}
+            />
         </>
-    );
-};
-
-const ProfileMenuItem = ({ icon: Icon, label, variant = "default", onClick }: any) => {
-    const getVariantStyles = () => {
-        switch (variant) {
-            case 'danger': return 'text-red-600 hover:bg-red-50';
-            case 'admin': return 'text-[#006847] hover:bg-[#006847]/5';
-            default: return 'text-gray-700 hover:bg-gray-50';
-        }
-    };
-
-    return (
-        <button
-            onClick={onClick}
-            className={`w-full flex items-center justify-between px-4 py-3 rounded-xl transition-all border-none bg-transparent cursor-pointer focus:outline-none ${getVariantStyles()}`}
-        >
-            <div className="flex items-center gap-3">
-                <Icon className="w-5 h-5" />
-                <span className="font-black text-sm uppercase tracking-tight">{label}</span>
-            </div>
-        </button>
     );
 };

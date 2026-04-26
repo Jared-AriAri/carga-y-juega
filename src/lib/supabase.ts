@@ -8,25 +8,25 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
 export const getMyProfile = async () => {
     try {
-        const { data: { user }, error: authError } = await supabase.auth.getUser();
-        if (authError || !user) return null;
+        const { data: { user: authUser }, error: authError } = await supabase.auth.getUser();
+        if (authError || !authUser) return null;
 
         const { data: profile, error: profileError } = await supabase
             .from('profiles')
             .select('*')
-            .eq('id', user.id)
+            .eq('id', authUser.id)
             .single();
 
-        if (profileError || !profile) {
-            return {
-                id: user.id,
-                full_name: user.user_metadata?.full_name || 'Socio',
-                avatar_url: user.user_metadata?.avatar_url || null,
-                role: 'client'
-            };
-        }
-
-        return profile;
+        return {
+            id: authUser.id,
+            email: profile?.email || authUser.email,
+            created_at: authUser.created_at,
+            full_name: profile?.full_name || authUser.user_metadata?.full_name || 'Socio',
+            phone: profile?.phone || authUser.user_metadata?.phone || null,
+            avatar_url: profile?.avatar_url || null,
+            role: profile?.role || 'cliente',
+            updated_at: profile?.updated_at || null
+        };
     } catch (e) {
         return null;
     }

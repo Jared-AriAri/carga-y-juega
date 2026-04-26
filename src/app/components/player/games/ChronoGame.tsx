@@ -1,0 +1,193 @@
+import React, { useEffect, useRef, useState, useCallback, memo } from 'react'
+import { Timer, Activity } from 'lucide-react'
+import { motion } from 'framer-motion'
+import { useGameTurn } from './useGameTurn'
+
+interface ChronoGameProps {
+    gameId: string;
+    userId: string;
+    sessionId: string;
+    onFinish: (result?: any) => void;
+    primaryColor: string;
+    secondaryColor: string;
+    difficulty?: 'facil' | 'media' | 'dificil';
+}
+
+export const ChronoGame = memo(function ChronoGame({
+    gameId,
+    userId,
+    sessionId,
+    onFinish,
+    primaryColor,
+    secondaryColor,
+    difficulty = 'media'
+}: ChronoGameProps) {
+    const [phase, setPhase] = useState<'ready' | 'running' | 'stopped'>('ready')
+    const [displayTime, setDisplayTime] = useState(0)
+    const [resultState, setResultState] = useState<'idle' | 'success' | 'fail'>('idle')
+
+    const { playTurn, submitting, serverError } = useGameTurn(gameId, userId)
+
+    const isHard = difficulty === 'dificil'
+    const isMedium = difficulty === 'media'
+
+    const [targetTime] = useState(() => {
+        const min = 4
+        const max = 8
+        if (isHard) return parseFloat((Math.random() * (max - min) + min).toFixed(3))
+        return Math.floor(Math.random() * (max - min + 1) + min)
+    })
+
+    const tolerance = isHard ? 0.010 : isMedium ? 0.05 : 0.40
+
+    const startRef = useRef(0)
+    const reqRef = useRef<number | null>(null)
+
+    const updateTimer = useCallback(() => {
+        setDisplayTime((Date.now() - startRef.current) / 1000)
+        reqRef.current = requestAnimationFrame(updateTimer)
+    }, [])
+
+    const handleStart = () => {
+        if (submitting || !sessionId) return
+        setPhase('running')
+        setDisplayTime(0)
+        setResultState('idle')
+        startRef.current = Date.now()
+        reqRef.current = requestAnimationFrame(updateTimer)
+    }
+
+    const handleStop = async () => {
+        if (reqRef.current) {
+            cancelAnimationFrame(reqRef.current)
+            reqRef.current = null
+        }
+
+        const finalTime = (Date.now() - startRef.current) / 1000
+        const diff = Math.abs(finalTime - targetTime)
+        const isWin = diff <= tolerance
+
+        setDisplayTime(finalTime)
+        setPhase('stopped')
+        setResultState(isWin ? 'success' : 'fail')
+
+        if (!isWin) {
+            setTimeout(() => onFinish({ success: true, won: false }), 2000)
+            return
+        }
+
+        try {
+            const result = await playTurn(difficulty, sessionId)
+            setTimeout(() => onFinish(result), 2500)
+        } catch (err) {
+            console.error(err)
+            onFinish({ success: false, won: false })
+        }
+    }
+
+    useEffect(() => {
+        return () => {
+            if (reqRef.current) cancelAnimationFrame(reqRef.current)
+        }
+    }, [])
+
+    const progress = Math.min(displayTime / targetTime, 1)
+    const dashArray = 565.48
+    const dashOffset = dashArray - (progress * dashArray)
+
+    const strokeColor = phase === 'stopped'
+        ? (resultState === 'success' ? '#10B981' : '#EF4444')
+        : primaryColor
+
+    return (
+        <div className="flex-1 flex flex-col items-center justify-center p-6 w-full max-w-sm mx-auto">
+            <div className="mb-6 text-center">
+                <div className="flex items-center justify-center gap-2 mb-2">
+                    <Activity className="w-4 h-4" style={{ color: primaryColor }} />
+                    <span className="text-[10px] font-black uppercase tracking-[0.3em] text-gray-400">
+                        Prueba de Precisión
+                    </span>
+                </div>
+                <h2 className="text-2xl font-black italic text-gray-900 uppercase tracking-tighter">
+                    Crono <span style={{ color: primaryColor }}>Master</span>
+                </h2>
+            </div>
+
+            {serverError && (
+                <div className="mb-4 w-full rounded-xl border border-red-500/20 bg-red-50 px-4 py-2 text-[10px] font-black text-red-600 text-center uppercase tracking-widest leading-tight">
+                    {serverError}
+                </div>
+            )}
+
+            <div className="relative flex h-60 w-60 items-center justify-center mb-8">
+                <svg viewBox="0 0 200 200" className="absolute inset-0 h-full w-full rotate-[-90deg]">
+                    <circle cx="100" cy="100" r="90" fill="none" stroke="rgba(0,0,0,0.03)" strokeWidth="12" />
+                    <circle
+                        cx="100" cy="100" r="90" fill="none"
+                        stroke={strokeColor}
+                        strokeWidth="12"
+                        strokeDasharray={dashArray}
+                        strokeDashoffset={dashOffset}
+                        strokeLinecap="round"
+                        className={phase === 'running' ? '' : 'transition-all duration-500 ease-out'}
+                    />
+                </svg>
+
+                <div className="relative z-10 flex flex-col items-center justify-center">
+                    <div className="font-mono text-5xl font-black italic tracking-tighter text-gray-900">
+                        {displayTime.toFixed(isHard ? 3 : 2)}
+                        <span className="ml-1 text-lg not-italic opacity-30">s</span>
+                    </div>
+
+                    <div className="mt-4 flex flex-col items-center rounded-2xl px-4 py-2 bg-gray-50 border border-gray-100 shadow-sm">
+                        <span className="text-[8px] font-black uppercase tracking-widest opacity-40 text-gray-900">Objetivo</span>
+                        <span className="text-sm font-black text-gray-900">
+                            {isHard ? targetTime.toFixed(3) : targetTime.toFixed(2)}s
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div className="w-full space-y-4">
+                {phase === 'ready' && (
+                    <button
+                        onClick={handleStart}
+                        disabled={submitting}
+                        className="h-20 w-full rounded-[2rem] text-lg font-black uppercase italic tracking-widest text-white shadow-lg transition-all active:scale-95 border-none cursor-pointer disabled:opacity-50"
+                        style={{ backgroundColor: primaryColor }}
+                    >
+                        {submitting ? 'PROCESANDO...' : 'INICIAR CRONO'}
+                    </button>
+                )}
+
+                {phase === 'running' && (
+                    <button
+                        onClick={handleStop}
+                        className="h-20 w-full rounded-[2rem] text-lg font-black uppercase italic tracking-widest text-white shadow-lg transition-all active:scale-98 border-none cursor-pointer"
+                        style={{ backgroundColor: secondaryColor }}
+                    >
+                        <div className="flex items-center justify-center gap-2">
+                            <Timer className="w-6 h-6 animate-pulse" />
+                            <span>¡DETENER!</span>
+                        </div>
+                    </button>
+                )}
+
+                {phase === 'stopped' && (
+                    <motion.div
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="text-center p-5 rounded-3xl border border-gray-100 bg-white shadow-sm"
+                    >
+                        <p className="text-xl font-black uppercase italic" style={{ color: resultState === 'success' ? '#10B981' : '#EF4444' }}>
+                            {resultState === 'success' ? '¡PRESIÓN EXACTA!' : 'FUERA DE RANGO'}
+                        </p>
+                        <p className="text-[9px] font-bold uppercase tracking-widest mt-2 text-gray-400">
+                            {submitting ? 'GUARDANDO...' : `MARGEN: ±${tolerance.toFixed(3)}s`}
+                        </p>
+                    </motion.div>
+                )}
+            </div>
+        </div>
+    )
+})
