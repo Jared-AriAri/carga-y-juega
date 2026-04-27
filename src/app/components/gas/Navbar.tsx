@@ -132,10 +132,6 @@ export const Navbar = () => {
                                 className="w-12 h-12 rounded-[0.9rem] object-cover"
                             />
                         </div>
-                        <div className="flex flex-col text-left">
-                            <span className="text-white font-black text-2xl tracking-tighter leading-none uppercase">ALCARAZ</span>
-                            <span className="text-[10px] text-white/70 font-bold uppercase tracking-widest leading-none">Activations</span>
-                        </div>
                     </button>
 
                     <div className="hidden lg:flex items-center gap-1 bg-black/10 p-1 rounded-2xl border border-white/5">
