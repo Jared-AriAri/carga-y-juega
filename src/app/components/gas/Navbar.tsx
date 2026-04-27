@@ -125,11 +125,11 @@ export const Navbar = () => {
                         onClick={() => navigate('/')}
                         className="flex items-center gap-3 group border-none bg-transparent outline-none p-0 focus:outline-none cursor-pointer"
                     >
-                        <div className="bg-white p-2 rounded-xl shadow-lg group-hover:rotate-12 transition-transform duration-300">
-                            <Fuel className="text-[#006847] w-7 h-7" />
+                        <div className="bg-white p-1 rounded-xl shadow-lg group-hover:rotate-12 transition-transform duration-300">
+                            <img src="/images/logo.jpg" alt="Alcaraz Logo" className="w-8 h-8 rounded-lg object-cover" />
                         </div>
                         <div className="flex flex-col text-left">
-                            <span className="text-white font-black text-2xl tracking-tighter leading-none uppercase">PEMEX</span>
+                            <span className="text-white font-black text-2xl tracking-tighter leading-none uppercase">ALCARAZ</span>
                             <span className="text-[10px] text-white/70 font-bold uppercase tracking-widest leading-none">Activations</span>
                         </div>
                     </button>
@@ -237,9 +237,9 @@ export const Navbar = () => {
                         ) : (
                             <button
                                 onClick={() => setIsAuthModalOpen(true)}
-                                className="flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#EE3D43] text-white font-black text-sm uppercase tracking-widest hover:bg-red-700 hover:scale-105 transition-all shadow-lg shadow-red-600/20 cursor-pointer border-none focus:outline-none"
+                                className="flex items-center gap-2 px-4 py-2 sm:px-6 sm:py-3 rounded-2xl bg-[#EE3D43] text-white font-black text-[12px] sm:text-sm uppercase tracking-widest hover:bg-red-700 hover:scale-105 transition-all shadow-lg shadow-red-600/20 cursor-pointer border-none focus:outline-none"
                             >
-                                <LogIn className="w-5 h-5" />
+                                <LogIn className="w-4 h-4 sm:w-5 h-5" />
                                 Iniciar Sesión
                             </button>
                         )}

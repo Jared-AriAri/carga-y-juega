@@ -36,12 +36,14 @@ export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({ is
     const [activeGame, setActiveGame] = useState<any>(null)
     const [wonPrize, setWonPrize] = useState<any>(null)
     const [sessionId, setSessionId] = useState<string | null>(null)
+    const [lastPlayedAt, setLastPlayedAt] = useState<string | null>(null)
 
     const BRAND = {
-        name: "PEMEX",
-        slug: "pemex",
+        name: "Alcaraz",
+        slug: "alcaraz",
         primary: "#006847",
-        secondary: "#EE3D43"
+        secondary: "#EE3D43",
+        logo: "/images/logo.jpg"
     }
 
     const GAME_MAP: Record<string, React.FC<any>> = {
@@ -56,7 +58,7 @@ export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({ is
     }
 
     useEffect(() => {
-        if (isOpen) {
+        if (isOpen && user) {
             setStep('welcome')
             setWonPrize(null)
             setSessionId(null)
@@ -65,10 +67,22 @@ export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({ is
                 : games[0]
             setActiveGame(game)
             document.body.style.overflow = 'hidden'
+
+            supabase
+                .from('game_sessions')
+                .select('played_at')
+                .eq('user_id', user.id)
+                .eq('status', 'completed')
+                .order('played_at', { ascending: false })
+                .limit(1)
+                .single()
+                .then(({ data }) => {
+                    setLastPlayedAt(data?.played_at || null)
+                })
         } else {
             document.body.style.overflow = 'unset'
         }
-    }, [isOpen, games, selectedGameId])
+    }, [isOpen, games, selectedGameId, user])
 
     const handleStartPlaying = async () => {
         if (!activeGame || !user) return
@@ -217,6 +231,8 @@ export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({ is
                                                 canPlay={activeGame.is_active}
                                                 prizesCount={10}
                                                 isSupabaseConnected={true}
+                                                lastPlayedAt={lastPlayedAt}
+                                                logoUrl={BRAND.logo}
                                             />
                                         )}
 

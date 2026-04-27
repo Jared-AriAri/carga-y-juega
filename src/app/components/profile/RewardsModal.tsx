@@ -95,7 +95,7 @@ export const RewardsModal: React.FC<RewardsModalProps> = ({ isOpen, onClose }) =
                                             Mis <span className="text-[#006847]">Premios</span>
                                         </h2>
                                         <p className="text-[10px] font-black uppercase tracking-[0.3em] text-gray-400 mt-3">
-                                            Historial de activaciones ganadas
+                                            Historial de premios ganados
                                         </p>
                                     </div>
 

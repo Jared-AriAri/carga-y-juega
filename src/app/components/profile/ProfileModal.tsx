@@ -234,7 +234,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
                         </div>
 
                         <div className="bg-gray-50/80 py-6 text-center border-t border-gray-100">
-                            <p className="text-[10px] font-black text-gray-300 uppercase tracking-[0.5em]">Consola de Usuario Pemex</p>
+                            <p className="text-[10px] font-black text-gray-300 uppercase tracking-[0.5em]">Consola de Usuario Alcaraz</p>
                         </div>
                     </motion.div>
                 </div>

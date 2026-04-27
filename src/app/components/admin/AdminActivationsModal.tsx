@@ -1,17 +1,19 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-    X, Users, Trophy, TicketCheck, Loader2, Megaphone, Gamepad2, ArrowLeft
+    X, Users, Trophy, TicketCheck, Loader2, Megaphone, Gamepad2, ArrowLeft, BarChart3
 } from 'lucide-react';
 import { useAdminData } from '../../../hooks/admin/useAdminData';
 import { useAdminActivations } from '../../../hooks/admin/useAdminActivations';
+import { useAdminStats } from '../../../hooks/admin/useAdminStats';
 import { UsersTab } from './user/UsersTab';
 import { RewardsTab } from './rewards/RewardsTab';
 import { ClaimsTab } from './claims/ClaimsTab';
 import { MarketingTab } from './marketing/MarketingTab';
 import { JuegosTab } from './juegos/JuegosTab';
+import { StatsTab } from './stats/StatsTab';
 
-type Tab = 'users' | 'premios' | 'cobrar' | 'marketing' | 'juegos';
+type Tab = 'users' | 'premios' | 'cobrar' | 'marketing' | 'juegos' | 'stats';
 
 export const AdminActivationsModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) => {
     const [activeTab, setActiveTab] = useState<Tab>('premios');
@@ -20,13 +22,15 @@ export const AdminActivationsModal = ({ isOpen, onClose }: { isOpen: boolean; on
     const [editingReward, setEditingReward] = useState<any>(null);
     const scrollContainerRef = useRef<HTMLDivElement>(null);
 
-    const { users, claims, redeemReward, toggleUserAdmin, loading: dataLoading } = useAdminData();
+    const { users, claims: baseClaims, redeemReward, toggleUserAdmin, loading: dataLoading } = useAdminData();
     const { activations, saveActivation, deleteActivation, loading: actLoading } = useAdminActivations();
+    const { gameSessions, claims: statsClaims, loading: statsLoading } = useAdminStats();
 
     const tabs = [
         { id: 'users', label: 'Usuarios', icon: Users },
         { id: 'premios', label: 'Premios', icon: Trophy },
         { id: 'cobrar', label: 'Cobros', icon: TicketCheck },
+        { id: 'stats', label: 'Métricas', icon: BarChart3 },
         { id: 'marketing', label: 'Marketing', icon: Megaphone },
         { id: 'juegos', label: 'Juegos', icon: Gamepad2 },
     ];
@@ -52,7 +56,6 @@ export const AdminActivationsModal = ({ isOpen, onClose }: { isOpen: boolean; on
             setEditingReward(null);
             return;
         }
-
         if (tabHistory.length > 0) {
             const newHistory = [...tabHistory];
             const lastTab = newHistory.pop();
@@ -106,9 +109,14 @@ export const AdminActivationsModal = ({ isOpen, onClose }: { isOpen: boolean; on
                                             </motion.button>
                                         )}
                                     </AnimatePresence>
-                                    <div>
-                                        <h2 className="text-2xl sm:text-3xl font-black text-gray-900 uppercase tracking-tighter leading-none">Control Maestro</h2>
-                                        <p className="text-[10px] font-black text-[#006847] uppercase tracking-[0.3em] mt-2">Pemex Activations</p>
+                                    <div className="flex items-center gap-3">
+                                        <div className="w-10 h-10 rounded-2xl overflow-hidden border border-gray-100 shadow-sm bg-white flex-shrink-0">
+                                            <img src="/images/logo.jpg" alt="Alcaraz" className="w-full h-full object-contain" />
+                                        </div>
+                                        <div>
+                                            <h2 className="text-2xl sm:text-3xl font-black text-gray-900 uppercase tracking-tighter leading-none">Control Maestro</h2>
+                                            <p className="text-[10px] font-black text-[#006847] uppercase tracking-[0.3em] mt-2">Alcaraz Carga y Juega</p>
+                                        </div>
                                     </div>
                                 </div>
                                 <motion.button
@@ -143,7 +151,7 @@ export const AdminActivationsModal = ({ isOpen, onClose }: { isOpen: boolean; on
                         </div>
 
                         <div ref={scrollContainerRef} className="flex-1 overflow-y-auto px-6 sm:px-10 pb-10 custom-scrollbar">
-                            {(dataLoading || actLoading) ? (
+                            {(dataLoading || actLoading || statsLoading) ? (
                                 <div className="h-full flex items-center justify-center">
                                     <Loader2 className="w-10 h-10 animate-spin text-[#006847]" />
                                 </div>
@@ -167,15 +175,16 @@ export const AdminActivationsModal = ({ isOpen, onClose }: { isOpen: boolean; on
                                             onCreateReward={handleCreateReward}
                                         />
                                     )}
-                                    {activeTab === 'cobrar' && <ClaimsTab claims={claims} redeemReward={redeemReward} />}
-                                    {activeTab === 'marketing' && <MarketingTab users={users} claims={claims} />}
+                                    {activeTab === 'cobrar' && <ClaimsTab claims={baseClaims} redeemReward={redeemReward} />}
+                                    {activeTab === 'stats' && <StatsTab claims={statsClaims} gameSessions={gameSessions} />}
+                                    {activeTab === 'marketing' && <MarketingTab users={users} claims={baseClaims} />}
                                     {activeTab === 'juegos' && <JuegosTab />}
                                 </motion.div>
                             )}
                         </div>
 
                         <div className="bg-gray-50 p-6 flex justify-center border-t border-gray-100 flex-shrink-0">
-                            <p className="text-[9px] font-black text-gray-300 uppercase tracking-[0.5em]">Consola de Pemex Activations</p>
+                            <p className="text-[9px] font-black text-gray-300 uppercase tracking-[0.5em]">Consola de Alcaraz</p>
                         </div>
                     </motion.div>
                 </div>

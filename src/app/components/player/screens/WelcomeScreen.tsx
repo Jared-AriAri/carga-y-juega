@@ -1,5 +1,5 @@
 import React from 'react'
-import { Fuel, Zap, AlertTriangle, ShieldCheck } from 'lucide-react'
+import { Zap, AlertTriangle, ShieldCheck } from 'lucide-react'
 
 interface Props {
     businessName: string
@@ -17,6 +17,8 @@ interface Props {
     blockedMessage?: string
     prizesCount?: number
     isSupabaseConnected?: boolean
+    lastPlayedAt?: string | null
+    logoUrl?: string
 }
 
 const WelcomeScreen: React.FC<Props> = ({
@@ -28,15 +30,30 @@ const WelcomeScreen: React.FC<Props> = ({
     canPlay,
     blockedMessage,
     prizesCount,
-    isSupabaseConnected
+    isSupabaseConnected,
+    lastPlayedAt,
+    logoUrl
 }) => {
     const textColor = '#111111'
     const surfaceColor = '#FFFFFF'
     const borderColor = 'rgba(0,0,0,0.08)'
 
-    const isSystemReady = canPlay
+    const hasPlayedToday = () => {
+        if (!lastPlayedAt) return false
+        const last = new Date(lastPlayedAt)
+        const now = new Date()
+        return (
+            last.getFullYear() === now.getFullYear() &&
+            last.getMonth() === now.getMonth() &&
+            last.getDate() === now.getDate()
+        )
+    }
+
+    const playedToday = hasPlayedToday()
+    const isSystemReady = canPlay && !playedToday
 
     const getSystemError = () => {
+        if (playedToday) return 'Ya jugaste hoy. Vuelve mañana.'
         if (!canPlay) return blockedMessage || 'ACCESO RESTRINGIDO'
         return null
     }
@@ -54,12 +71,12 @@ const WelcomeScreen: React.FC<Props> = ({
     return (
         <div className="flex-1 flex flex-col w-full max-w-md mx-auto px-6 py-4 overflow-y-auto">
             <div className="flex flex-col items-center text-center mb-6">
-                <div className="w-14 h-14 rounded-2xl bg-white flex items-center justify-center shadow-md border border-gray-100 mb-3">
-                    <Fuel className="w-8 h-8 text-[#006847]" />
+                <div className="w-20 h-20 rounded-2xl bg-white flex items-center justify-center shadow-md border border-gray-100 mb-3 overflow-hidden">
+                    {logoUrl
+                        ? <img src={logoUrl} alt={businessName} className="w-full h-full object-contain p-1" />
+                        : <span className="text-2xl font-black text-[#006847]">{businessName.charAt(0)}</span>
+                    }
                 </div>
-                <h1 className="text-2xl font-black italic uppercase tracking-tighter leading-none" style={{ color: textColor }}>
-                    {businessName}
-                </h1>
             </div>
 
             <div
@@ -106,7 +123,7 @@ const WelcomeScreen: React.FC<Props> = ({
                 ) : (
                     <div className="flex items-center gap-2 justify-center">
                         <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-                        <span className="text-[9px] font-black text-emerald-500 uppercase tracking-widest">Socio Verificado</span>
+                        <span className="text-[9px] font-black text-emerald-500 uppercase tracking-widest">Usuario Verificado</span>
                     </div>
                 )}
 
@@ -119,10 +136,6 @@ const WelcomeScreen: React.FC<Props> = ({
                     <Zap className="w-5 h-5 fill-yellow-400 text-yellow-400" />
                     <span className="text-lg text-white">¡Jugar ahora!</span>
                 </button>
-
-                <p className="text-[8px] font-black uppercase tracking-[0.4em] opacity-20 text-center" style={{ color: textColor }}>
-                    Sistema Seguro Pemex
-                </p>
             </div>
         </div>
     )
