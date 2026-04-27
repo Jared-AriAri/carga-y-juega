@@ -116,7 +116,7 @@ export const Navbar = () => {
 
     return (
         <>
-            <nav className={`fixed top-0 left-0 right-0 z-[100] transition-all duration-500 ${isScrolled
+            <nav className={`fixed top-0 left-0 right-0 z-30 transition-all duration-500 ${isScrolled
                 ? 'bg-[#006847]/95 backdrop-blur-md py-3 shadow-2xl border-b border-white/10'
                 : 'bg-transparent py-6'
                 }`}>
@@ -131,6 +131,10 @@ export const Navbar = () => {
                                 alt="Alcaraz Logo"
                                 className="w-12 h-12 rounded-[0.9rem] object-cover"
                             />
+                        </div>
+                        <div className="flex flex-col text-left">
+                            <span className="text-white font-black text-2xl tracking-tighter leading-none uppercase">ALCARAZ</span>
+                            <span className="text-[10px] text-white/70 font-bold uppercase tracking-widest leading-none">Activations</span>
                         </div>
                     </button>
 

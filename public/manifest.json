@@ -1,0 +1,20 @@
+{
+    "short_name": "Alcaraz",
+    "name": "Estación Alcaraz | Carga y Juega",
+    "icons": [
+        {
+            "src": "/images/favicon.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "/images/favicon.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        }
+    ],
+    "start_url": ".",
+    "display": "standalone",
+    "theme_color": "#006847",
+    "background_color": "#020617"
+}

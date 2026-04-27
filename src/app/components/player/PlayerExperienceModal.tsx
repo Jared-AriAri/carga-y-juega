@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react'
+import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useAuth } from '../../../context/AuthContext'
 import { useGames } from '../../../hooks/user/useGames'
@@ -183,15 +184,15 @@ export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({ is
         return GAME_MAP[activeGame.slug] || GAME_MAP["roulette"]
     }, [activeGame])
 
-    return (
+    const modalContent = (
         <AnimatePresence>
             {isOpen && (
-                <div className="fixed inset-0 z-[600] flex items-center justify-center p-0 sm:p-6 lg:p-8">
+                <div className="fixed inset-0 z-[99999] flex items-center justify-center p-0 sm:p-4 overflow-hidden">
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="absolute inset-0 bg-black/80 backdrop-blur-md"
+                        className="absolute inset-0 bg-black/95 backdrop-blur-2xl"
                         onClick={onClose}
                     />
 
@@ -199,7 +200,7 @@ export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({ is
                         initial={{ opacity: 0, scale: 0.9, y: 40 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.9, y: 40 }}
-                        className="relative w-full h-full max-w-full sm:h-[90vh] sm:max-w-[420px] lg:max-w-[460px] overflow-hidden shadow-[0_0_100px_rgba(0,0,0,0.5)] sm:rounded-[3rem] flex flex-col bg-white border border-white/20"
+                        className="relative w-full h-full sm:h-auto sm:max-h-[95vh] max-w-[440px] overflow-hidden shadow-[0_0_150px_rgba(0,0,0,1)] sm:rounded-[3.5rem] flex flex-col bg-white"
                     >
                         <PlayerShell
                             businessName={BRAND.name}
@@ -298,5 +299,7 @@ export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({ is
                 </div>
             )}
         </AnimatePresence>
-    )
+    );
+
+    return createPortal(modalContent, document.body);
 }
