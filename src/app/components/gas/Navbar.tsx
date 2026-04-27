@@ -125,12 +125,12 @@ export const Navbar = () => {
                         onClick={() => navigate('/')}
                         className="flex items-center gap-3 group border-none bg-transparent outline-none p-0 focus:outline-none cursor-pointer"
                     >
-                        <div className="bg-white p-1 rounded-xl shadow-lg group-hover:rotate-12 transition-transform duration-300">
-                            <img src="/images/logo.jpg" alt="Alcaraz Logo" className="w-8 h-8 rounded-lg object-cover" />
-                        </div>
-                        <div className="flex flex-col text-left">
-                            <span className="text-white font-black text-2xl tracking-tighter leading-none uppercase">ALCARAZ</span>
-                            <span className="text-[10px] text-white/70 font-bold uppercase tracking-widest leading-none">Activations</span>
+                        <div className="bg-white p-1.5 rounded-2xl shadow-xl group-hover:rotate-12 transition-transform duration-300">
+                            <img
+                                src="/images/logo.jpg"
+                                alt="Alcaraz Logo"
+                                className="w-12 h-12 rounded-[0.9rem] object-cover"
+                            />
                         </div>
                     </button>
 
