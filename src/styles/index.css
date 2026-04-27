@@ -40,3 +40,43 @@
 ::-webkit-scrollbar-thumb:hover {
     background: #EE3D43;
 }
+
+.alcaraz-map-marker {
+    background: none !important;
+    border: none !important;
+}
+
+.marker-container {
+    position: relative;
+    background-color: #006847;
+    width: 46px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    border: 3px solid white;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+.marker-pointer {
+    position: absolute;
+    bottom: -11px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 9px solid transparent;
+    border-right: 9px solid transparent;
+    border-top: 9px solid white;
+}
+
+.leaflet-popup-content-wrapper {
+    border-radius: 1.5rem !important;
+    padding: 8px !important;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1) !important;
+}
+
+.leaflet-popup-tip {
+    background: white !important;
+}

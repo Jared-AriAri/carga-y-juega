@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Fuel, Gamepad2, MapPin, Zap, Gift } from "lucide-react";
+import { Gamepad2, MapPin, Gift } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { GlossButton } from "../ui/GlossButton";
 
@@ -29,12 +29,11 @@ export const Hero = () => {
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ duration: 0.8 }}
                 >
-
                     <motion.h1
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.4 }}
-                        className="text-6xl lg:text-8xl font-black text-white leading-[0.85] mb-6"
+                        className="text-6xl lg:text-8xl font-black text-white leading-[0.85] mb-6 uppercase"
                     >
                         CARGA, <br />
                         <span className="text-[#EE3D43] drop-shadow-[0_0_15px_rgba(238,61,67,0.4)]">JUEGA</span> <br />
@@ -45,9 +44,9 @@ export const Hero = () => {
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.6 }}
-                        className="text-xl text-white/80 mb-10 max-w-md leading-relaxed"
+                        className="text-xl text-white/80 mb-10 max-w-md leading-relaxed font-medium"
                     >
-                        Visita nuestras estaciones participantes, escanea tu ticket de carga y desbloquea premios instantáneos. La gasolinera de México ahora es tu centro de recompensas.
+                        Visita nuestra estación, escanea tu ticket de carga y desbloquea premios instantáneos. Estación Alcaraz es ahora tu centro de recompensas exclusivo.
                     </motion.p>
 
                     <motion.div
@@ -57,28 +56,11 @@ export const Hero = () => {
                         className="flex flex-wrap gap-4"
                     >
                         <GlossButton variant="primary" onClick={() => handleScrollTo('juegos')}>
-                            <Gamepad2 className="w-6 h-6" /> VER JUEGOS
+                            <Gamepad2 className="w-6 h-6" /> JUGAR AHORA
                         </GlossButton>
                         <GlossButton variant="secondary" onClick={() => handleScrollTo('mapa')}>
-                            <MapPin className="w-6 h-6" /> VER ESTACIONES
+                            <MapPin className="w-6 h-6" /> VER UBICACIÓN
                         </GlossButton>
-                    </motion.div>
-
-                    <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ delay: 1.2 }}
-                        className="mt-12 flex gap-8 items-center border-t border-white/10 pt-8"
-                    >
-                        <div>
-                            <p className="text-3xl font-black text-white">500k+</p>
-                            <p className="text-xs text-white/50 uppercase font-bold tracking-widest">Socios</p>
-                        </div>
-                        <div className="w-px h-10 bg-white/10" />
-                        <div>
-                            <p className="text-3xl font-black text-[#EE3D43]">1M+</p>
-                            <p className="text-xs text-white/50 uppercase font-bold tracking-widest">Premios Entregados</p>
-                        </div>
                     </motion.div>
                 </motion.div>
 
@@ -92,7 +74,7 @@ export const Hero = () => {
                         <img
                             src="https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&q=80&w=1000"
                             className="rounded-[3rem] shadow-[0_0_50px_rgba(0,0,0,0.3)] border-8 border-white/10 rotate-3 w-full max-w-lg"
-                            alt="App Preview"
+                            alt="Alcaraz App Experience"
                         />
 
                         <motion.div
@@ -100,12 +82,12 @@ export const Hero = () => {
                             transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
                             className="absolute -top-10 -right-10 bg-white p-4 rounded-2xl shadow-2xl flex items-center gap-3 border border-gray-100"
                         >
-                            <div className="w-12 h-12 bg-[#EE3D43] rounded-xl flex items-center justify-center text-white">
+                            <div className="w-12 h-12 bg-[#EE3D43] rounded-xl flex items-center justify-center text-white shadow-lg shadow-red-500/20">
                                 <Gift className="w-6 h-6" />
                             </div>
                             <div>
                                 <p className="text-[10px] font-bold text-gray-400 uppercase leading-none">Último Ganador</p>
-                                <p className="text-lg font-black text-gray-900 leading-none">Tanque Lleno</p>
+                                <p className="text-lg font-black text-gray-900 leading-none">Carga Gratis</p>
                             </div>
                         </motion.div>
                     </div>

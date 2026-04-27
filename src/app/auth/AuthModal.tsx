@@ -7,7 +7,6 @@ import {
     Lock,
     User,
     ArrowRight,
-    Fuel,
     AlertCircle,
     CheckCircle2,
     Loader2,
@@ -156,9 +155,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                             <div className="flex flex-col items-center mb-10">
                                 <motion.div
                                     whileHover={{ rotate: 15, scale: 1.1 }}
-                                    className="w-20 h-20 bg-[#006847] rounded-[2.2rem] flex items-center justify-center mb-6 shadow-2xl shadow-[#006847]/30"
+                                    className="bg-white p-1.5 rounded-[2.2rem] shadow-2xl flex items-center justify-center mb-6"
                                 >
-                                    <Fuel className="w-10 h-10 text-white" />
+                                    <img
+                                        src="/images/logo.jpg"
+                                        alt="Logo"
+                                        className="w-20 h-20 rounded-[1.8rem] object-cover"
+                                    />
                                 </motion.div>
 
                                 <div className="text-center">
@@ -256,13 +259,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                             <div className="mt-10 flex flex-col gap-4 text-center">
                                 {mode === 'login' ? (
                                     <>
-                                        <button onClick={() => setMode('recovery')} className="text-[10px] font-black text-gray-300 hover:text-[#EE3D43] uppercase tracking-widest outline-none cursor-pointer">¿OLVIDASTE TU CONTRASEÑA?</button>
-                                        <button onClick={() => setMode('register')} className="text-xs font-black text-[#006847] uppercase tracking-widest group outline-none cursor-pointer">
+                                        <button onClick={() => setMode('recovery')} className="text-[10px] font-black text-gray-300 hover:text-[#EE3D43] uppercase tracking-widest outline-none cursor-pointer border-none bg-transparent">¿OLVIDASTE TU CONTRASEÑA?</button>
+                                        <button onClick={() => setMode('register')} className="text-xs font-black text-[#006847] uppercase tracking-widest group outline-none cursor-pointer border-none bg-transparent">
                                             ¿NO TIENES CUENTA? <span className="underline decoration-2 underline-offset-4 group-hover:text-[#EE3D43] transition-colors">REGÍSTRATE</span>
                                         </button>
                                     </>
                                 ) : (
-                                    <button onClick={() => setMode('login')} className="text-xs font-black text-gray-400 hover:text-[#006847] uppercase tracking-widest flex items-center justify-center gap-2 outline-none cursor-pointer">
+                                    <button onClick={() => setMode('login')} className="text-xs font-black text-gray-400 hover:text-[#006847] uppercase tracking-widest flex items-center justify-center gap-2 outline-none cursor-pointer border-none bg-transparent">
                                         <ArrowRight className="w-4 h-4 rotate-180" /> VOLVER AL LOGIN
                                     </button>
                                 )}

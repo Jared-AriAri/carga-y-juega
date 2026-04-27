@@ -1,10 +1,31 @@
 import { motion } from "framer-motion";
-import { Trophy, ArrowUpRight, Gift, Fuel } from "lucide-react";
+import { Trophy, Gift, Fuel, Coffee, Sparkles, Star } from "lucide-react";
 
-const DATA = [
-    { name: "Ciudad de México", total: "15,240", type: "Premios entregados", color: "text-amber-400", bg: "bg-amber-400/10" },
-    { name: "Nuevo León", total: "12,100", type: "Premios entregados", color: "text-slate-300", bg: "bg-slate-300/10" },
-    { name: "Jalisco", total: "9,850", type: "Premios entregados", color: "text-orange-400", bg: "bg-orange-400/10" },
+const PREMIOS = [
+    {
+        name: "Combustible Gratis",
+        detail: "Cargas de hasta 20 Litros",
+        desc: "El premio mayor para nuestros socios más leales.",
+        color: "text-amber-400",
+        bg: "bg-amber-400/10",
+        icon: Fuel
+    },
+    {
+        name: "Tienda Alcaraz",
+        detail: "Snacks, Café y Bebidas",
+        desc: "Cupones canjeables al instante en nuestra tienda.",
+        color: "text-slate-300",
+        bg: "bg-slate-300/10",
+        icon: Coffee
+    },
+    {
+        name: "Servicio de Lavado",
+        detail: "Lavado Premium Exterior",
+        desc: "Mantén tu auto impecable por cortesía de la casa.",
+        color: "text-blue-400",
+        bg: "bg-blue-400/10",
+        icon: Sparkles
+    },
 ];
 
 export const Leaderboard = () => {
@@ -19,18 +40,18 @@ export const Leaderboard = () => {
                         className="inline-flex items-center gap-2 px-4 py-1 bg-[#EE3D43]/20 text-[#EE3D43] rounded-full mb-4 border border-[#EE3D43]/30"
                     >
                         <Gift className="w-4 h-4" />
-                        <span className="text-[10px] font-black uppercase tracking-[0.2em]">Recompensas Activas</span>
+                        <span className="text-[10px] font-black uppercase tracking-[0.2em]">Premios en Estación</span>
                     </motion.div>
                     <h2 className="text-5xl md:text-6xl font-black uppercase leading-none">
-                        ESTADOS MÁS <span className="text-[#006847]">PREMIADOS</span>
+                        ¿QUÉ PUEDES <span className="text-[#006847]">GANAR?</span>
                     </h2>
                     <p className="mt-4 text-white/40 font-medium max-w-xl mx-auto">
-                        Miles de socios ya han canjeado sus beneficios en nuestras estaciones participantes. ¡Carga y descubre tu premio!
+                        Cada ticket de carga es una oportunidad. Escanea, juega y llévate uno de estos beneficios exclusivos en Estación Alcaraz.
                     </p>
                 </div>
 
                 <div className="max-w-4xl mx-auto space-y-4">
-                    {DATA.map((item, i) => (
+                    {PREMIOS.map((item, i) => (
                         <motion.div
                             key={i}
                             initial={{ opacity: 0, x: -30 }}
@@ -40,27 +61,28 @@ export const Leaderboard = () => {
                             className="group flex items-center p-6 bg-white/[0.03] border border-white/10 rounded-[2.5rem] hover:bg-white/[0.05] hover:border-[#006847]/50 transition-all duration-500"
                         >
                             <div className={`w-14 h-14 ${item.bg} rounded-2xl flex items-center justify-center mr-6 group-hover:scale-110 transition-transform`}>
-                                <Trophy className={`w-7 h-7 ${item.color}`} />
+                                <item.icon className={`w-7 h-7 ${item.color}`} />
                             </div>
 
                             <div className="flex-1">
                                 <div className="flex items-center gap-2">
                                     <h3 className="text-xl md:text-2xl font-black uppercase tracking-tight">{item.name}</h3>
-                                    <span className="text-[10px] font-bold text-[#006847] bg-[#006847]/10 px-2 py-0.5 rounded-full border border-[#006847]/20 uppercase">Líder</span>
+                                    <span className="text-[9px] font-bold text-[#006847] bg-[#006847]/10 px-2 py-0.5 rounded-full border border-[#006847]/20 uppercase">Disponible</span>
                                 </div>
-                                <div className="flex items-center gap-4 mt-1 text-white/40">
-                                    <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest">
-                                        <Fuel className="w-3 h-3 text-[#006847]" /> {item.type}
-                                    </div>
-                                </div>
+                                <p className="text-[11px] md:text-xs font-bold text-white/40 uppercase mt-1 tracking-wider">
+                                    {item.detail}
+                                </p>
+                            </div>
+
+                            <div className="hidden md:block max-w-[200px] text-right mr-4">
+                                <p className="text-[10px] font-medium text-white/30 italic">
+                                    {item.desc}
+                                </p>
                             </div>
 
                             <div className="text-right">
-                                <div className="text-2xl md:text-3xl font-black text-[#EE3D43] tabular-nums">
-                                    {item.total}
-                                </div>
-                                <div className="flex items-center justify-end gap-1 text-emerald-400 text-[10px] font-black uppercase tracking-widest">
-                                    <ArrowUpRight className="w-3 h-3" /> Ganadores hoy
+                                <div className="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center group-hover:bg-[#EE3D43] group-hover:border-[#EE3D43] transition-all">
+                                    <Trophy className="w-4 h-4 text-white/20 group-hover:text-white" />
                                 </div>
                             </div>
                         </motion.div>
@@ -68,20 +90,25 @@ export const Leaderboard = () => {
                 </div>
 
                 <div className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
-                    <div className="p-8 rounded-[2.5rem] bg-gradient-to-br from-[#006847] to-[#004d35] text-white">
-                        <p className="text-[10px] font-black uppercase tracking-widest opacity-70 mb-2">Total Litros</p>
-                        <p className="text-3xl font-black">1.2M+</p>
-                        <p className="text-xs font-bold mt-2 opacity-50 uppercase">Regalados en 2026</p>
+                    <div className="p-8 rounded-[2.5rem] bg-gradient-to-br from-[#006847] to-[#004d35] text-white shadow-xl shadow-[#006847]/20">
+                        <div className="flex items-center gap-2 mb-4">
+                            <Star className="w-5 h-5 text-amber-400 fill-amber-400" />
+                            <p className="text-[10px] font-black uppercase tracking-widest opacity-80">Fidelidad</p>
+                        </div>
+                        <p className="text-3xl font-black">100%</p>
+                        <p className="text-[10px] font-bold mt-2 opacity-60 uppercase tracking-tighter">Garantía de entrega en sitio</p>
                     </div>
+
                     <div className="p-8 rounded-[2.5rem] bg-white/5 border border-white/10 text-white">
-                        <p className="text-[10px] font-black uppercase tracking-widest opacity-70 mb-2">Cupones</p>
-                        <p className="text-3xl font-black">450K</p>
-                        <p className="text-xs font-bold mt-2 opacity-50 uppercase">Canjeados este mes</p>
+                        <p className="text-[10px] font-black uppercase tracking-widest opacity-40 mb-2">Premios Hoy</p>
+                        <p className="text-3xl font-black text-[#EE3D43]">ACTIVOS</p>
+                        <p className="text-[10px] font-bold mt-2 opacity-40 uppercase">Sujeto a disponibilidad de stock</p>
                     </div>
+
                     <div className="p-8 rounded-[2.5rem] bg-white/5 border border-white/10 text-white">
-                        <p className="text-[10px] font-black uppercase tracking-widest opacity-70 mb-2">Estaciones</p>
-                        <p className="text-3xl font-black">800+</p>
-                        <p className="text-xs font-bold mt-2 opacity-50 uppercase">Con premios activos</p>
+                        <p className="text-[10px] font-black uppercase tracking-widest opacity-40 mb-2">Tu Estación</p>
+                        <p className="text-3xl font-black">ALCARAZ</p>
+                        <p className="text-[10px] font-bold mt-2 opacity-40 uppercase">Servicio y recompensas</p>
                     </div>
                 </div>
 
@@ -90,7 +117,7 @@ export const Leaderboard = () => {
                     whileInView={{ opacity: 1 }}
                     className="mt-12 text-center"
                 >
-                    <p className="text-white/20 text-[10px] font-black uppercase tracking-[0.3em]">Corte de premios actualizado: Hace 5 minutos</p>
+                    <p className="text-white/20 text-[10px] font-black uppercase tracking-[0.3em]">Promoción válida solo en Estación Alcaraz • 2026</p>
                 </motion.div>
             </div>
         </section>

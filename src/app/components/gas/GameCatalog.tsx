@@ -13,14 +13,14 @@ const GAME_IMAGES = {
 }
 
 const games = [
-    { title: "Ruleta de la Suerte", desc: "Gira la ruleta institucional y descubre recompensas al instante.", image: GAME_IMAGES.roulette, type: "Azar" },
+    { title: "Ruleta de la Suerte", desc: "Gira la ruleta y descubre recompensas exclusivas al instante.", image: GAME_IMAGES.roulette, type: "Azar" },
     { title: "Raspa y Gana", desc: "Interactúa con el tablero digital para revelar premios ocultos.", image: GAME_IMAGES.scratch, type: "Instantáneo" },
-    { title: "Slots Pemex", desc: "Alinea los símbolos de energía para obtener bonificaciones especiales.", image: GAME_IMAGES.slots, type: "Casino" },
-    { title: "Dados de Energía", desc: "Lanza los dados y suma puntos para escalar en el ranking nacional.", image: GAME_IMAGES.dice, type: "Azar" },
-    { title: "Trivia Institucional", desc: "Pon a prueba tus conocimientos sobre la gasolinera de México.", image: GAME_IMAGES.trivia, type: "Conocimiento" },
-    { title: "Reto Chrono", desc: "Detén el cronómetro en el momento exacto para ganar.", image: GAME_IMAGES.chrono, type: "Habilidad" },
-    { title: "Memoria Gas", desc: "Encuentra las parejas de iconos en el menor tiempo posible.", image: GAME_IMAGES.memory, type: "Mente" },
-    { title: "Tanda de Penaltis", desc: "Demuestra tu puntería y anota para desbloquear beneficios.", image: GAME_IMAGES.penalty, type: "Deportes" },
+    { title: "Slots de Energía", desc: "Alinea los símbolos para obtener bonificaciones especiales en tu carga.", image: GAME_IMAGES.slots, type: "Casino" },
+    { title: "Dados Alcaraz", desc: "Lanza los dados y suma puntos para escalar en el ranking de socios.", image: GAME_IMAGES.dice, type: "Azar" },
+    { title: "Trivia Alcaraz", desc: "Pon a prueba tus conocimientos sobre nuestra estación y servicios.", image: GAME_IMAGES.trivia, type: "Conocimiento" },
+    { title: "Reto Chrono", desc: "Detén el cronómetro en el momento exacto para ganar beneficios.", image: GAME_IMAGES.chrono, type: "Habilidad" },
+    { title: "Memoria Flash", desc: "Encuentra las parejas de iconos en el menor tiempo posible.", image: GAME_IMAGES.memory, type: "Mente" },
+    { title: "Tanda de Penaltis", desc: "Demuestra tu puntería y anota para desbloquear premios.", image: GAME_IMAGES.penalty, type: "Deportes" },
 ];
 
 export default function GameCatalog() {
@@ -40,7 +40,7 @@ export default function GameCatalog() {
                         CONOCE NUESTROS <span className="text-[#EE3D43]">RETOS</span>
                     </h2>
                     <p className="mt-4 text-gray-500 text-lg font-medium max-w-2xl mx-auto">
-                        Cualquiera de estos desafíos está disponible en nuestras estaciones. Participa en tu favorito, demuestra tu habilidad y **gana premios exclusivos** al finalizar tu carga.
+                        Cualquiera de estos desafíos está disponible en nuestra estación. Participa, demuestra tu habilidad y **gana premios exclusivos** al finalizar tu carga.
                     </p>
                 </div>
 
@@ -74,7 +74,7 @@ export default function GameCatalog() {
                             </div>
 
                             <div className="p-6">
-                                <h3 className="text-xl font-black text-gray-900 leading-tight mb-2">
+                                <h3 className="text-xl font-black text-gray-900 leading-tight mb-2 uppercase italic tracking-tighter">
                                     {game.title}
                                 </h3>
                                 <p className="text-sm text-gray-500 font-medium leading-snug mb-6">
@@ -83,7 +83,7 @@ export default function GameCatalog() {
 
                                 <div className="w-full py-3 bg-gray-50 border border-gray-100 text-gray-400 rounded-2xl font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2">
                                     <Play className="w-4 h-4 fill-current" />
-                                    Ver juego activo
+                                    Juego Activo
                                 </div>
                             </div>
                         </motion.div>
@@ -93,10 +93,10 @@ export default function GameCatalog() {
                 <motion.div
                     initial={{ opacity: 0 }}
                     whileInView={{ opacity: 1 }}
-                    className="mt-16 p-8 rounded-[2rem] bg-[#006847] text-white text-center"
+                    className="mt-16 p-8 rounded-[2rem] bg-[#006847] text-white text-center shadow-2xl shadow-[#006847]/20"
                 >
-                    <p className="font-black text-xl md:text-2xl uppercase tracking-tight">
-                        ¡Todos los juegos otorgan beneficios! Acude a tu estación Pemex más cercana.
+                    <p className="font-black text-xl md:text-2xl uppercase tracking-tight italic">
+                        ¡Todos los juegos otorgan beneficios! Visítanos en Estación Alcaraz.
                     </p>
                 </motion.div>
             </div>
