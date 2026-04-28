@@ -10,6 +10,7 @@ import Footer from "./components/gas/Footer";
 import TermsPage from "./components/legal/TermsPage";
 import PrivacyPage from "./components/legal/PrivacyPage";
 import RulesPage from "./components/legal/RulesPage";
+import { ResetPasswordPage } from "./auth/ResetPassword";
 
 export default function App() {
   const { pathname, hash } = useLocation();
@@ -80,6 +81,7 @@ export default function App() {
             <Route path="/terminos" element={<TermsPage />} />
             <Route path="/privacidad" element={<PrivacyPage />} />
             <Route path="/reglas" element={<RulesPage />} />
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
           </Routes>
         </AnimatePresence>
       </main>
