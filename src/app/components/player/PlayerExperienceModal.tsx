@@ -25,11 +25,19 @@ interface PlayerExperienceModalProps {
     isOpen: boolean
     onClose: () => void
     selectedGameId?: string
+    isDemo?: boolean
+    overrideGame?: any
 }
 
 type PlayerStep = 'welcome' | 'playing' | 'celebration' | 'won' | 'lost' | 'already_played' | 'confirmation'
 
-export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({ isOpen, onClose, selectedGameId }) => {
+export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({
+    isOpen,
+    onClose,
+    selectedGameId,
+    isDemo = false,
+    overrideGame = null
+}) => {
     const { user } = useAuth()
     const { games, loading } = useGames()
 
@@ -59,34 +67,54 @@ export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({ is
     }
 
     useEffect(() => {
-        if (isOpen && user) {
+        if (isOpen) {
             setStep('welcome')
             setWonPrize(null)
             setSessionId(null)
-            const game = selectedGameId
-                ? games.find(g => g.id === selectedGameId)
-                : games[0]
-            setActiveGame(game)
+
+            let gameToSet = null;
+            if (isDemo && overrideGame) {
+                gameToSet = overrideGame;
+            } else if (selectedGameId) {
+                gameToSet = games.find(g => g.id === selectedGameId);
+            } else {
+                gameToSet = games.find(g => g.is_active) || games[0];
+            }
+
+            setActiveGame(gameToSet)
             document.body.style.overflow = 'hidden'
 
-            supabase
-                .from('game_sessions')
-                .select('played_at')
-                .eq('user_id', user.id)
-                .eq('status', 'completed')
-                .order('played_at', { ascending: false })
-                .limit(1)
-                .single()
-                .then(({ data }) => {
-                    setLastPlayedAt(data?.played_at || null)
-                })
+            if (user && !isDemo) {
+                supabase
+                    .from('game_sessions')
+                    .select('played_at')
+                    .eq('user_id', user.id)
+                    .eq('status', 'completed')
+                    .order('played_at', { ascending: false })
+                    .limit(1)
+                    .single()
+                    .then(({ data }) => {
+                        setLastPlayedAt(data?.played_at || null)
+                    })
+            } else {
+                setLastPlayedAt(null)
+            }
         } else {
             document.body.style.overflow = 'unset'
         }
-    }, [isOpen, games, selectedGameId, user])
+    }, [isOpen, games, selectedGameId, user, isDemo, overrideGame])
 
     const handleStartPlaying = async () => {
-        if (!activeGame || !user) return
+        if (!activeGame) return
+
+        if (isDemo) {
+            setSessionId(`demo_${Date.now()}`)
+            setStep('playing')
+            return
+        }
+
+        if (!user) return
+
         try {
             const { data, error } = await supabase
                 .from('game_sessions')
@@ -107,73 +135,69 @@ export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({ is
     }
 
     const handleGameFinish = async (result: any) => {
-        if (!activeGame || !user || !sessionId) return
+        if (!activeGame || !sessionId) return
 
         const isWin = result?.won === true || result?.result === 'won' || result?.status === 'won'
 
         if (isWin) {
-            const rewardData = result.reward || result.prize
-
-            try {
-                await supabase
-                    .from('game_sessions')
-                    .update({
-                        status: 'completed',
-                        result: 'won',
-                        played_at: new Date().toISOString(),
-                        prize_id: rewardData.id
-                    })
-                    .eq('id', sessionId)
-
-                const expiresAt = new Date()
-                expiresAt.setDate(expiresAt.getDate() + 30)
-
-                const { data: userReward, error: rewardError } = await supabase
-                    .from('user_rewards')
-                    .insert({
-                        user_id: user.id,
-                        reward_id: rewardData.id,
-                        code: rewardData.code,
-                        expires_at: expiresAt.toISOString(),
-                        redeemed: false
-                    })
-                    .select()
-                    .single()
-
-                if (rewardError) throw rewardError
-
-                setWonPrize({
-                    id: userReward.id,
-                    code: rewardData.code || 'PROMO2024',
-                    prizeName: rewardData.title || rewardData.name,
-                    expiresAt: expiresAt.toISOString(),
-                    instructions: rewardData.description || rewardData.instructions || 'Presenta este código en caja.',
-                    image_url: rewardData.image_url,
-                    game_session_id: sessionId
-                })
-
-                setStep('celebration')
-
-            } catch (err) {
-                console.error(err)
-                setWonPrize({
-                    prizeName: rewardData?.title || "Premio",
-                    code: rewardData?.code || 'REDEEM-NOW'
-                })
-                setStep('celebration')
+            const rewardData = result.reward || result.prize || {
+                title: "Premio Especial",
+                code: "WIN-2024",
+                instructions: "Muestra esta pantalla para reclamar.",
+                image_url: ""
             }
+
+            setWonPrize({
+                id: isDemo ? 'demo_prize' : (rewardData.id || 'prize_id'),
+                code: rewardData.code || (isDemo ? 'DEMO-ONLY' : 'PROMO2024'),
+                prizeName: rewardData.title || rewardData.name || "Premio",
+                expiresAt: isDemo ? new Date(Date.now() + 86400000).toISOString() : new Date(Date.now() + 2592000000).toISOString(),
+                instructions: rewardData.instructions || rewardData.description || 'Presenta este código en caja.',
+                image_url: rewardData.image_url,
+                game_session_id: sessionId
+            })
+
+            if (!isDemo) {
+                try {
+                    await supabase
+                        .from('game_sessions')
+                        .update({
+                            status: 'completed',
+                            result: 'won',
+                            played_at: new Date().toISOString(),
+                            prize_id: rewardData.id
+                        })
+                        .eq('id', sessionId)
+
+                    await supabase
+                        .from('user_rewards')
+                        .insert({
+                            user_id: user?.id,
+                            reward_id: rewardData.id,
+                            code: rewardData.code,
+                            expires_at: new Date(Date.now() + 2592000000).toISOString(),
+                            redeemed: false
+                        })
+                } catch (err) {
+                    console.error("Error saving reward:", err)
+                }
+            }
+
+            setStep('celebration')
         } else {
-            try {
-                await supabase
-                    .from('game_sessions')
-                    .update({
-                        status: 'completed',
-                        result: 'lost',
-                        played_at: new Date().toISOString()
-                    })
-                    .eq('id', sessionId)
-            } catch (err) {
-                console.error(err)
+            if (!isDemo) {
+                try {
+                    await supabase
+                        .from('game_sessions')
+                        .update({
+                            status: 'completed',
+                            result: 'lost',
+                            played_at: new Date().toISOString()
+                        })
+                        .eq('id', sessionId)
+                } catch (err) {
+                    console.error(err)
+                }
             }
             setStep('lost')
         }
@@ -187,7 +211,7 @@ export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({ is
     const modalContent = (
         <AnimatePresence>
             {isOpen && (
-                <div className="fixed inset-0 z-[99999] flex items-center justify-center p-0 sm:p-4 overflow-hidden">
+                <div className="fixed inset-0 z-[99999] flex items-center justify-center p-0 sm:p-4 overflow-hidden text-black">
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
@@ -200,7 +224,7 @@ export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({ is
                         initial={{ opacity: 0, scale: 0.9, y: 40 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.9, y: 40 }}
-                        className="relative w-full h-full sm:h-auto sm:max-h-[95vh] max-w-[440px] overflow-hidden shadow-[0_0_150px_rgba(0,0,0,1)] sm:rounded-[3.5rem] flex flex-col bg-white"
+                        className="relative w-full h-full sm:h-auto sm:max-h-[95vh] max-w-[440px] shadow-[0_0_150px_rgba(0,0,0,1)] sm:rounded-[3.5rem] flex flex-col bg-transparent"
                     >
                         <PlayerShell
                             businessName={BRAND.name}
@@ -208,6 +232,7 @@ export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({ is
                             secondaryColor={BRAND.secondary}
                             themeMode="light"
                             onClose={onClose}
+                            isDemo={isDemo}
                         >
                             <AnimatePresence mode="wait">
                                 {loading || !activeGame ? (
@@ -220,7 +245,7 @@ export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({ is
                                         initial={{ opacity: 0, scale: 0.98 }}
                                         animate={{ opacity: 1, scale: 1 }}
                                         exit={{ opacity: 0, scale: 0.98 }}
-                                        className="flex-1 flex flex-col h-full w-full overflow-hidden relative min-h-0"
+                                        className="flex-1 flex flex-col h-full w-full relative min-h-0"
                                     >
                                         {step === 'welcome' && (
                                             <WelcomeScreen
@@ -229,7 +254,7 @@ export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({ is
                                                 secondaryColor={BRAND.secondary}
                                                 activeGame={activeGame}
                                                 onPlay={handleStartPlaying}
-                                                canPlay={activeGame.is_active}
+                                                canPlay={true}
                                                 prizesCount={10}
                                                 isSupabaseConnected={true}
                                                 lastPlayedAt={lastPlayedAt}
@@ -237,24 +262,25 @@ export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({ is
                                             />
                                         )}
 
-                                        {step === 'playing' && CurrentGameComponent && sessionId && (
-                                            <div className="flex-1 flex flex-col overflow-hidden h-full">
+                                        {step === 'playing' && CurrentGameComponent && (
+                                            <div className="flex-1 flex flex-col h-full">
                                                 <CurrentGameComponent
                                                     key={sessionId}
                                                     gameId={activeGame.id}
-                                                    userId={user?.id || ''}
+                                                    userId={user?.id || 'demo_user'}
                                                     sessionId={sessionId}
                                                     onFinish={handleGameFinish}
                                                     primaryColor={BRAND.primary}
                                                     secondaryColor={BRAND.secondary}
                                                     difficulty={activeGame.difficulty || 'media'}
+                                                    isDemo={isDemo}
                                                 />
                                             </div>
                                         )}
 
                                         {step === 'celebration' && wonPrize && (
                                             <ResultWonScreen
-                                                playerName={user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Jugador'}
+                                                playerName={user?.user_metadata?.full_name || 'Jugador Demo'}
                                                 prizeName={wonPrize.prizeName}
                                                 primaryColor={BRAND.primary}
                                                 secondaryColor={BRAND.secondary}
@@ -267,8 +293,8 @@ export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({ is
                                                 redemption={wonPrize}
                                                 primaryColor={BRAND.primary}
                                                 secondaryColor={BRAND.secondary}
-                                                playerName={user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Jugador'}
-                                                playerEmail={user?.email || ''}
+                                                playerName={user?.user_metadata?.full_name || 'Jugador Demo'}
+                                                playerEmail={isDemo ? '' : (user?.email || '')}
                                                 businessName={BRAND.name}
                                                 businessSlug={BRAND.slug}
                                                 onClose={() => setStep('confirmation')}
@@ -303,3 +329,5 @@ export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({ is
 
     return createPortal(modalContent, document.body);
 }
+
+export default PlayerExperienceModal

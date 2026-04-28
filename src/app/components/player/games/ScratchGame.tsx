@@ -10,6 +10,7 @@ interface ScratchGameProps {
     primaryColor: string;
     secondaryColor: string;
     difficulty?: 'facil' | 'media' | 'dificil';
+    isDemo?: boolean;
 }
 
 export const ScratchGame = memo(function ScratchGame({
@@ -19,7 +20,8 @@ export const ScratchGame = memo(function ScratchGame({
     onFinish,
     primaryColor,
     secondaryColor,
-    difficulty = 'media'
+    difficulty = 'media',
+    isDemo = false
 }: ScratchGameProps) {
     const canvasRef = useRef<HTMLCanvasElement>(null)
     const scratchedRef = useRef(0)
@@ -35,9 +37,9 @@ export const ScratchGame = memo(function ScratchGame({
     useEffect(() => {
         let mounted = true
         const initGame = async () => {
-            if (!gameResult && !submitting && sessionId) {
+            if (!gameResult && !submitting && (sessionId || isDemo)) {
                 try {
-                    const res = await playTurn(difficulty, sessionId)
+                    const res = await playTurn(difficulty, sessionId, isDemo)
                     if (mounted) setGameResult(res)
                 } catch (e) {
                     onFinish({ success: false, won: false })
@@ -46,7 +48,7 @@ export const ScratchGame = memo(function ScratchGame({
         }
         initGame()
         return () => { mounted = false }
-    }, [sessionId, difficulty])
+    }, [sessionId, difficulty, isDemo])
 
     useEffect(() => {
         const canvas = canvasRef.current
@@ -91,13 +93,10 @@ export const ScratchGame = memo(function ScratchGame({
 
         ctx.globalCompositeOperation = 'destination-out'
         ctx.beginPath()
-        // Aumentamos el tamaño del pincel en fácil para que sea más satisfactorio
         ctx.arc(cx, cy, isEasy ? 45 : isHard ? 20 : 30, 0, Math.PI * 2)
         ctx.fill()
 
         scratchedRef.current += 1
-
-        // Threshold reducido para modo fácil (menos raspado necesario)
         const threshold = isEasy ? 40 : isHard ? 120 : 80
 
         if (scratchedRef.current > threshold && !revealed) {
@@ -124,6 +123,12 @@ export const ScratchGame = memo(function ScratchGame({
                     Suerte <span style={{ color: primaryColor }}>Pemex</span>
                 </h2>
             </div>
+
+            {serverError && (
+                <div className="mb-4 w-full rounded-xl border border-red-500/20 bg-red-50 px-4 py-2 text-[10px] font-black text-red-600 text-center uppercase tracking-widest leading-tight">
+                    {serverError}
+                </div>
+            )}
 
             <div className="relative h-[240px] w-full max-w-[320px] overflow-hidden rounded-[2.5rem] border-8 border-gray-100 bg-gray-50 shadow-2xl">
                 <div className="absolute inset-0 flex items-center justify-center bg-white text-center p-4">

@@ -9,6 +9,7 @@ interface PenaltyGameProps {
     primaryColor: string;
     secondaryColor: string;
     difficulty?: 'facil' | 'media' | 'dificil';
+    isDemo?: boolean;
 }
 
 type Zone = 'TL' | 'TC' | 'TR' | 'ML' | 'MC' | 'MR'
@@ -107,7 +108,7 @@ const StadiumBackground = memo(({ isZooming, primaryColor, children, isHard }: {
             <div className={`absolute top-0 left-0 right-0 h-full transition-opacity duration-1000 ${isHard ? 'opacity-10' : 'opacity-20'}`} style={{ background: `radial-gradient(circle at 50% 0%, ${primaryColor}44 0%, transparent 70%)` }} />
             <div className="absolute bottom-0 left-0 right-0 h-[45%] bg-gradient-to-t from-emerald-50 to-transparent opacity-60" />
         </div>
-        <div className="relative z-10 h-full w-full">{children}</div>
+        <div className="relative z-10 h-full w-full text-black">{children}</div>
     </div>
 ))
 
@@ -140,7 +141,7 @@ const GoalieSVG = memo(({ isDiving, activeZone, primaryColor, isHard }: { isDivi
     )
 })
 
-export const PenaltyGame = memo(function PenaltyGame({ gameId, userId, sessionId, onFinish, primaryColor, secondaryColor, difficulty = 'media' }: PenaltyGameProps) {
+export const PenaltyGame = memo(function PenaltyGame({ gameId, userId, sessionId, onFinish, primaryColor, secondaryColor, difficulty = 'media', isDemo = false }: PenaltyGameProps) {
     const [phase, setPhase] = useState<Phase>('intro')
     const [selectedZone, setSelectedZone] = useState<Zone | null>(null)
     const [scored, setScored] = useState<boolean | null>(null)
@@ -170,11 +171,11 @@ export const PenaltyGame = memo(function PenaltyGame({ gameId, userId, sessionId
     }, [phase, isHard])
 
     const handleShoot = useCallback(async () => {
-        if (!selectedZone || submitting || !sessionId) return
+        if (!selectedZone || submitting || (!sessionId && !isDemo)) return
         if (goalieIntervalRef.current) { clearInterval(goalieIntervalRef.current); goalieIntervalRef.current = null; }
         setGoalieReadyOffset(0); setGoalieIdlePos(50); setGoalieDiveZone(null); setPhase('zoom')
         try {
-            const result = await playTurn(difficulty, sessionId)
+            const result = await playTurn(difficulty, sessionId, isDemo)
             const isGoal = !!(result?.success && result.won)
             setScored(isGoal)
             const reaction = getGoalieReaction(selectedZone, isGoal, difficulty)
@@ -192,7 +193,7 @@ export const PenaltyGame = memo(function PenaltyGame({ gameId, userId, sessionId
             setPhase('select'); setGoalieDiveZone(null); setGoalieIdlePos(50);
             onFinish({ success: false, won: false })
         }
-    }, [selectedZone, submitting, difficulty, playTurn, onFinish, sessionId])
+    }, [selectedZone, submitting, difficulty, playTurn, onFinish, sessionId, isDemo])
 
     if (phase === 'intro') {
         return (

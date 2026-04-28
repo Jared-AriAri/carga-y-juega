@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import { motion } from 'framer-motion'
-import { Trophy, Copy, CheckCircle2, AlertCircle, Calendar, ShieldCheck, Zap, Mail } from 'lucide-react'
+import { Trophy, Copy, CheckCircle2, AlertCircle, Calendar, ShieldCheck, Zap, Mail, Loader2 } from 'lucide-react'
 import QRCode from 'react-qr-code'
 import { supabase } from '../../../../lib/supabase'
 
@@ -38,38 +38,12 @@ export const PrizeScreen: React.FC<Props> = ({
 }) => {
     const [copied, setCopied] = useState(false)
     const [now, setNow] = useState(Date.now())
-    const emailSentRef = useRef(false)
+    const [isSending, setIsSending] = useState(false)
 
     useEffect(() => {
         const interval = window.setInterval(() => setNow(Date.now()), 1000)
         return () => window.clearInterval(interval)
     }, [])
-
-    useEffect(() => {
-        const sendPrizeEmail = async () => {
-            if (!playerEmail?.includes('@') || emailSentRef.current) return
-            emailSentRef.current = true
-            try {
-                await supabase.functions.invoke('send-prize-email', {
-                    body: {
-                        email: playerEmail.trim().toLowerCase(),
-                        playerName,
-                        prizeName: redemption.prizeName,
-                        prizeCode: redemption.code,
-                        businessName,
-                        businessSlug,
-                        logoUrl,
-                        primaryColor,
-                        gameSessionId: redemption.game_session_id,
-                        redemptionCodeId: redemption.id
-                    }
-                })
-            } catch (error) {
-                console.error('Email error:', error)
-            }
-        }
-        sendPrizeEmail()
-    }, [playerEmail, playerName, redemption, businessName, businessSlug, logoUrl, primaryColor])
 
     const expiresAt = new Date(redemption.expiresAt).getTime()
     const remainingMs = Math.max(expiresAt - now, 0)
@@ -91,6 +65,34 @@ export const PrizeScreen: React.FC<Props> = ({
             setCopied(true)
             setTimeout(() => setCopied(false), 2000)
         } catch { }
+    }
+
+    const handleFinalize = async () => {
+        if (!playerEmail?.includes('@')) {
+            onClose()
+            return
+        }
+
+        setIsSending(true)
+        try {
+            await supabase.functions.invoke('send-prize-email', {
+                body: {
+                    email: playerEmail.trim().toLowerCase(),
+                    playerName,
+                    prizeName: redemption.prizeName,
+                    prizeCode: redemption.code,
+                    businessName,
+                    primaryColor,
+                    instructions: redemption.instructions,
+                    imageUrl: redemption.image_url
+                }
+            })
+        } catch (error) {
+            console.error('Error:', error)
+        } finally {
+            setIsSending(false)
+            onClose()
+        }
     }
 
     return (
@@ -206,11 +208,19 @@ export const PrizeScreen: React.FC<Props> = ({
                 </div>
 
                 <button
-                    onClick={onClose}
-                    className="w-full h-14 rounded-2xl font-black uppercase italic tracking-[0.15em] text-white shadow-xl transition-all active:scale-95 border-none cursor-pointer flex items-center justify-center gap-2"
+                    onClick={handleFinalize}
+                    disabled={isSending}
+                    className="w-full h-14 rounded-2xl font-black uppercase italic tracking-[0.15em] text-white shadow-xl transition-all active:scale-95 border-none cursor-pointer flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-wait"
                     style={{ background: `linear-gradient(135deg, ${primaryColor} 0%, ${secondaryColor} 100%)` }}
                 >
-                    Guardar y Finalizar
+                    {isSending ? (
+                        <>
+                            <Loader2 className="w-5 h-5 animate-spin" />
+                            PROCESANDO...
+                        </>
+                    ) : (
+                        'Guardar y Finalizar'
+                    )}
                 </button>
             </div>
         </div>

@@ -11,6 +11,7 @@ interface RouletteProps {
     secondaryColor: string;
     difficulty?: 'facil' | 'media' | 'dificil';
     prizes?: any[];
+    isDemo?: boolean;
 }
 
 export const RouletteGame = memo(function RouletteGame({
@@ -21,7 +22,8 @@ export const RouletteGame = memo(function RouletteGame({
     primaryColor,
     secondaryColor,
     difficulty = 'media',
-    prizes = []
+    prizes = [],
+    isDemo = false
 }: RouletteProps) {
     const [spinning, setSpinning] = useState(false)
     const [rotation, setRotation] = useState(0)
@@ -64,11 +66,11 @@ export const RouletteGame = memo(function RouletteGame({
     const angleStep = 360 / segmentsCount
 
     const spin = useCallback(async () => {
-        if (spinning || submitting || !sessionId) return
+        if (spinning || submitting || (!sessionId && !isDemo)) return
         setSpinning(true)
 
         try {
-            const result = await playTurn(difficulty, sessionId)
+            const result = await playTurn(difficulty, sessionId, isDemo)
             let targetIndex = -1
 
             if (result?.success && result.won && result.reward) {
@@ -96,7 +98,7 @@ export const RouletteGame = memo(function RouletteGame({
             setSpinning(false)
             onFinish({ success: false, won: false })
         }
-    }, [spinning, submitting, playTurn, onFinish, difficulty, wheelSegments, angleStep, sessionId])
+    }, [spinning, submitting, playTurn, onFinish, difficulty, wheelSegments, angleStep, sessionId, isDemo])
 
     return (
         <div className="flex-1 flex flex-col items-center justify-center p-6 w-full max-w-sm mx-auto">

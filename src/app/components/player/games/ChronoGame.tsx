@@ -11,6 +11,7 @@ interface ChronoGameProps {
     primaryColor: string;
     secondaryColor: string;
     difficulty?: 'facil' | 'media' | 'dificil';
+    isDemo?: boolean;
 }
 
 export const ChronoGame = memo(function ChronoGame({
@@ -20,7 +21,8 @@ export const ChronoGame = memo(function ChronoGame({
     onFinish,
     primaryColor,
     secondaryColor,
-    difficulty = 'media'
+    difficulty = 'media',
+    isDemo = false
 }: ChronoGameProps) {
     const [phase, setPhase] = useState<'ready' | 'running' | 'stopped'>('ready')
     const [displayTime, setDisplayTime] = useState(0)
@@ -72,12 +74,12 @@ export const ChronoGame = memo(function ChronoGame({
         setResultState(isWin ? 'success' : 'fail')
 
         if (!isWin) {
-            setTimeout(() => onFinish({ success: true, won: false }), 2000)
+            setTimeout(() => onFinish({ success: true, won: false, result: 'lost' }), 2000)
             return
         }
 
         try {
-            const result = await playTurn(difficulty, sessionId)
+            const result = await playTurn(difficulty, sessionId, isDemo)
             setTimeout(() => onFinish(result), 2500)
         } catch (err) {
             console.error(err)

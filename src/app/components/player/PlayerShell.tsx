@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ShieldCheck, FileText, X } from 'lucide-react'
+import { ShieldCheck, FileText, X, Zap } from 'lucide-react'
 
 interface PlayerShellProps {
     children: React.ReactNode
@@ -10,6 +10,7 @@ interface PlayerShellProps {
     secondaryColor?: string | null
     themeMode?: 'light' | 'dark' | null
     onClose?: () => void
+    isDemo?: boolean
 }
 
 type ModalType = 'terminos' | 'privacidad' | 'reglas' | null
@@ -35,7 +36,8 @@ const PlayerShell: React.FC<PlayerShellProps> = ({
     businessName,
     primaryColor = null,
     secondaryColor = null,
-    onClose
+    onClose,
+    isDemo = false
 }) => {
     const [activeModal, setActiveModal] = useState<ModalType>(null)
 
@@ -44,7 +46,22 @@ const PlayerShell: React.FC<PlayerShellProps> = ({
     const effectiveSecondary = secondaryColor?.trim() ? secondaryColor : APP_SECONDARY
 
     return (
-        <div className="flex flex-col h-full w-full relative bg-white overflow-hidden sm:rounded-[3rem] shadow-2xl">
+        <div className="flex flex-col w-full h-full sm:h-[85vh] sm:max-h-[850px] relative bg-white overflow-hidden sm:rounded-[3rem] shadow-2xl">
+            <AnimatePresence>
+                {isDemo && (
+                    <motion.div
+                        initial={{ y: -50 }}
+                        animate={{ y: 0 }}
+                        className="relative z-[1000] w-full bg-[#EE3D43] py-2.5 flex flex-shrink-0 items-center justify-center gap-2 shadow-lg"
+                    >
+                        <Zap size={12} className="text-white animate-pulse fill-white" />
+                        <span className="text-[9px] font-black uppercase text-white tracking-[0.3em]">
+                            Entorno de Pruebas • Modo Demo Activo
+                        </span>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
             <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
                 <div
                     className="absolute -top-[5%] -left-[10%] w-[40%] h-[25%] rounded-full opacity-5 blur-[60px]"
@@ -53,18 +70,17 @@ const PlayerShell: React.FC<PlayerShellProps> = ({
             </div>
 
             {onClose && (
-                <div className="absolute top-6 right-6 z-[999] pointer-events-auto">
+                <div className={`absolute z-[999] pointer-events-auto transition-all duration-300 ${isDemo ? 'top-14 right-6' : 'top-6 right-6'}`}>
                     <motion.button
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
-                        transition={{ duration: 0.2 }}
                         whileHover={{ scale: 1.1, rotate: 90 }}
                         whileTap={{ scale: 0.9 }}
                         onClick={(e) => {
                             e.stopPropagation()
                             onClose()
                         }}
-                        className="flex items-center justify-center w-10 h-10 rounded-full bg-gray-100/90 backdrop-blur-md border border-gray-200/50 text-gray-500 hover:text-gray-900 transition-colors cursor-pointer shadow-sm select-none"
+                        className="flex items-center justify-center w-10 h-10 rounded-full bg-white/90 backdrop-blur-md border border-gray-200/50 text-gray-500 hover:text-gray-900 transition-colors cursor-pointer shadow-sm"
                     >
                         <X className="w-5 h-5" strokeWidth={2.5} />
                     </motion.button>
@@ -77,7 +93,7 @@ const PlayerShell: React.FC<PlayerShellProps> = ({
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="absolute inset-0 z-[200] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+                        className="absolute inset-0 z-[2000] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
                     >
                         <motion.div
                             initial={{ opacity: 0, scale: 0.95, y: 20 }}
@@ -91,7 +107,7 @@ const PlayerShell: React.FC<PlayerShellProps> = ({
                                 </h3>
                                 <button
                                     onClick={() => setActiveModal(null)}
-                                    className="p-2 rounded-full bg-gray-50 transition-all cursor-pointer border-none flex items-center justify-center text-gray-400 hover:text-gray-900"
+                                    className="p-2 rounded-full bg-gray-50 transition-all cursor-pointer border-none flex items-center justify-center text-gray-400"
                                 >
                                     <X size={16} />
                                 </button>
@@ -104,7 +120,7 @@ const PlayerShell: React.FC<PlayerShellProps> = ({
                             <div className="p-5">
                                 <button
                                     onClick={() => setActiveModal(null)}
-                                    className="w-full py-3.5 rounded-2xl font-black uppercase tracking-widest text-[10px] border-none cursor-pointer text-white shadow-lg active:scale-95 transition-transform"
+                                    className="w-full py-3.5 rounded-2xl font-black uppercase tracking-widest text-[10px] border-none cursor-pointer text-white"
                                     style={{ background: effectivePrimary }}
                                 >
                                     Entendido
@@ -115,7 +131,7 @@ const PlayerShell: React.FC<PlayerShellProps> = ({
                 )}
             </AnimatePresence>
 
-            <main className="flex-1 relative z-10 flex flex-col min-h-0 overflow-hidden">
+            <main className="flex-1 w-full relative z-10 flex flex-col min-h-0 overflow-y-auto overflow-x-hidden custom-scrollbar">
                 {children}
             </main>
 
@@ -129,17 +145,17 @@ const PlayerShell: React.FC<PlayerShellProps> = ({
                         <div className="flex flex-col gap-0.5 min-w-0">
                             <div className="flex items-center gap-1.5">
                                 <ShieldCheck size={10} style={{ color: effectivePrimary }} className="shrink-0" />
-                                <p className="text-[9px] sm:text-[10px] font-bold text-gray-400 truncate">
+                                <div className="text-[9px] sm:text-[10px] font-bold text-gray-400 truncate">
                                     <button onClick={() => setActiveModal('terminos')} className="underline cursor-pointer bg-transparent border-none p-0 hover:text-gray-900 transition-colors" style={{ color: effectivePrimary }}>Términos</button>
                                     {' '}y{' '}
                                     <button onClick={() => setActiveModal('privacidad')} className="underline cursor-pointer bg-transparent border-none p-0 hover:text-gray-900 transition-colors" style={{ color: effectivePrimary }}>Privacidad</button>
-                                </p>
+                                </div>
                             </div>
                             <div className="flex items-center gap-1.5">
                                 <FileText size={10} style={{ color: effectiveSecondary }} className="shrink-0" />
-                                <p className="text-[9px] sm:text-[10px] font-bold text-gray-400 truncate">
+                                <div className="text-[9px] sm:text-[10px] font-bold text-gray-400 truncate">
                                     <button onClick={() => setActiveModal('reglas')} className="underline cursor-pointer bg-transparent border-none p-0 hover:text-gray-900 transition-colors" style={{ color: effectiveSecondary }}>Reglas de la dinámica</button>
-                                </p>
+                                </div>
                             </div>
                         </div>
                     </div>

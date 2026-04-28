@@ -10,6 +10,7 @@ interface TriviaProps {
     primaryColor: string;
     secondaryColor: string;
     difficulty?: 'facil' | 'media' | 'dificil';
+    isDemo?: boolean;
 }
 
 const TRIVIA_QUESTIONS = [
@@ -29,7 +30,8 @@ export const TriviaGame = memo(function TriviaGame({
     onFinish,
     primaryColor,
     secondaryColor,
-    difficulty = 'media'
+    difficulty = 'media',
+    isDemo = false
 }: TriviaProps) {
     const isHard = difficulty === 'dificil'
     const isMedium = difficulty === 'media'
@@ -64,7 +66,7 @@ export const TriviaGame = memo(function TriviaGame({
         if (answered) return
         setAnswered(true)
         try {
-            const result = await playTurn(difficulty, sessionId)
+            const result = await playTurn(difficulty, sessionId, isDemo)
             setTimeout(() => onFinish(result), 2000)
         } catch (e) {
             onFinish({ success: false, won: false })
@@ -72,7 +74,7 @@ export const TriviaGame = memo(function TriviaGame({
     }
 
     const handleAnswer = async (idx: number) => {
-        if (answered || submitting || !sessionId) return
+        if (answered || submitting || (!sessionId && !isDemo)) return
         setSelected(idx)
         setAnswered(true)
         if (timerRef.current) clearInterval(timerRef.current)
@@ -80,12 +82,12 @@ export const TriviaGame = memo(function TriviaGame({
         const isCorrect = idx === question.correct
 
         if (!isCorrect) {
-            setTimeout(() => onFinish({ success: true, won: false }), 2000)
+            setTimeout(() => onFinish({ success: true, won: false, result: 'lost' }), 2000)
             return
         }
 
         try {
-            const res = await playTurn(difficulty, sessionId)
+            const res = await playTurn(difficulty, sessionId, isDemo)
             setTimeout(() => onFinish(res), 2500)
         } catch (e) {
             onFinish({ success: false, won: false })
@@ -161,7 +163,7 @@ export const TriviaGame = memo(function TriviaGame({
                             key={i}
                             onClick={() => handleAnswer(i)}
                             disabled={answered || submitting}
-                            className="w-full rounded-2xl border p-4 text-left transition-all duration-200 relative overflow-hidden active:scale-95 disabled:active:scale-100 cursor-pointer shadow-sm p-0 m-0"
+                            className="w-full rounded-2xl border p-4 text-left transition-all duration-200 relative overflow-hidden active:scale-95 disabled:active:scale-100 cursor-pointer bg-transparent shadow-sm p-0 m-0"
                             style={{ backgroundColor: bgColor, borderColor: borderColor, opacity }}
                         >
                             <div className="flex items-center gap-4 p-4">
@@ -183,7 +185,7 @@ export const TriviaGame = memo(function TriviaGame({
             </div>
 
             {answered && (
-                <div className="mt-8 text-center animate-in slide-in-from-bottom">
+                <div className="mt-8 text-center">
                     {timeLeft === 0 && !selected ? (
                         <p className="text-red-500 font-black uppercase tracking-widest text-lg italic">¡Tiempo Agotado!</p>
                     ) : (selected === question.correct) ? (

@@ -14,10 +14,28 @@ export const useGameTurn = (gameId: string, userId: string) => {
     const [serverError, setServerError] = useState<string | null>(null)
 
     const playTurn = useCallback(
-        async (difficulty: string, sessionId: string) => {
+        async (difficulty: string, sessionId: string, isDemo: boolean = false) => {
+            if (isDemo) {
+                const winThreshold = difficulty === 'facil' ? 0.8 : difficulty === 'media' ? 0.4 : 0.1
+                const isWinner = Math.random() < winThreshold
+
+                return {
+                    success: true,
+                    won: isWinner,
+                    result: isWinner ? 'won' : 'lost',
+                    reward: isWinner ? {
+                        id: 'demo-prize',
+                        title: 'PREMIO DE PRUEBA (DEMO)',
+                        code: 'DEMO-2026',
+                        image_url: '/images/logo.jpg',
+                        instructions: 'MODO DEMO: Este código no es real.'
+                    } : null
+                }
+            }
+
             if (!sessionId) {
                 setServerError('SESIÓN INVÁLIDA')
-                return
+                return { success: false, error: 'SESIÓN INVÁLIDA' }
             }
 
             setSubmitting(true)
@@ -28,9 +46,10 @@ export const useGameTurn = (gameId: string, userId: string) => {
                     'play-game-turn',
                     {
                         body: {
-                            userId,
-                            gameId,
+                            userId: userId || 'demo-user',
+                            gameId: gameId || 'demo-game',
                             sessionId,
+                            isDemo,
                             difficulty: difficulty === 'facil' ? 'easy' : difficulty === 'media' ? 'medium' : 'hard'
                         },
                     }
@@ -47,7 +66,7 @@ export const useGameTurn = (gameId: string, userId: string) => {
                 return data
             } catch (err: any) {
                 setServerError('ERROR DE CONEXIÓN')
-                throw err
+                return { success: false, error: 'ERROR DE CONEXIÓN' }
             } finally {
                 setSubmitting(false)
             }

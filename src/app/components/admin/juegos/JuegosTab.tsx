@@ -9,13 +9,18 @@ import {
     LayoutDashboard, Sparkles
 } from 'lucide-react';
 
+import { PlayerExperienceModal } from '../../player/PlayerExperienceModal';
+
 export const JuegosTab = () => {
     const [games, setGames] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const [globalDiff, setGlobalDiff] = useState('media');
     const [isUpdating, setIsUpdating] = useState(false);
     const [status, setStatus] = useState<{ type: 'success' | 'error' | 'idle'; msg: string }>({ type: 'idle', msg: '' });
-    const [activePreview, setActivePreview] = useState<{ game: any, mode: 'demo' | 'user' } | null>(null);
+
+    const [isExperienceOpen, setIsExperienceOpen] = useState(false);
+    const [isDemoMode, setIsDemoMode] = useState(false);
+    const [selectedGame, setSelectedGame] = useState<any>(null);
 
     const fetchGames = async () => {
         setLoading(true);
@@ -70,6 +75,12 @@ export const JuegosTab = () => {
         setIsUpdating(false);
     };
 
+    const openPreview = (game: any, demo: boolean) => {
+        setSelectedGame(game);
+        setIsDemoMode(demo);
+        setIsExperienceOpen(true);
+    };
+
     const diffMap: any = {
         facil: { color: 'text-emerald-500', icon: SignalLow, label: 'Fácil' },
         media: { color: 'text-amber-500', icon: SignalMedium, label: 'Normal' },
@@ -79,47 +90,12 @@ export const JuegosTab = () => {
     if (loading) return (
         <div className="h-96 flex flex-col items-center justify-center gap-6">
             <Loader2 className="w-12 h-12 animate-spin text-[#006847]" />
-            <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.6em]">Iniciando Red Neuronal...</p>
+            <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.6em]">Sincronizando Motores...</p>
         </div>
     );
 
     return (
         <div className="space-y-8">
-            <AnimatePresence>
-                {activePreview && (
-                    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[800] bg-gray-950 flex flex-col">
-                        <div className="p-8 flex items-center justify-between bg-gray-900/50 backdrop-blur-xl border-b border-white/5">
-                            <div className="flex items-center gap-6">
-                                <button onClick={() => setActivePreview(null)} className="p-4 rounded-2xl bg-white/5 text-white border-none cursor-pointer">
-                                    <ArrowLeft size={20} />
-                                </button>
-                                <div>
-                                    <h3 className="text-white font-black uppercase text-2xl tracking-tighter leading-none">{activePreview.mode === 'demo' ? 'Entorno Debug' : 'Vista de Usuario'}</h3>
-                                    <p className="text-[10px] font-black text-[#006847] uppercase tracking-widest mt-2">{activePreview.game.name}</p>
-                                </div>
-                            </div>
-                            <div className="px-6 py-3 bg-black/40 rounded-2xl border border-white/5 text-gray-500 flex items-center gap-3">
-                                <Monitor size={18} />
-                                <span className="text-[11px] font-black uppercase tracking-widest">Live Mode</span>
-                            </div>
-                        </div>
-                        <div className="flex-1 flex items-center justify-center bg-[radial-gradient(circle_at_center,_#1f2937,_#030712)] p-10">
-                            <div className="w-full max-w-[400px] bg-white rounded-[4rem] overflow-hidden shadow-2xl">
-                                <div className="h-64 relative">
-                                    <img src={activePreview.game.image_url} className="w-full h-full object-cover" alt="" />
-                                    <div className="absolute inset-0 bg-gradient-to-t from-black to-transparent" />
-                                    <div className="absolute bottom-8 left-8 text-white font-black text-3xl uppercase tracking-tighter leading-none">{activePreview.game.name}</div>
-                                </div>
-                                <div className="p-10">
-                                    <p className="text-gray-500 font-bold mb-8 italic">"{activePreview.game.description}"</p>
-                                    <button className="w-full py-6 bg-[#006847] text-white rounded-3xl font-black text-xs uppercase tracking-widest border-none cursor-pointer">Cargar Juego</button>
-                                </div>
-                            </div>
-                        </div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
-
             <div className="bg-gray-950 rounded-[2.5rem] p-6 text-white shadow-2xl border border-white/5 relative overflow-hidden group">
                 <div className="absolute top-0 right-0 p-6 opacity-5 rotate-12"><Activity size={120} /></div>
                 <div className="relative z-10">
@@ -186,21 +162,32 @@ export const JuegosTab = () => {
 
                         <div className="flex gap-4" onClick={(e) => e.stopPropagation()}>
                             <button
-                                onClick={() => setActivePreview({ game, mode: 'demo' })}
-                                className="flex-1 py-5 bg-gray-950 text-white rounded-2xl font-black text-[10px] uppercase border-none cursor-pointer hover:bg-[#006847] transition-all flex items-center justify-center gap-3 shadow-lg"
+                                onClick={() => openPreview(game, true)}
+                                className="flex-1 py-5 bg-gray-950 text-white rounded-2xl font-black text-[10px] uppercase border-none cursor-pointer hover:bg-[#EE3D43] transition-all flex items-center justify-center gap-3 shadow-lg"
                             >
-                                <Play size={14} fill="currentColor" />Demo
+                                <Play size={14} fill="currentColor" />Modo Demo
                             </button>
                             <button
-                                onClick={() => setActivePreview({ game, mode: 'user' })}
+                                onClick={() => openPreview(game, false)}
                                 className="flex-1 py-5 bg-gray-50 text-gray-900 rounded-2xl font-black text-[10px] uppercase border-none cursor-pointer hover:bg-gray-100 transition-all flex items-center justify-center gap-3"
                             >
-                                <Eye size={14} />Vista
+                                <Eye size={14} />Vista Real
                             </button>
                         </div>
                     </motion.div>
                 ))}
             </div>
+
+            <PlayerExperienceModal
+                isOpen={isExperienceOpen}
+                onClose={() => {
+                    setIsExperienceOpen(false);
+                    setIsDemoMode(false);
+                    setSelectedGame(null);
+                }}
+                isDemo={isDemoMode}
+                overrideGame={selectedGame}
+            />
         </div>
     );
 };

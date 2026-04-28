@@ -56,6 +56,7 @@ interface DiceGameProps {
     primaryColor: string;
     secondaryColor: string;
     difficulty?: 'facil' | 'media' | 'dificil';
+    isDemo?: boolean;
 }
 
 export const DiceGame = memo(function DiceGame({
@@ -65,7 +66,8 @@ export const DiceGame = memo(function DiceGame({
     onFinish,
     primaryColor,
     secondaryColor,
-    difficulty = 'media'
+    difficulty = 'media',
+    isDemo = false
 }: DiceGameProps) {
     const numDice = difficulty === 'dificil' ? 3 : 2
     const maxScore = numDice * 6
@@ -81,13 +83,13 @@ export const DiceGame = memo(function DiceGame({
     }, [])
 
     const roll = useCallback(async () => {
-        if (rolling || submitting || !sessionId) return
+        if (rolling || submitting || (!sessionId && !isDemo)) return
 
         setRolling(true)
         setShowResult(false)
 
         try {
-            const result = await playTurn(difficulty, sessionId)
+            const result = await playTurn(difficulty, sessionId, isDemo)
             let count = 0
             const totalSteps = 20
 
@@ -120,7 +122,7 @@ export const DiceGame = memo(function DiceGame({
             if (intervalRef.current) window.clearInterval(intervalRef.current)
             onFinish({ success: false, won: false })
         }
-    }, [rolling, submitting, playTurn, onFinish, difficulty, numDice, maxScore, sessionId])
+    }, [rolling, submitting, playTurn, onFinish, difficulty, numDice, maxScore, sessionId, isDemo])
 
     const currentSum = dice.reduce((a, b) => a + b, 0)
 

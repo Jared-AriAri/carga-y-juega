@@ -11,6 +11,7 @@ interface SlotsProps {
     secondaryColor: string;
     difficulty?: 'facil' | 'media' | 'dificil';
     logoUrl?: string;
+    isDemo?: boolean;
 }
 
 const SLOT_ICONS = [
@@ -59,7 +60,8 @@ export const SlotsGame = memo(function SlotsGame({
     primaryColor,
     secondaryColor,
     difficulty = 'media',
-    logoUrl
+    logoUrl,
+    isDemo = false
 }: SlotsProps) {
     const [spinning, setSpinning] = useState(false)
     const [reels, setReels] = useState([0, 3, 5])
@@ -71,11 +73,11 @@ export const SlotsGame = memo(function SlotsGame({
     }, [])
 
     const pull = useCallback(async () => {
-        if (spinning || submitting || !sessionId) return
+        if (spinning || submitting || (!sessionId && !isDemo)) return
         setSpinning(true)
 
         try {
-            const result = await playTurn(difficulty, sessionId)
+            const result = await playTurn(difficulty, sessionId, isDemo)
             const steps = difficulty === 'dificil' ? 45 : 35
             let count = 0
 
@@ -108,7 +110,7 @@ export const SlotsGame = memo(function SlotsGame({
             if (intervalRef.current) clearInterval(intervalRef.current)
             onFinish({ success: false, won: false })
         }
-    }, [spinning, submitting, playTurn, onFinish, difficulty, sessionId])
+    }, [spinning, submitting, playTurn, onFinish, difficulty, sessionId, isDemo])
 
     return (
         <div className="flex-1 flex flex-col items-center justify-center p-6 w-full max-w-md mx-auto">
