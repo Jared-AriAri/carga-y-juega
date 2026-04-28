@@ -26,7 +26,7 @@ const SLOT_ICONS = [
 const Slot = memo(({ iconIndex, spinning, logoUrl }: { iconIndex: number; spinning: boolean; logoUrl?: string }) => {
     const icon = SLOT_ICONS[iconIndex]
     const isJackpot = icon.symbol === 'jackpot'
-    const finalLogo = logoUrl || 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/Pemex_Logo.svg/1200px-Pemex_Logo.svg.png'
+    const finalLogo = logoUrl || '/images/logo.jpg'
 
     return (
         <div
