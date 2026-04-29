@@ -114,6 +114,12 @@ export const Navbar = () => {
         navigate('/');
     };
 
+    const getRoleStyles = () => {
+        if (user?.role === 'admin') return 'border-[#EE3D43] shadow-lg shadow-red-500/20';
+        if (user?.role === 'despachador') return 'border-amber-400 shadow-lg shadow-amber-500/20';
+        return 'border-white/20';
+    };
+
     return (
         <>
             <nav className={`fixed top-0 left-0 right-0 z-30 transition-all duration-500 ${isScrolled
@@ -121,33 +127,8 @@ export const Navbar = () => {
                 : 'bg-transparent py-6'
                 }`}>
                 <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
-                    <button
-                        onClick={() => navigate('/')}
-                        className="flex items-center gap-3 group border-none bg-transparent outline-none p-0 focus:outline-none cursor-pointer"
-                    >
-                        <div className="bg-white p-1.5 rounded-2xl shadow-xl group-hover:rotate-12 transition-transform duration-300">
-                            <img
-                                src="/images/logo.jpg"
-                                alt="Alcaraz Logo"
-                                className="w-12 h-12 rounded-[0.9rem] object-cover"
-                            />
-                        </div>
-                    </button>
 
-                    <div className="hidden lg:flex items-center gap-1 bg-black/10 p-1 rounded-2xl border border-white/5">
-                        {navLinks.map((link) => (
-                            <button
-                                key={link.name}
-                                onClick={() => handleNavigation(link)}
-                                className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-black text-white/80 hover:text-white hover:bg-white/10 transition-all uppercase tracking-tight border-none bg-transparent cursor-pointer focus:outline-none"
-                            >
-                                <link.icon className={`w-4 h-4 ${link.type === 'modal' ? 'text-yellow-400 animate-pulse' : 'text-[#EE3D43]'}`} />
-                                {link.name}
-                            </button>
-                        ))}
-                    </div>
-
-                    <div className="flex items-center gap-4">
+                    <div className="flex items-center lg:order-3">
                         {loading ? (
                             <div className="w-10 h-10 flex items-center justify-center">
                                 <Loader2 className="w-5 h-5 text-white animate-spin opacity-20" />
@@ -156,9 +137,9 @@ export const Navbar = () => {
                             <div className="relative">
                                 <button
                                     onClick={() => setIsProfileOpen(!isProfileOpen)}
-                                    className="flex items-center gap-3 p-1.5 pr-4 rounded-2xl bg-white/10 border border-white/20 hover:bg-white/20 transition-all focus:outline-none cursor-pointer"
+                                    className="flex items-center gap-3 p-1.5 pr-2 md:pr-4 rounded-2xl bg-white/10 border border-white/20 hover:bg-white/20 transition-all focus:outline-none cursor-pointer"
                                 >
-                                    <div className="relative w-10 h-10 rounded-xl overflow-hidden border-2 border-[#EE3D43] bg-white/20 flex items-center justify-center">
+                                    <div className={`relative w-10 h-10 rounded-xl overflow-hidden border-2 bg-white/20 flex items-center justify-center transition-colors ${getRoleStyles()}`}>
                                         {user?.avatar_url ? (
                                             <img src={user.avatar_url} alt="" className="w-full h-full object-cover" />
                                         ) : (
@@ -179,7 +160,7 @@ export const Navbar = () => {
                                             initial={{ opacity: 0, y: 10, scale: 0.95 }}
                                             animate={{ opacity: 1, y: 0, scale: 1 }}
                                             exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                                            className="absolute right-0 mt-3 w-72 bg-white rounded-[2.8rem] shadow-2xl border border-gray-100 overflow-hidden py-4"
+                                            className="absolute left-0 lg:left-auto lg:right-0 mt-3 w-72 bg-white rounded-[2.8rem] shadow-2xl border border-gray-100 overflow-hidden py-4"
                                         >
                                             <div className="px-2">
                                                 <ProfileMenuItem
@@ -207,12 +188,12 @@ export const Navbar = () => {
                                                     }}
                                                 />
 
-                                                {user.role === 'admin' && (
+                                                {(user.role === 'admin' || user.role === 'despachador') && (
                                                     <>
                                                         <div className="h-px bg-gray-100 my-2 mx-6" />
                                                         <ProfileMenuItem
                                                             icon={ShieldCheck}
-                                                            label="Panel Admin"
+                                                            label={user.role === 'admin' ? "Panel Maestro" : "Módulo Despacho"}
                                                             variant="admin"
                                                             onClick={() => {
                                                                 setIsProfileOpen(false);
@@ -237,20 +218,34 @@ export const Navbar = () => {
                         ) : (
                             <button
                                 onClick={() => setIsAuthModalOpen(true)}
-                                className="flex items-center gap-2 px-4 py-2 sm:px-6 sm:py-3 rounded-2xl bg-[#EE3D43] text-white font-black text-[12px] sm:text-sm uppercase tracking-widest hover:bg-red-700 hover:scale-105 transition-all shadow-lg shadow-red-600/20 cursor-pointer border-none focus:outline-none"
+                                className="flex items-center gap-2 px-4 py-2 sm:px-6 sm:py-3 rounded-2xl bg-[#EE3D43] text-white font-black text-[10px] sm:text-sm uppercase tracking-widest hover:bg-red-700 hover:scale-105 transition-all shadow-lg shadow-red-600/20 cursor-pointer border-none focus:outline-none"
                             >
-                                <LogIn className="w-4 h-4 sm:w-5 h-5" />
-                                Iniciar Sesión
+                                <LogIn className="w-4 h-4" />
+                                <span className="hidden xs:inline">Iniciar Sesión</span>
+                                <span className="xs:hidden">Entrar</span>
                             </button>
                         )}
-
-                        <button
-                            className="lg:hidden p-2 text-white hover:bg-white/10 rounded-xl transition-colors bg-transparent border-none focus:outline-none cursor-pointer"
-                            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                        >
-                            {isMobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
-                        </button>
                     </div>
+
+                    <div className="hidden lg:flex lg:order-2 items-center gap-1 bg-black/10 p-1 rounded-2xl border border-white/5">
+                        {navLinks.map((link) => (
+                            <button
+                                key={link.name}
+                                onClick={() => handleNavigation(link)}
+                                className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-black text-white/80 hover:text-white hover:bg-white/10 transition-all uppercase tracking-tight border-none bg-transparent cursor-pointer focus:outline-none"
+                            >
+                                <link.icon className={`w-4 h-4 ${link.type === 'modal' ? 'text-yellow-400 animate-pulse' : 'text-[#EE3D43]'}`} />
+                                {link.name}
+                            </button>
+                        ))}
+                    </div>
+
+                    <button
+                        className="lg:hidden lg:order-1 p-2 text-white hover:bg-white/10 rounded-xl transition-colors bg-transparent border-none focus:outline-none cursor-pointer"
+                        onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                    >
+                        {isMobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
+                    </button>
                 </div>
 
                 <AnimatePresence>

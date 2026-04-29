@@ -1,25 +1,17 @@
 import { motion } from "framer-motion";
-import { MapPin, Navigation, Zap } from "lucide-react";
-import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
-import 'leaflet/dist/leaflet.css';
-import L from 'leaflet';
-
-const customIcon = new L.DivIcon({
-    className: 'alcaraz-map-marker',
-    html: `
-        <div class="marker-container">
-            <svg viewBox="0 0 24 24" width="26" height="26" stroke="white" stroke-width="3" fill="none">
-                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                <circle cx="12" cy="10" r="3"></circle>
-            </svg>
-            <div class="marker-pointer"></div>
-        </div>`,
-    iconSize: [46, 46],
-    iconAnchor: [23, 57]
-});
+import { MapPin, Navigation, Zap, ExternalLink } from "lucide-react";
 
 export default function Locations() {
-    const position: [number, number] = [17.1706, -99.5223];
+    const address = "Carr. México-Acapulco KM.332-4, Col. San José, Juan R. Escudero, Guerrero, C.P. 39940";
+    const lat = 17.166882;
+    const lng = -99.530807;
+
+    const mapEmbedUrl = `https://www.google.com/maps?q=${lat},${lng}&hl=es&z=17&output=embed`;
+
+    const handleMapsClick = () => {
+        const query = encodeURIComponent(`Estación Alcaraz, ${address}`);
+        window.open(`https://www.google.com/maps/search/?api=1&query=${query}`, '_blank');
+    };
 
     return (
         <section id="mapa" className="py-24 px-6 bg-gray-50 scroll-mt-20">
@@ -34,30 +26,27 @@ export default function Locations() {
                         NUESTRA <span className="text-[#006847]">UBICACIÓN</span>
                     </motion.h2>
                     <p className="text-xl text-gray-500 mt-4 max-w-2xl font-medium">
-                        Visítanos en nuestra única sucursal en Guerrero. Carga combustible, juega y gana premios al instante.
+                        Visítanos en nuestra única sucursal en Guerrero. Carga combustible, juega y gana premios.
                     </p>
                 </div>
 
-                <div className="relative h-[600px] rounded-[3rem] overflow-hidden shadow-2xl border-8 border-white z-10">
-                    <MapContainer center={position} zoom={17} scrollWheelZoom={false} className="h-full w-full">
-                        <TileLayer
-                            url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
-                            attribution='&copy; OpenStreetMap contributors'
-                        />
-                        <Marker position={position} icon={customIcon}>
-                            <Popup>
-                                <div className="p-2 font-sans text-center">
-                                    <p className="font-black text-[#006847] uppercase">Estación Alcaraz</p>
-                                    <p className="text-[10px] text-gray-500 font-bold uppercase tracking-widest">¡Tu premio te espera!</p>
-                                </div>
-                            </Popup>
-                        </Marker>
-                    </MapContainer>
+                <div className="relative h-[600px] rounded-[3rem] overflow-hidden shadow-2xl border-8 border-white z-10 bg-gray-200">
+                    <iframe
+                        title="Ubicación Estación Alcaraz"
+                        src={mapEmbedUrl}
+                        width="100%"
+                        height="100%"
+                        style={{ border: 0 }}
+                        allowFullScreen={true}
+                        loading="lazy"
+                        referrerPolicy="no-referrer-when-downgrade"
+                        className="contrast-[1.05]"
+                    ></iframe>
 
                     <motion.div
                         initial={{ x: 50, opacity: 0 }}
                         whileInView={{ x: 0, opacity: 1 }}
-                        className="absolute top-8 right-8 hidden md:block bg-white/95 backdrop-blur-md p-8 rounded-[2.5rem] shadow-2xl border border-white/20 z-[1000] w-96"
+                        className="absolute top-8 right-8 hidden md:block bg-white/95 backdrop-blur-md p-8 rounded-[2.5rem] shadow-2xl border border-white/20 z-20 w-96"
                     >
                         <div className="flex items-start gap-5">
                             <div className="bg-[#006847] p-4 rounded-2xl text-white shadow-lg">
@@ -66,7 +55,7 @@ export default function Locations() {
                             <div className="flex-1">
                                 <h4 className="font-black text-gray-900 text-xl leading-tight uppercase italic">Estación Alcaraz</h4>
                                 <p className="text-[11px] text-gray-500 font-bold mt-2 uppercase leading-relaxed">
-                                    Carretera México-Acapulco KM.332-4, Col. San José, Juan R. Escudero, Guerrero, C.P. 39940
+                                    {address}
                                 </p>
                                 <div className="mt-6 flex flex-col gap-2">
                                     <div className="bg-gray-100 p-3 rounded-xl flex items-center gap-2">
@@ -78,9 +67,27 @@ export default function Locations() {
                                         <span className="text-[10px] font-black uppercase text-[#EE3D43] tracking-widest">Sede Única</span>
                                     </div>
                                 </div>
+
+                                <button
+                                    onClick={handleMapsClick}
+                                    className="w-full mt-6 py-4 bg-[#EE3D43] hover:bg-red-700 text-white rounded-2xl font-black text-[11px] uppercase tracking-widest flex items-center justify-center gap-2 transition-all hover:scale-[1.02] shadow-xl shadow-red-600/20 border-none cursor-pointer focus:outline-none"
+                                >
+                                    <ExternalLink className="w-4 h-4" />
+                                    Abrir en Google Maps
+                                </button>
                             </div>
                         </div>
                     </motion.div>
+                </div>
+
+                <div className="mt-8 md:hidden">
+                    <button
+                        onClick={handleMapsClick}
+                        className="w-full py-5 bg-[#EE3D43] text-white rounded-[2rem] font-black text-sm uppercase tracking-widest flex items-center justify-center gap-3 shadow-xl border-none cursor-pointer"
+                    >
+                        <Navigation className="w-5 h-5 fill-current" />
+                        Obtener Direcciones
+                    </button>
                 </div>
             </div>
         </section>

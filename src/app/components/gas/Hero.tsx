@@ -29,6 +29,17 @@ export const Hero = () => {
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ duration: 0.8 }}
                 >
+                    <motion.div
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.2 }}
+                        className="inline-block px-4 py-1.5 rounded-full bg-white/10 border border-white/20 mb-6"
+                    >
+                        <span className="text-white text-xs font-black uppercase tracking-widest">
+                            Somos tu gasolinera de confianza
+                        </span>
+                    </motion.div>
+
                     <motion.h1
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -46,7 +57,7 @@ export const Hero = () => {
                         transition={{ delay: 0.6 }}
                         className="text-xl text-white/80 mb-10 max-w-md leading-relaxed font-medium"
                     >
-                        Visita nuestra estación, escanea tu ticket de carga y desbloquea premios instantáneos. Estación Alcaraz es ahora tu centro de recompensas exclusivo.
+                        En Estación Alcaraz, cargar combustible tiene premio. Escanea el código QR y participa por increíbles beneficios en cada visita.
                     </motion.p>
 
                     <motion.div
@@ -72,9 +83,9 @@ export const Hero = () => {
                 >
                     <div className="relative z-10">
                         <img
-                            src="https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&q=80&w=1000"
+                            src="/public/images/hero.png"
                             className="rounded-[3rem] shadow-[0_0_50px_rgba(0,0,0,0.3)] border-8 border-white/10 rotate-3 w-full max-w-lg"
-                            alt="Alcaraz App Experience"
+                            alt="Gasolinera Alcaraz Experience"
                         />
 
                         <motion.div

@@ -4,7 +4,7 @@ import { supabase } from '../../../../lib/supabase';
 import {
     Mail, Send, Users, Layout, Loader2, CheckCircle2,
     AlertCircle, Sparkles, Type, AlignLeft, Eye, Gift,
-    UserX, Megaphone, Trophy, Clock, BarChart3, Smartphone, Monitor
+    UserX, Megaphone, Trophy, Clock, BarChart3, Smartphone, Monitor, Download
 } from 'lucide-react';
 
 export const MarketingTab = ({ users, claims }: any) => {
@@ -22,15 +22,15 @@ export const MarketingTab = ({ users, claims }: any) => {
     });
 
     const allWinners = users?.filter((u: any) =>
-        claims?.some((c: any) => c.profile_id === u.id)
+        claims?.some((c: any) => c.user_id === u.id)
     ) || [];
 
     const winnersPending = users?.filter((u: any) =>
-        claims?.some((c: any) => c.profile_id === u.id && !c.redeemed)
+        claims?.some((c: any) => c.user_id === u.id && !c.redeemed)
     ) || [];
 
     const neverWon = users?.filter((u: any) =>
-        !claims?.some((c: any) => c.profile_id === u.id)
+        !claims?.some((c: any) => c.user_id === u.id)
     ) || [];
 
     const fetchCampaigns = async () => {
@@ -44,6 +44,34 @@ export const MarketingTab = ({ users, claims }: any) => {
     useEffect(() => {
         fetchCampaigns();
     }, []);
+
+    const exportUsersCSV = () => {
+        if (!users || users.length === 0) return;
+
+        const headers = ["Nombre", "Email", "Telefono", "Rol", "Ultima Actualizacion"];
+        const rows = users.map((u: any) => [
+            u.full_name || 'Sin Nombre',
+            u.email || 'N/A',
+            u.phone || 'N/A',
+            u.role || 'cliente',
+            u.updated_at ? new Date(u.updated_at).toLocaleDateString('es-MX') : 'N/A'
+        ]);
+
+        const csvContent = [
+            headers.join(","),
+            ...rows.map((row: any) => row.map((value: any) => `"${value}"`).join(","))
+        ].join("\n");
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.setAttribute("href", url);
+        link.setAttribute("download", `base_datos_socios_${new Date().toISOString().split('T')[0]}.csv`);
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    };
 
     const handleSend = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -63,7 +91,7 @@ export const MarketingTab = ({ users, claims }: any) => {
         setStatus({ type: 'idle', msg: '' });
 
         try {
-            const { data, error } = await supabase.functions.invoke('send-marketing-email', {
+            const { error } = await supabase.functions.invoke('send-marketing-email', {
                 body: {
                     subject: formData.subject.toUpperCase(),
                     message: formData.message,
@@ -91,14 +119,24 @@ export const MarketingTab = ({ users, claims }: any) => {
                     <Sparkles size={120} />
                 </div>
 
-                <div className="flex items-center gap-4 mb-10">
-                    <div className="p-4 bg-[#006847]/10 rounded-2xl text-[#006847]">
-                        <Megaphone size={24} />
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
+                    <div className="flex items-center gap-4">
+                        <div className="p-4 bg-[#006847]/10 rounded-2xl text-[#006847]">
+                            <Megaphone size={24} />
+                        </div>
+                        <div>
+                            <h3 className="text-xl font-black uppercase text-gray-900 leading-none tracking-tighter">Centro de Mensajería</h3>
+                            <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mt-2 italic">Marketing Premium Directo</p>
+                        </div>
                     </div>
-                    <div>
-                        <h3 className="text-xl font-black uppercase text-gray-900 leading-none tracking-tighter">Centro de Mensajería</h3>
-                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mt-2 italic">Marketing Premium Directo</p>
-                    </div>
+
+                    <button
+                        onClick={exportUsersCSV}
+                        className="flex items-center justify-center gap-2 px-6 py-4 bg-gray-900 text-white rounded-2xl font-black text-[10px] uppercase tracking-[0.2em] hover:bg-black transition-all shadow-xl shadow-gray-200 border-none cursor-pointer"
+                    >
+                        <Download size={16} />
+                        Exportar Base de Datos
+                    </button>
                 </div>
 
                 <form onSubmit={handleSend} className="space-y-6">

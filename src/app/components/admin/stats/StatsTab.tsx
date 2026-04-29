@@ -1,4 +1,4 @@
-import { Trophy, Clock, Gamepad2, CheckCircle2, Calendar } from 'lucide-react';
+import { Trophy, Clock, Gamepad2, CheckCircle2, Calendar, Download } from 'lucide-react';
 
 interface StatsTabProps {
     claims: any[];
@@ -16,6 +16,38 @@ export const StatsTab = ({ claims = [], gameSessions = [] }: StatsTabProps) => {
             .filter(c => !gameSessions.some(s => s.prize_id === c.reward_id && s.user_id === c.user_id))
             .map(c => ({ ...c, _type: 'reward' }))
     ].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+
+    const downloadCSV = () => {
+        const headers = ["Usuario", "Email", "Juego", "Premio", "Resultado", "Fecha", "Hora"];
+
+        const rows = historial.map(item => {
+            const date = new Date(item.created_at);
+            return [
+                item.profiles?.full_name || 'Anónimo',
+                item.profiles?.email || 'N/A',
+                item.games_catalog?.name || 'N/A',
+                item.rewards_catalog?.title || 'Sin Premio',
+                item.result === 'won' ? 'GANÓ' : item.result === 'lost' ? 'PERDIÓ' : 'N/A',
+                date.toLocaleDateString('es-MX'),
+                date.toLocaleTimeString('es-MX')
+            ];
+        });
+
+        const csvContent = [
+            headers.join(","),
+            ...rows.map(row => row.map(value => `"${value}"`).join(","))
+        ].join("\n");
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.setAttribute("href", url);
+        link.setAttribute("download", `reporte_alcaraz_${new Date().toISOString().split('T')[0]}.csv`);
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    };
 
     return (
         <div className="space-y-8">
@@ -54,9 +86,18 @@ export const StatsTab = ({ claims = [], gameSessions = [] }: StatsTabProps) => {
             </div>
 
             <div className="bg-white border border-gray-100 rounded-[3rem] overflow-hidden shadow-sm">
-                <div className="p-8 border-b border-gray-50 bg-gray-50/30">
-                    <h3 className="text-lg font-black text-gray-900 uppercase tracking-tighter">Historial Maestro</h3>
-                    <p className="text-[10px] font-bold text-[#006847] uppercase tracking-widest mt-1">Sesiones de juego en tiempo real</p>
+                <div className="p-8 border-b border-gray-50 bg-gray-50/30 flex items-center justify-between">
+                    <div>
+                        <h3 className="text-lg font-black text-gray-900 uppercase tracking-tighter">Historial Maestro</h3>
+                        <p className="text-[10px] font-bold text-[#006847] uppercase tracking-widest mt-1">Sesiones de juego en tiempo real</p>
+                    </div>
+                    <button
+                        onClick={downloadCSV}
+                        className="flex items-center gap-2 px-6 py-3 bg-[#006847] text-white rounded-2xl font-black text-[10px] uppercase tracking-widest hover:bg-[#004d35] transition-all shadow-lg shadow-green-100 border-none cursor-pointer"
+                    >
+                        <Download className="w-4 h-4" />
+                        Descargar CSV
+                    </button>
                 </div>
 
                 <div className="overflow-x-auto">
@@ -119,8 +160,8 @@ export const StatsTab = ({ claims = [], gameSessions = [] }: StatsTabProps) => {
                                         <td className="px-8 py-5">
                                             {result ? (
                                                 <span className={`inline-flex px-4 py-1.5 rounded-full text-[9px] font-black uppercase tracking-widest ${result === 'won'
-                                                        ? 'bg-green-100 text-[#006847]'
-                                                        : 'bg-red-100 text-red-600'
+                                                    ? 'bg-green-100 text-[#006847]'
+                                                    : 'bg-red-100 text-red-600'
                                                     }`}>
                                                     {result === 'won' ? 'GANÓ' : 'PERDIÓ'}
                                                 </span>

@@ -5,7 +5,7 @@ const PREMIOS = [
     {
         name: "Combustible Gratis",
         detail: "Cargas de hasta 20 Litros",
-        desc: "El premio mayor para nuestros socios más leales.",
+        desc: "Participa por el beneficio máximo para nuestros socios.",
         color: "text-amber-400",
         bg: "bg-amber-400/10",
         icon: Fuel
@@ -13,7 +13,7 @@ const PREMIOS = [
     {
         name: "Tienda Alcaraz",
         detail: "Snacks, Café y Bebidas",
-        desc: "Cupones canjeables al instante en nuestra tienda.",
+        desc: "Podrás obtener cupones canjeables en nuestra tienda.",
         color: "text-slate-300",
         bg: "bg-slate-300/10",
         icon: Coffee
@@ -21,7 +21,7 @@ const PREMIOS = [
     {
         name: "Servicio de Lavado",
         detail: "Lavado Premium Exterior",
-        desc: "Mantén tu auto impecable por cortesía de la casa.",
+        desc: "Tu auto podría quedar impecable por cortesía de la casa.",
         color: "text-blue-400",
         bg: "bg-blue-400/10",
         icon: Sparkles
@@ -40,13 +40,13 @@ export const Leaderboard = () => {
                         className="inline-flex items-center gap-2 px-4 py-1 bg-[#EE3D43]/20 text-[#EE3D43] rounded-full mb-4 border border-[#EE3D43]/30"
                     >
                         <Gift className="w-4 h-4" />
-                        <span className="text-[10px] font-black uppercase tracking-[0.2em]">Premios en Estación</span>
+                        <span className="text-[10px] font-black uppercase tracking-[0.2em]">Dinámicas en Estación</span>
                     </motion.div>
                     <h2 className="text-5xl md:text-6xl font-black uppercase leading-none">
                         ¿QUÉ PUEDES <span className="text-[#006847]">GANAR?</span>
                     </h2>
                     <p className="mt-4 text-white/40 font-medium max-w-xl mx-auto">
-                        Cada ticket de carga es una oportunidad. Escanea, juega y llévate uno de estos beneficios exclusivos en Estación Alcaraz.
+                        Con cada carga, escanea el código QR para participar en nuestras dinámicas. Juega y obtén la oportunidad de ganar beneficios exclusivos en Estación Alcaraz.
                     </p>
                 </div>
 
@@ -67,7 +67,7 @@ export const Leaderboard = () => {
                             <div className="flex-1">
                                 <div className="flex items-center gap-2">
                                     <h3 className="text-xl md:text-2xl font-black uppercase tracking-tight">{item.name}</h3>
-                                    <span className="text-[9px] font-bold text-[#006847] bg-[#006847]/10 px-2 py-0.5 rounded-full border border-[#006847]/20 uppercase">Disponible</span>
+                                    <span className="text-[9px] font-bold text-[#006847] bg-[#006847]/10 px-2 py-0.5 rounded-full border border-[#006847]/20 uppercase">En Juego</span>
                                 </div>
                                 <p className="text-[11px] md:text-xs font-bold text-white/40 uppercase mt-1 tracking-wider">
                                     {item.detail}
@@ -93,22 +93,22 @@ export const Leaderboard = () => {
                     <div className="p-8 rounded-[2.5rem] bg-gradient-to-br from-[#006847] to-[#004d35] text-white shadow-xl shadow-[#006847]/20">
                         <div className="flex items-center gap-2 mb-4">
                             <Star className="w-5 h-5 text-amber-400 fill-amber-400" />
-                            <p className="text-[10px] font-black uppercase tracking-widest opacity-80">Fidelidad</p>
+                            <p className="text-[10px] font-black uppercase tracking-widest opacity-80">Participación</p>
                         </div>
-                        <p className="text-3xl font-black">100%</p>
-                        <p className="text-[10px] font-bold mt-2 opacity-60 uppercase tracking-tighter">Garantía de entrega en sitio</p>
+                        <p className="text-3xl font-black">ACTIVA</p>
+                        <p className="text-[10px] font-bold mt-2 opacity-60 uppercase tracking-tighter">Sujeto a resultado de la dinámica</p>
                     </div>
 
                     <div className="p-8 rounded-[2.5rem] bg-white/5 border border-white/10 text-white">
-                        <p className="text-[10px] font-black uppercase tracking-widest opacity-40 mb-2">Premios Hoy</p>
-                        <p className="text-3xl font-black text-[#EE3D43]">ACTIVOS</p>
-                        <p className="text-[10px] font-bold mt-2 opacity-40 uppercase">Sujeto a disponibilidad de stock</p>
+                        <p className="text-[10px] font-black uppercase tracking-widest opacity-40 mb-2">Estado</p>
+                        <p className="text-3xl font-black text-[#EE3D43]">DINÁMICO</p>
+                        <p className="text-[10px] font-bold mt-2 opacity-40 uppercase">Premios no garantizados</p>
                     </div>
 
                     <div className="p-8 rounded-[2.5rem] bg-white/5 border border-white/10 text-white">
                         <p className="text-[10px] font-black uppercase tracking-widest opacity-40 mb-2">Tu Estación</p>
                         <p className="text-3xl font-black">ALCARAZ</p>
-                        <p className="text-[10px] font-bold mt-2 opacity-40 uppercase">Servicio y recompensas</p>
+                        <p className="text-[10px] font-bold mt-2 opacity-40 uppercase">Carga y prueba tu suerte</p>
                     </div>
                 </div>
 
@@ -117,7 +117,7 @@ export const Leaderboard = () => {
                     whileInView={{ opacity: 1 }}
                     className="mt-12 text-center"
                 >
-                    <p className="text-white/20 text-[10px] font-black uppercase tracking-[0.3em]">Promoción válida solo en Estación Alcaraz • 2026</p>
+                    <p className="text-white/20 text-[10px] font-black uppercase tracking-[0.3em]">Participación válida solo en Estación Alcaraz • Sujeto a disponibilidad • 2026</p>
                 </motion.div>
             </div>
         </section>

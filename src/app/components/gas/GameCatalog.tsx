@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from "framer-motion";
-import { Gamepad2, Play, Trophy } from "lucide-react";
+import { Gamepad2, Play, Trophy, MapPin } from "lucide-react";
 import { useAuth } from '../../../context/AuthContext';
 import { AuthModal } from '../../auth/AuthModal';
 import { PlayerExperienceModal } from '../player/PlayerExperienceModal';
@@ -38,6 +38,11 @@ export default function GameCatalog() {
         } else {
             setIsGameModalOpen(true);
         }
+    };
+
+    const handleMapsClick = () => {
+        const address = "Km. 332, México 95, Marquelia, 39944 Gro.";
+        window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`, '_blank');
     };
 
     return (
@@ -113,11 +118,19 @@ export default function GameCatalog() {
                     <motion.div
                         initial={{ opacity: 0 }}
                         whileInView={{ opacity: 1 }}
-                        className="mt-16 p-8 rounded-[2rem] bg-[#006847] text-white text-center shadow-2xl shadow-[#006847]/20"
+                        className="mt-16 p-10 rounded-[3rem] bg-[#006847] text-white text-center shadow-2xl shadow-[#006847]/30 border border-white/10 flex flex-col items-center gap-8"
                     >
-                        <p className="font-black text-xl md:text-2xl uppercase tracking-tight italic">
-                            ¡Todos los juegos otorgan beneficios! Visítanos en Estación Alcaraz.
+                        <p className="font-black text-2xl md:text-3xl uppercase tracking-tight italic max-w-3xl leading-tight">
+                            ¡Todos los juegos otorgan beneficios! <br className="hidden md:block" /> Visítanos en Estación Alcaraz y empieza a ganar.
                         </p>
+
+                        <button
+                            onClick={handleMapsClick}
+                            className="group flex items-center gap-3 px-8 py-4 bg-[#EE3D43] hover:bg-red-700 text-white rounded-2xl font-black text-sm uppercase tracking-widest transition-all hover:scale-105 shadow-xl shadow-red-600/20 border-none cursor-pointer focus:outline-none"
+                        >
+                            <MapPin className="w-5 h-5 group-hover:animate-bounce" />
+                            Cómo Llegar a la Estación
+                        </button>
                     </motion.div>
                 </div>
             </section>

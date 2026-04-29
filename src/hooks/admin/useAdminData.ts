@@ -60,8 +60,8 @@ export const useAdminData = () => {
 
             return {
                 success: true,
-                prizeName: Array.isArray(reward.rewards_catalog) 
-                    ? reward.rewards_catalog[0]?.title 
+                prizeName: Array.isArray(reward.rewards_catalog)
+                    ? reward.rewards_catalog[0]?.title
                     : (reward.rewards_catalog as any)?.title
             };
 
@@ -71,11 +71,15 @@ export const useAdminData = () => {
         }
     };
 
-    const toggleUserAdmin = async (id: string, isAdmin: boolean) => {
+    const toggleUserAdmin = async (id: string, newRole: string) => {
         const { error } = await supabase
             .from('profiles')
-            .update({ role: isAdmin ? 'admin' : 'cliente' })
+            .update({
+                role: newRole,
+                updated_at: new Date().toISOString()
+            })
             .eq('id', id);
+
         if (!error) fetchData();
         return { success: !error };
     };
