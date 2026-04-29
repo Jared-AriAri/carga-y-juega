@@ -1,20 +1,59 @@
 import React from 'react'
-import { ArrowLeft, ShieldCheck } from 'lucide-react'
+import { ArrowLeft, FileText } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 
-const TermsPage: React.FC = () => {
+interface TermsPageProps {
+    isModal?: boolean
+}
+
+const TermsPage: React.FC<TermsPageProps> = ({ isModal = false }) => {
     const navigate = useNavigate()
+
+    if (isModal) {
+        return (
+            <div className="px-6 py-4 text-gray-800">
+                <div className="space-y-6 text-sm leading-relaxed text-gray-600">
+                    <section>
+                        <h2 className="text-xs font-black uppercase tracking-tight mb-2 text-gray-900 flex items-center gap-2">
+                            <FileText className="text-[#006847] shrink-0" size={14} /> 1. Aceptación
+                        </h2>
+                        <p>Al participar en esta plataforma y sus dinámicas, el usuario acepta de manera expresa los presentes términos y condiciones en su totalidad.</p>
+                    </section>
+
+                    <section>
+                        <h2 className="text-xs font-black uppercase tracking-tight mb-2 text-gray-900">2. Elegibilidad</h2>
+                        <p>Las dinámicas están dirigidas a usuarios que cumplan con los requisitos establecidos por la estación. Nos reservamos el derecho de invalidar participaciones fraudulentas.</p>
+                    </section>
+
+                    <section>
+                        <h2 className="text-xs font-black uppercase tracking-tight mb-2 text-gray-900">3. Premios y Beneficios</h2>
+                        <p>Los premios están sujetos a disponibilidad física y digital. En ningún caso podrán ser canjeados por dinero en efectivo ni son transferibles a terceros.</p>
+                    </section>
+
+                    <section>
+                        <h2 className="text-xs font-black uppercase tracking-tight mb-2 text-gray-900">4. Modificaciones</h2>
+                        <p>Nos reservamos el derecho de modificar, suspender o cancelar cualquier dinámica o premio sin previo aviso cuando causas de fuerza mayor lo justifiquen.</p>
+                    </section>
+
+                    <section>
+                        <h2 className="text-xs font-black uppercase tracking-tight mb-2 text-gray-900">5. Responsabilidad</h2>
+                        <p>La plataforma no se hace responsable por fallas técnicas, de conexión o de hardware del usuario que impidan la correcta conclusión de un juego.</p>
+                    </section>
+
+                    <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 pt-2 border-t border-gray-100">Actualizado: Abril 2026</p>
+                </div>
+            </div>
+        )
+    }
 
     return (
         <div className="min-h-screen bg-[#020617] text-white relative overflow-hidden pt-28 pb-20">
-            {/* Efectos de fondo */}
             <div className="pointer-events-none absolute inset-0">
                 <div className="absolute top-0 left-[-10%] w-[70%] h-[60%] rounded-full blur-[120px] opacity-20 bg-[#006847]" />
                 <div className="absolute bottom-[-10%] left-[20%] w-[60%] h-[50%] rounded-full blur-[110px] opacity-10 bg-[#EE3D43]" />
             </div>
 
             <div className="relative z-10 max-w-4xl mx-auto px-6">
-                {/* Botón Volver */}
                 <div className="mb-8">
                     <button
                         onClick={() => navigate('/')}
@@ -29,50 +68,47 @@ const TermsPage: React.FC = () => {
                     <div className="px-8 py-10 md:px-14 md:py-16">
                         <div className="mb-12">
                             <div className="inline-flex items-center rounded-full px-4 py-1 text-[10px] font-black tracking-[0.3em] uppercase text-white bg-gradient-to-r from-[#006847] to-[#EE3D43]">
-                                Marco Legal Institucional
+                                Normativa Legal
                             </div>
-
                             <h1 className="text-4xl md:text-5xl font-black mt-6 tracking-tight leading-none uppercase">
-                                Términos de <br /> <span className="text-[#006847]">Participación</span>
+                                Términos y <br /> <span className="text-[#006847]">Condiciones</span>
                             </h1>
-
                             <p className="mt-6 text-base md:text-lg leading-relaxed max-w-2xl font-medium text-white/60">
-                                Al interactuar con las activaciones digitales de **PEMEX**, usted acepta de conformidad los presentes lineamientos de uso y participación.
+                                Lineamientos generales de uso de nuestra plataforma interactiva y gestión de recompensas.
                             </p>
                         </div>
 
-                        <div className="space-y-10 text-sm md:text-base leading-relaxed text-white/80">
-                            <section className="group">
-                                <div className="flex items-center gap-3 mb-4">
-                                    <ShieldCheck className="w-6 h-6 text-[#006847]" />
-                                    <h2 className="text-xl font-black uppercase tracking-tight text-white">1. Ámbito de Aplicación</h2>
-                                </div>
-                                <p className="pl-9">Los presentes términos rigen todas las activaciones, dinámicas y juegos digitales desarrollados para PEMEX. El uso de la plataforma constituye su aceptación automática de estas reglas.</p>
+                        <div className="space-y-10 text-sm md:text-base leading-relaxed text-white/80 border-t border-white/5 pt-10">
+                            <section>
+                                <h2 className="text-xl font-black uppercase tracking-tight mb-3 text-white flex items-center gap-3">
+                                    <FileText className="text-[#006847]" size={20} /> 1. Aceptación
+                                </h2>
+                                <p>Al participar en esta plataforma y sus dinámicas, el usuario acepta de manera expresa los presentes términos y condiciones en su totalidad.</p>
                             </section>
 
-                            <section className="pl-9">
-                                <h2 className="text-xl font-black uppercase tracking-tight mb-4 text-white">2. Elegibilidad</h2>
-                                <p>Podrán participar todas las personas físicas que cumplan con los requisitos de edad y localización especificados en cada dinámica. PEMEX se reserva el derecho de verificar la autenticidad de los datos proporcionados.</p>
+                            <section>
+                                <h2 className="text-xl font-black uppercase tracking-tight mb-3 text-white">2. Elegibilidad</h2>
+                                <p>Las dinámicas están dirigidas a usuarios que cumplan con los requisitos establecidos por la estación. Nos reservamos el derecho de invalidar participaciones fraudulentas o que vulneren el sistema.</p>
                             </section>
 
-                            <section className="pl-9">
-                                <h2 className="text-xl font-black uppercase tracking-tight mb-4 text-white">3. Mecánicas y Premios</h2>
-                                <p>La obtención de beneficios está sujeta al cumplimiento estricto de las reglas del juego. Los premios son intransferibles y están sujetos a disponibilidad o cambios sin previo aviso por causas de fuerza mayor.</p>
+                            <section>
+                                <h2 className="text-xl font-black uppercase tracking-tight mb-3 text-white">3. Premios y Beneficios</h2>
+                                <p>Los premios están sujetos a disponibilidad física y digital. En ningún caso podrán ser canjeados por dinero en efectivo ni son transferibles a terceros bajo ninguna circunstancia.</p>
                             </section>
 
-                            <section className="pl-9">
-                                <h2 className="text-xl font-black uppercase tracking-tight mb-4 text-white">4. Restricciones de Uso</h2>
-                                <p>Queda prohibida cualquier técnica de automatización (bots), ingeniería inversa o manipulación de resultados. Dichas conductas resultarán en la anulación de participaciones y bloqueo definitivo del usuario.</p>
+                            <section>
+                                <h2 className="text-xl font-black uppercase tracking-tight mb-3 text-white">4. Modificaciones</h2>
+                                <p>Nos reservamos el derecho de modificar, suspender o cancelar cualquier dinámica, premio o puntaje sin previo aviso cuando causas de fuerza mayor o fallas sistémicas lo justifiquen.</p>
                             </section>
 
-                            <section className="pl-9">
-                                <h2 className="text-xl font-black uppercase tracking-tight mb-4 text-white">5. Protección de Datos</h2>
-                                <p>Su información personal está protegida conforme a nuestra Política de Privacidad. Solo se utilizará para fines de contacto, entrega de premios y análisis de métricas institucionales.</p>
+                            <section>
+                                <h2 className="text-xl font-black uppercase tracking-tight mb-3 text-white">5. Responsabilidad</h2>
+                                <p>La plataforma no se hace responsable por fallas técnicas, caídas de conexión a internet o de hardware del usuario que impidan la correcta conclusión de una partida o reclamación de un premio.</p>
                             </section>
 
                             <div className="pt-12 border-t border-white/10">
                                 <div className="flex flex-col md:flex-row justify-between items-center gap-4 opacity-50">
-                                    <p className="text-[10px] font-black uppercase tracking-widest italic">PEMEX® - Energía para ganar</p>
+                                    <p className="text-[10px] font-black uppercase tracking-widest italic">Estación Alcaraz</p>
                                     <p className="text-[10px] font-black tracking-widest">Actualizado: Abril 2026</p>
                                 </div>
                             </div>

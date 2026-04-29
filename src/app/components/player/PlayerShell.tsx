@@ -1,6 +1,9 @@
 import React, { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ShieldCheck, FileText, X, Zap } from 'lucide-react'
+import TermsPage from '../legal/TermsPage'
+import PrivacyPage from '../legal/PrivacyPage'
+import RulesPage from '../legal/RulesPage'
 
 interface PlayerShellProps {
     children: React.ReactNode
@@ -19,16 +22,16 @@ const APP_PRIMARY = '#006847'
 const APP_SECONDARY = '#EE3D43'
 const APP_NAME = 'Alcaraz'
 
-const modalTitles = {
+const modalTitles: Record<NonNullable<ModalType>, string> = {
     terminos: 'Términos y Condiciones',
     privacidad: 'Aviso de Privacidad',
     reglas: 'Reglas de la Dinámica'
 }
 
-const modalContent = {
-    terminos: 'Al participar en esta dinámica, aceptas los términos y condiciones establecidos. Los premios están sujetos a disponibilidad y no son canjeables por dinero en efectivo ni transferibles.',
-    privacidad: 'Tus datos personales están protegidos y serán utilizados únicamente para los fines de esta dinámica y la entrega de premios.',
-    reglas: '1. Solo se permite una participación por usuario.\n2. Si resultas ganador, debes mostrar el código al personal autorizado.\n3. Los códigos de premio tienen una vigencia limitada y no son acumulables.'
+const modalComponents: Record<NonNullable<ModalType>, React.FC<any>> = {
+    terminos: TermsPage,
+    privacidad: PrivacyPage,
+    reglas: RulesPage,
 }
 
 const PlayerShell: React.FC<PlayerShellProps> = ({
@@ -45,8 +48,10 @@ const PlayerShell: React.FC<PlayerShellProps> = ({
     const effectivePrimary = primaryColor?.trim() ? primaryColor : APP_PRIMARY
     const effectiveSecondary = secondaryColor?.trim() ? secondaryColor : APP_SECONDARY
 
+    const ActiveComponent = activeModal ? modalComponents[activeModal] : null
+
     return (
-        <div className="flex flex-col w-full h-full sm:h-[85vh] sm:max-h-[850px] relative bg-white overflow-hidden sm:rounded-[3rem] shadow-2xl">
+        <div className="flex flex-col w-full h-[100dvh] sm:h-[85vh] sm:max-h-[850px] relative bg-white overflow-hidden sm:rounded-[3rem] shadow-2xl">
             <AnimatePresence>
                 {isDemo && (
                     <motion.div
@@ -88,39 +93,46 @@ const PlayerShell: React.FC<PlayerShellProps> = ({
             )}
 
             <AnimatePresence>
-                {activeModal && (
+                {activeModal && ActiveComponent && (
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="absolute inset-0 z-[2000] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+                        className="absolute inset-0 z-[2000] flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm"
                     >
                         <motion.div
-                            initial={{ opacity: 0, scale: 0.95, y: 20 }}
-                            animate={{ opacity: 1, scale: 1, y: 0 }}
-                            exit={{ opacity: 0, scale: 0.95, y: 20 }}
-                            className="w-full max-w-[85%] rounded-[2.5rem] border border-gray-100 overflow-hidden shadow-2xl flex flex-col bg-white"
+                            initial={{ opacity: 0, y: 60 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: 60 }}
+                            transition={{ type: 'spring', damping: 28, stiffness: 300 }}
+                            className="w-full sm:max-w-[90%] rounded-t-[2.5rem] sm:rounded-[2.5rem] bg-white overflow-hidden shadow-2xl flex flex-col"
+                            style={{ maxHeight: '88vh' }}
                         >
-                            <div className="flex items-center justify-between p-5 border-b border-gray-50">
-                                <h3 className="font-black italic uppercase tracking-tight text-xs text-gray-900">
-                                    {modalTitles[activeModal]}
-                                </h3>
+                            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 shrink-0">
+                                <div className="flex items-center gap-2">
+                                    <div className="w-1 h-5 rounded-full" style={{ backgroundColor: effectivePrimary }} />
+                                    <h3 className="font-black italic uppercase tracking-tight text-sm text-gray-900">
+                                        {modalTitles[activeModal]}
+                                    </h3>
+                                </div>
                                 <button
                                     onClick={() => setActiveModal(null)}
-                                    className="p-2 rounded-full bg-gray-50 transition-all cursor-pointer border-none flex items-center justify-center text-gray-400"
+                                    className="flex items-center justify-center w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors cursor-pointer border-none text-gray-500"
                                 >
-                                    <X size={16} />
+                                    <X size={15} />
                                 </button>
                             </div>
-                            <div className="p-6 overflow-y-auto max-h-[40vh]">
-                                <p className="text-[11px] leading-relaxed whitespace-pre-line font-bold text-gray-500">
-                                    {modalContent[activeModal]}
-                                </p>
+
+                            <div className="overflow-y-auto flex-1 overscroll-contain">
+                                <div className="px-2 py-2 text-sm">
+                                    <ActiveComponent isModal={true} />
+                                </div>
                             </div>
-                            <div className="p-5">
+
+                            <div className="px-6 py-4 border-t border-gray-100 shrink-0">
                                 <button
                                     onClick={() => setActiveModal(null)}
-                                    className="w-full py-3.5 rounded-2xl font-black uppercase tracking-widest text-[10px] border-none cursor-pointer text-white"
+                                    className="w-full py-3.5 rounded-2xl font-black uppercase tracking-widest text-[10px] border-none cursor-pointer text-white transition-all active:scale-[0.98]"
                                     style={{ background: effectivePrimary }}
                                 >
                                     Entendido
@@ -131,7 +143,7 @@ const PlayerShell: React.FC<PlayerShellProps> = ({
                 )}
             </AnimatePresence>
 
-            <main className="flex-1 w-full relative z-10 flex flex-col min-h-0 overflow-y-auto overflow-x-hidden custom-scrollbar">
+            <main className="flex-1 min-h-0 w-full relative z-10 flex flex-col overflow-y-auto overflow-x-hidden custom-scrollbar">
                 {children}
             </main>
 
@@ -146,15 +158,33 @@ const PlayerShell: React.FC<PlayerShellProps> = ({
                             <div className="flex items-center gap-1.5">
                                 <ShieldCheck size={10} style={{ color: effectivePrimary }} className="shrink-0" />
                                 <div className="text-[9px] sm:text-[10px] font-bold text-gray-400 truncate">
-                                    <button onClick={() => setActiveModal('terminos')} className="underline cursor-pointer bg-transparent border-none p-0 hover:text-gray-900 transition-colors" style={{ color: effectivePrimary }}>Términos</button>
+                                    <button
+                                        onClick={() => setActiveModal('terminos')}
+                                        className="underline cursor-pointer bg-transparent border-none p-0 hover:text-gray-900 transition-colors"
+                                        style={{ color: effectivePrimary }}
+                                    >
+                                        Términos
+                                    </button>
                                     {' '}y{' '}
-                                    <button onClick={() => setActiveModal('privacidad')} className="underline cursor-pointer bg-transparent border-none p-0 hover:text-gray-900 transition-colors" style={{ color: effectivePrimary }}>Privacidad</button>
+                                    <button
+                                        onClick={() => setActiveModal('privacidad')}
+                                        className="underline cursor-pointer bg-transparent border-none p-0 hover:text-gray-900 transition-colors"
+                                        style={{ color: effectivePrimary }}
+                                    >
+                                        Privacidad
+                                    </button>
                                 </div>
                             </div>
                             <div className="flex items-center gap-1.5">
                                 <FileText size={10} style={{ color: effectiveSecondary }} className="shrink-0" />
                                 <div className="text-[9px] sm:text-[10px] font-bold text-gray-400 truncate">
-                                    <button onClick={() => setActiveModal('reglas')} className="underline cursor-pointer bg-transparent border-none p-0 hover:text-gray-900 transition-colors" style={{ color: effectiveSecondary }}>Reglas de la dinámica</button>
+                                    <button
+                                        onClick={() => setActiveModal('reglas')}
+                                        className="underline cursor-pointer bg-transparent border-none p-0 hover:text-gray-900 transition-colors"
+                                        style={{ color: effectiveSecondary }}
+                                    >
+                                        Reglas de la dinámica
+                                    </button>
                                 </div>
                             </div>
                         </div>

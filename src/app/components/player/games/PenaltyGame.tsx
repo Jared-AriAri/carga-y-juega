@@ -13,54 +13,46 @@ interface PenaltyGameProps {
 }
 
 type Zone = 'TL' | 'TC' | 'TR' | 'ML' | 'MC' | 'MR'
-type Phase = 'intro' | 'select' | 'zoom' | 'kicking' | 'result'
-type GoalieReaction = {
-    zone: Zone | null
-    delayMs: number
-}
-
-const SHOT_POS: Record<Zone, { x: number; y: number }> = {
-    TL: { x: 18, y: 25 },
-    TC: { x: 50, y: 20 },
-    TR: { x: 82, y: 25 },
-    ML: { x: 18, y: 70 },
-    MC: { x: 50, y: 70 },
-    MR: { x: 82, y: 70 },
-}
-
-const BALL_SAVE_POS: Record<Zone, { x: number; y: number }> = {
-    TL: { x: 32, y: 40 },
-    TC: { x: 50, y: 35 },
-    TR: { x: 68, y: 40 },
-    ML: { x: 28, y: 68 },
-    MC: { x: 50, y: 65 },
-    MR: { x: 72, y: 68 },
-}
-
-const GOALIE_SAVE_POS: Record<Zone, { x: number; y: number }> = {
-    TL: { x: 40, y: 65 },
-    TC: { x: 50, y: 60 },
-    TR: { x: 60, y: 65 },
-    ML: { x: 35, y: 75 },
-    MC: { x: 50, y: 75 },
-    MR: { x: 65, y: 75 },
-}
+type Phase = 'intro' | 'select' | 'kicking' | 'result'
+type GoalieReaction = { zone: Zone | null; delayMs: number }
 
 const ALL_ZONES: Zone[] = ['TL', 'TC', 'TR', 'ML', 'MC', 'MR']
 
-const getWrongDiveZone = (actualZone: Zone): Zone => {
-    const otherZones = ALL_ZONES.filter((zone) => zone !== actualZone)
-    return otherZones[Math.floor(Math.random() * otherZones.length)]
+const ZONE_LABEL: Record<Zone, string> = {
+    TL: 'Arriba Izq', TC: 'Arriba Centro', TR: 'Arriba Der',
+    ML: 'Abajo Izq', MC: 'Abajo Centro', MR: 'Abajo Der',
+}
+
+const ZONE_BALL_POS: Record<Zone, { x: number; y: number }> = {
+    TL: { x: 15, y: 20 },
+    TC: { x: 50, y: 15 },
+    TR: { x: 85, y: 20 },
+    ML: { x: 15, y: 65 },
+    MC: { x: 50, y: 65 },
+    MR: { x: 85, y: 65 },
+}
+
+const ZONE_GOALIE_POS: Record<Zone, { x: number; y: number; rotate: number; scaleX: number }> = {
+    TL: { x: 20, y: 28, rotate: -50, scaleX: 1 },
+    TC: { x: 50, y: 18, rotate: 0, scaleX: 1 },
+    TR: { x: 80, y: 28, rotate: 50, scaleX: -1 },
+    ML: { x: 20, y: 68, rotate: -20, scaleX: 1 },
+    MC: { x: 50, y: 72, rotate: 0, scaleX: 1 },
+    MR: { x: 80, y: 68, rotate: 20, scaleX: -1 },
+}
+
+const getWrongDiveZone = (zone: Zone): Zone => {
+    const others = ALL_ZONES.filter(z => z !== zone)
+    return others[Math.floor(Math.random() * others.length)]
 }
 
 const getGoalieReaction = (shotZone: Zone, scored: boolean, difficulty: string): GoalieReaction => {
     if (!scored) {
-        if (difficulty === 'dificil' || difficulty === 'hard') return { zone: shotZone, delayMs: 30 }
-        if (difficulty === 'media' || difficulty === 'medium') return { zone: shotZone, delayMs: 80 }
-        return { zone: shotZone, delayMs: 120 }
+        const delay = difficulty === 'dificil' ? 30 : difficulty === 'media' ? 80 : 120
+        return { zone: shotZone, delayMs: delay }
     }
-    if (difficulty === 'dificil' || difficulty === 'hard') return { zone: getWrongDiveZone(shotZone), delayMs: 150 }
-    if (difficulty === 'media' || difficulty === 'medium') {
+    if (difficulty === 'dificil') return { zone: getWrongDiveZone(shotZone), delayMs: 150 }
+    if (difficulty === 'media') {
         if (Math.random() < 0.3) return { zone: null, delayMs: 9999 }
         return { zone: getWrongDiveZone(shotZone), delayMs: 250 }
     }
@@ -69,25 +61,19 @@ const getGoalieReaction = (shotZone: Zone, scored: boolean, difficulty: string):
 }
 
 const FootballSVG = memo(({ size = 100, className = '' }: { size?: number; className?: string }) => (
-    <svg width={size} height={size} viewBox="0 0 120 120" className={`${className} drop-shadow-[0_18px_30px_rgba(0,0,0,0.5)]`}>
+    <svg width={size} height={size} viewBox="0 0 120 120" className={`${className} drop-shadow-[0_8px_16px_rgba(0,0,0,0.6)]`}>
         <defs>
-            <radialGradient id="ballBasePenalty" cx="35%" cy="30%" r="70%">
+            <radialGradient id="pg_ballBase" cx="35%" cy="30%" r="70%">
                 <stop offset="0%" stopColor="#ffffff" />
-                <stop offset="55%" stopColor="#f8fafc" />
-                <stop offset="85%" stopColor="#d1d5db" />
+                <stop offset="55%" stopColor="#f0f0f0" />
                 <stop offset="100%" stopColor="#9ca3af" />
             </radialGradient>
-            <radialGradient id="ballShadowPenalty" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="rgba(0,0,0,0)" />
-                <stop offset="100%" stopColor="rgba(0,0,0,0.18)" />
-            </radialGradient>
-            <linearGradient id="shinePenalty" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="rgba(255,255,255,0.95)" />
+            <linearGradient id="pg_shine" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="rgba(255,255,255,0.9)" />
                 <stop offset="100%" stopColor="rgba(255,255,255,0)" />
             </linearGradient>
         </defs>
-        <circle cx="60" cy="60" r="52" fill="url(#ballBasePenalty)" />
-        <circle cx="60" cy="60" r="52" fill="url(#ballShadowPenalty)" />
+        <circle cx="60" cy="60" r="52" fill="url(#pg_ballBase)" />
         <circle cx="60" cy="60" r="52" fill="none" stroke="#111827" strokeWidth="2.2" />
         <g fill="#111827" stroke="#111827" strokeWidth="1.2" strokeLinejoin="round">
             <path d="M60 40 L73 48 L68 63 L52 63 L47 48 Z" />
@@ -97,178 +83,249 @@ const FootballSVG = memo(({ size = 100, className = '' }: { size?: number; class
             <path d="M47 48 L35 42 L23 54 L28 70 L43 74 L52 63 Z" />
             <path d="M52 63 L43 74 L50 94 L70 94 L77 74 L68 63 Z" />
         </g>
-        <ellipse cx="44" cy="35" rx="18" ry="10" fill="url(#shinePenalty)" transform="rotate(-18 44 35)" opacity="0.55" />
+        <ellipse cx="44" cy="35" rx="16" ry="9" fill="url(#pg_shine)" transform="rotate(-18 44 35)" opacity="0.6" />
     </svg>
 ))
 
-const StadiumBackground = memo(({ isZooming, primaryColor, children, isHard }: { isZooming?: boolean; primaryColor: string; children: React.ReactNode; isHard: boolean }) => (
-    <div className="flex-1 w-full overflow-hidden bg-white rounded-3xl mt-4 max-h-[80vh] border border-gray-100 shadow-inner relative">
-        <div className={`absolute inset-0 transition-all duration-1000 ease-in-out ${isZooming ? 'scale-150 translate-y-[-5%]' : 'scale-100'}`}>
-            <div className="absolute inset-0 bg-gray-50" />
-            <div className={`absolute top-0 left-0 right-0 h-full transition-opacity duration-1000 ${isHard ? 'opacity-10' : 'opacity-20'}`} style={{ background: `radial-gradient(circle at 50% 0%, ${primaryColor}44 0%, transparent 70%)` }} />
-            <div className="absolute bottom-0 left-0 right-0 h-[45%] bg-gradient-to-t from-emerald-50 to-transparent opacity-60" />
-        </div>
-        <div className="relative z-10 h-full w-full text-black">{children}</div>
-    </div>
+const GoalieSVG = memo(({ primaryColor, isIdle, idleOffset }: { primaryColor: string; isIdle: boolean; idleOffset: number }) => (
+    <svg
+        width="44" height="60" viewBox="0 0 36 52"
+        className="drop-shadow-lg"
+        style={{ transform: `translateY(${isIdle ? idleOffset : 0}px)`, transition: isIdle ? 'transform 0.4s ease-in-out' : 'none' }}
+    >
+        <rect x="10" y="16" width="16" height="22" rx="4" fill={primaryColor} />
+        <circle cx="18" cy="10" r="8" fill="#1a1a2e" />
+        <rect x="1" y="18" width="9" height="16" rx="2" fill="#4a4a6a" />
+        <rect x="26" y="18" width="9" height="16" rx="2" fill="#4a4a6a" />
+        <rect x="10" y="38" width="6" height="12" rx="2" fill="#111" />
+        <rect x="20" y="38" width="6" height="12" rx="2" fill="#111" />
+    </svg>
 ))
 
-const GoalieSVG = memo(({ isDiving, activeZone, primaryColor, isHard }: { isDiving?: boolean; activeZone?: Zone | null; primaryColor: string; isHard: boolean }) => {
-    let rotation = 0
-    let translateY = '0px'
-    let scale = 1
-    let armY = 18
-    if (isDiving && activeZone) {
-        const isHigh = activeZone.startsWith('T')
-        if (isHigh) armY = -2
-        switch (activeZone) {
-            case 'TL': rotation = -45; translateY = '-10px'; scale = 1.05; break
-            case 'TC': rotation = 0; translateY = '-20px'; scale = 1.1; break
-            case 'TR': rotation = 45; translateY = '-10px'; scale = 1.05; break
-            case 'ML': rotation = -75; translateY = '5px'; break
-            case 'MC': rotation = 0; translateY = '10px'; scale = 0.95; armY = 25; break
-            case 'MR': rotation = 75; translateY = '5px'; break
-        }
-    }
-    return (
-        <svg width="64" height="84" viewBox="0 0 36 52" className={`transition-all duration-300 ease-out drop-shadow-lg ${isHard && !isDiving ? 'animate-[goalieIdle_1.5s_ease-in-out_infinite]' : ''}`} style={{ transform: `rotate(${rotation}deg) translateY(${translateY}) scale(${scale})`, transformOrigin: '50% 100%' }}>
-            <rect x="10" y="16" width="16" height="22" rx="4" fill={primaryColor} />
-            <circle cx="18" cy="10" r="8" fill="#333" />
-            <rect x="2" y={armY} width="8" height="18" rx="2" fill="#555" />
-            <rect x="26" y={armY} width="8" height="18" rx="2" fill="#555" />
-            <rect x="10" y="38" width="6" height="12" rx="2" fill="#111" />
-            <rect x="20" y="38" width="6" height="12" rx="2" fill="#111" />
-        </svg>
-    )
-})
-
-export const PenaltyGame = memo(function PenaltyGame({ gameId, userId, sessionId, onFinish, primaryColor, secondaryColor, difficulty = 'media', isDemo = false }: PenaltyGameProps) {
+export const PenaltyGame = memo(function PenaltyGame({
+    gameId, userId, sessionId, onFinish, primaryColor, secondaryColor, difficulty = 'media', isDemo = false
+}: PenaltyGameProps) {
     const [phase, setPhase] = useState<Phase>('intro')
     const [selectedZone, setSelectedZone] = useState<Zone | null>(null)
     const [scored, setScored] = useState<boolean | null>(null)
     const [goalieDiveZone, setGoalieDiveZone] = useState<Zone | null>(null)
-    const [showResultText, setShowResultText] = useState(false)
-    const [goalieIdlePos, setGoalieIdlePos] = useState(50)
-    const [goalieReadyOffset, setGoalieReadyOffset] = useState(0)
-    const goalieIntervalRef = useRef<number | null>(null)
-    const reactionTimeoutRef = useRef<number | null>(null)
+    const [ballInFlight, setBallInFlight] = useState(false)
+    const [showResult, setShowResult] = useState(false)
+    const [idleOffset, setIdleOffset] = useState(0)
+    const idleRef = useRef<number | null>(null)
     const { playTurn, submitting } = useGameTurn(gameId, userId)
     const isHard = difficulty === 'dificil'
 
     useEffect(() => {
         if (phase !== 'select') {
-            if (goalieIntervalRef.current) { clearInterval(goalieIntervalRef.current); goalieIntervalRef.current = null; }
+            if (idleRef.current) clearInterval(idleRef.current)
             return
         }
-        const intervalMs = isHard ? 480 : 850
-        goalieIntervalRef.current = window.setInterval(() => {
-            setGoalieIdlePos(prev => {
-                const drift = (Math.random() - 0.5) * (isHard ? 3 : 2.4)
-                return Math.max(45, Math.min(55, prev + drift))
-            })
-            setGoalieReadyOffset(prev => (prev === 0 ? (Math.random() > 0.5 ? -1 : 1) : 0))
-        }, intervalMs)
-        return () => { if (goalieIntervalRef.current) clearInterval(goalieIntervalRef.current) }
+        idleRef.current = window.setInterval(() => {
+            setIdleOffset(prev => prev === 0 ? (Math.random() > 0.5 ? -2 : 2) : 0)
+        }, isHard ? 400 : 700)
+        return () => { if (idleRef.current) clearInterval(idleRef.current) }
     }, [phase, isHard])
 
     const handleShoot = useCallback(async () => {
         if (!selectedZone || submitting || (!sessionId && !isDemo)) return
-        if (goalieIntervalRef.current) { clearInterval(goalieIntervalRef.current); goalieIntervalRef.current = null; }
-        setGoalieReadyOffset(0); setGoalieIdlePos(50); setGoalieDiveZone(null); setPhase('zoom')
+        if (idleRef.current) clearInterval(idleRef.current)
+        setPhase('kicking')
+        setBallInFlight(true)
+
         try {
             const result = await playTurn(difficulty, sessionId, isDemo)
             const isGoal = !!(result?.success && result.won)
             setScored(isGoal)
             const reaction = getGoalieReaction(selectedZone, isGoal, difficulty)
+
+            if (reaction.zone) {
+                setTimeout(() => setGoalieDiveZone(reaction.zone), reaction.delayMs)
+            }
+
             setTimeout(() => {
-                setPhase('kicking')
-                if (reaction.zone) {
-                    reactionTimeoutRef.current = window.setTimeout(() => setGoalieDiveZone(reaction.zone), reaction.delayMs)
-                }
-                setTimeout(() => {
-                    setShowResultText(true); setPhase('result')
-                    setTimeout(() => onFinish(result), 2200)
-                }, 1100)
-            }, 600)
+                setShowResult(true)
+                setPhase('result')
+                setTimeout(() => onFinish(result), 2000)
+            }, 1400)
         } catch {
-            setPhase('select'); setGoalieDiveZone(null); setGoalieIdlePos(50);
             onFinish({ success: false, won: false })
         }
     }, [selectedZone, submitting, difficulty, playTurn, onFinish, sessionId, isDemo])
 
+    const goaliePos = goalieDiveZone
+        ? ZONE_GOALIE_POS[goalieDiveZone]
+        : { x: 50, y: 72, rotate: 0, scaleX: 1 }
+
+    const ballPos = selectedZone && ballInFlight
+        ? (scored === false ? { x: 38, y: 55 } : ZONE_BALL_POS[selectedZone])
+        : { x: 50, y: 88 }
+
     if (phase === 'intro') {
         return (
-            <StadiumBackground primaryColor={primaryColor} isHard={isHard}>
-                <div className="flex h-full flex-col items-center justify-center px-6 py-10 animate-in fade-in zoom-in duration-1000">
-                    <FootballSVG size={120} className="animate-bounce mb-8" />
-                    <h1 className="mb-4 text-center text-4xl font-black uppercase italic text-gray-900 tracking-tighter">
-                        ULTIMATE <span style={{ color: primaryColor }}>PENALTY</span>
-                    </h1>
-                    <p className="mb-8 text-gray-400 font-bold uppercase tracking-[0.2em] text-[10px]">
-                        {isHard ? 'MODO LEYENDA' : 'DEMUESTRA TU PUNTERÍA'}
-                    </p>
-                    <button onClick={() => setPhase('select')} className="h-16 w-full max-w-xs rounded-2xl text-lg font-black uppercase tracking-widest shadow-xl transition-all active:scale-95 border-none cursor-pointer text-white" style={{ backgroundColor: primaryColor }}>
+            <div className="flex-1 flex flex-col min-h-0 w-full" style={{ background: 'linear-gradient(180deg, #0f2d1a 0%, #1a472a 40%, #2d6a3f 100%)' }}>
+                <div className="flex h-full flex-col items-center justify-center px-6 gap-8">
+                    <div className="relative flex items-center justify-center">
+                        <div className="absolute w-32 h-32 rounded-full blur-3xl opacity-40" style={{ backgroundColor: primaryColor }} />
+                        <FootballSVG size={100} className="animate-bounce relative z-10" />
+                    </div>
+                    <div className="text-center">
+                        <p className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40 mb-3">
+                            {isHard ? 'MODO LEYENDA' : 'DEMUESTRA TU PUNTERÍA'}
+                        </p>
+                        <h1 className="text-5xl font-black uppercase italic text-white tracking-tighter drop-shadow-2xl">
+                            ULTIMATE<br /><span style={{ color: secondaryColor }}>PENALTY</span>
+                        </h1>
+                    </div>
+                    <button
+                        onClick={() => setPhase('select')}
+                        className="h-14 w-full max-w-xs rounded-2xl text-base font-black uppercase tracking-widest border-none cursor-pointer text-white transition-all active:scale-95"
+                        style={{ backgroundColor: primaryColor, boxShadow: `0 12px 40px ${primaryColor}88` }}
+                    >
                         ¡JUGAR!
                     </button>
                 </div>
-            </StadiumBackground>
+            </div>
         )
     }
 
-    const isKicking = phase === 'kicking' || phase === 'result'
-    const ballTarget = selectedZone ? (scored === false ? BALL_SAVE_POS[selectedZone] : SHOT_POS[selectedZone]) : null
-    const goalieDisplayX = goalieDiveZone ? GOALIE_SAVE_POS[goalieDiveZone].x : goalieIdlePos
-    const goalieDisplayY = goalieDiveZone ? GOALIE_SAVE_POS[goalieDiveZone].y : 75
-
     return (
-        <StadiumBackground isZooming={phase !== 'select'} primaryColor={primaryColor} isHard={isHard}>
-            <div className="flex h-full flex-col items-center px-4 py-8">
-                <style>{`@keyframes goalieIdle { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-2px); } }`}</style>
-                <div className="mb-6 flex flex-col items-center gap-1 text-center">
-                    <span className={`text-[10px] font-black uppercase tracking-[0.4em] ${isHard ? 'text-red-600 animate-pulse' : 'text-gray-400'}`}>
-                        {isHard ? 'DIFICULTAD MÁXIMA' : "MATCH DAY '26"}
-                    </span>
-                    <h2 className="text-2xl font-black italic text-gray-900 uppercase tracking-tight">
-                        {phase === 'select' ? 'ELIGE TU TIRO' : 'DEFINIENDO...'}
+        <div className="flex-1 flex flex-col min-h-0 w-full">
+            <style>{`
+                @keyframes pg_ballFly {
+                    0% { transform: translate(-50%, -50%) scale(1); }
+                    40% { transform: translate(-50%, -50%) scale(0.55) rotate(360deg); }
+                    100% { transform: translate(-50%, -50%) scale(0.38) rotate(720deg); }
+                }
+                @keyframes pg_goalieIdle {
+                    0%, 100% { transform: translate(-50%, -100%) scaleX(1); }
+                    50% { transform: translate(-50%, calc(-100% - 3px)) scaleX(1); }
+                }
+            `}</style>
+
+            <div className="shrink-0 px-4 pt-4 pb-2 pr-14 flex items-center justify-between">
+                <div>
+                    <p className={`text-[9px] font-black uppercase tracking-[0.4em] ${isHard ? 'text-red-500 animate-pulse' : 'text-gray-400'}`}>
+                        {isHard ? '⚡ MODO LEYENDA' : "MATCH DAY '26"}
+                    </p>
+                    <h2 className="text-lg font-black italic text-gray-900 uppercase tracking-tight leading-none">
+                        {phase === 'select' ? 'ELIGE TU TIRO' : showResult ? (scored ? '¡GOLAZO!' : 'ATAJADO') : 'DEFINIENDO...'}
                     </h2>
                 </div>
-                <div className={`relative w-full max-w-sm aspect-[4/3] mb-8 transition-all duration-700 ${isHard ? 'scale-[0.9]' : 'scale-100'}`}>
-                    <div className="absolute inset-0 rounded-t-xl border-x-4 border-t-4 border-gray-200 bg-gray-50/50 overflow-hidden">
+                {selectedZone && phase === 'select' && (
+                    <div className="px-3 py-1.5 rounded-full border-2 border-gray-100 bg-gray-50">
+                        <p className="text-[9px] font-black uppercase tracking-wider text-gray-500">{ZONE_LABEL[selectedZone]}</p>
+                    </div>
+                )}
+            </div>
+
+            <div className="flex-1 min-h-0 mx-4 mb-4 rounded-3xl overflow-hidden relative" style={{ background: 'linear-gradient(180deg, #1a472a 0%, #2d6a3f 35%, #3a7d4e 70%, #4a8f5c 100%)' }}>
+                <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 28px, rgba(255,255,255,0.4) 28px, rgba(255,255,255,0.4) 29px)' }} />
+                <div className="absolute inset-0 opacity-5" style={{ backgroundImage: 'repeating-linear-gradient(90deg, transparent, transparent 28px, rgba(255,255,255,0.4) 28px, rgba(255,255,255,0.4) 29px)' }} />
+
+                <div className="absolute bottom-0 left-0 right-0 h-[30%]" style={{ background: 'linear-gradient(0deg, rgba(0,0,0,0.35) 0%, transparent 100%)' }} />
+
+                <div className="absolute bottom-[22%] left-1/2 w-[24px] h-[24px] rounded-full border-2 border-white/30 -translate-x-1/2" />
+                <div className="absolute bottom-[22%] left-0 right-0 border-t border-white/20" />
+                <div className="absolute bottom-[22%] left-1/4 right-1/4 top-0 border-x border-white/10" />
+
+                <div className="absolute top-[4%] left-[8%] right-[8%]" style={{ height: '48%' }}>
+                    <div className="relative w-full h-full">
+                        <div className="absolute inset-0 border-[4px] border-white rounded-t-sm shadow-[0_0_30px_rgba(255,255,255,0.4),inset_0_0_20px_rgba(255,255,255,0.05)]" style={{ borderBottom: 'none' }} />
+                        <div className="absolute -left-[2px] bottom-[-2px] w-[4px] h-[18%] bg-white shadow-[0_0_8px_rgba(255,255,255,0.8)]" />
+                        <div className="absolute -right-[2px] bottom-[-2px] w-[4px] h-[18%] bg-white shadow-[0_0_8px_rgba(255,255,255,0.8)]" />
+                        <div className="absolute bottom-[-4px] left-[-4px] right-[-4px] h-[4px] bg-white shadow-[0_0_8px_rgba(255,255,255,0.8)]" />
+
                         <div className="absolute inset-0 grid grid-cols-3 grid-rows-2 z-10">
-                            {ALL_ZONES.map((zone) => (
-                                <button key={zone} onClick={() => phase === 'select' && setSelectedZone(zone)} className={`relative transition-all duration-200 border border-gray-200/20 cursor-pointer p-0 m-0 ${selectedZone === zone ? 'bg-gray-200/30' : 'hover:bg-gray-100/40'}`} disabled={phase !== 'select'}>
-                                    {selectedZone === zone && !isKicking && (
-                                        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                                            <div className="h-8 w-8 border-2 rounded-full animate-ping" style={{ borderColor: primaryColor }} />
-                                        </div>
+                            {ALL_ZONES.map(zone => (
+                                <button
+                                    key={zone}
+                                    onClick={() => phase === 'select' && setSelectedZone(prev => prev === zone ? null : zone)}
+                                    disabled={phase !== 'select'}
+                                    className="relative border border-white/10 cursor-pointer p-0 m-0 transition-all duration-150 bg-transparent"
+                                    style={{ backgroundColor: selectedZone === zone ? 'rgba(255,255,255,0.18)' : 'transparent' }}
+                                >
+                                    {selectedZone === zone && phase === 'select' && (
+                                        <>
+                                            <div className="absolute inset-0 flex items-center justify-center">
+                                                <div className="w-10 h-10 rounded-full border-2 animate-ping opacity-60" style={{ borderColor: secondaryColor }} />
+                                            </div>
+                                            <div className="absolute inset-0 flex items-center justify-center">
+                                                <div className="w-5 h-5 rounded-full border-2" style={{ borderColor: secondaryColor }} />
+                                            </div>
+                                        </>
                                     )}
                                 </button>
                             ))}
                         </div>
-                        {isKicking && ballTarget && (
-                            <div className="absolute z-20 transition-all ease-out" style={{ left: `${ballTarget.x}%`, top: `${ballTarget.y}%`, transform: `translate(-50%, -50%) scale(${scored === false ? 0.5 : 0.3})`, transitionDuration: scored === false ? '250ms' : '500ms' }}>
-                                <FootballSVG size={42} className={scored === false && phase === 'result' ? '' : 'animate-spin'} />
+
+                        <div
+                            className="absolute z-30 transition-all ease-out"
+                            style={{
+                                left: `${goaliePos.x}%`,
+                                top: `${goaliePos.y}%`,
+                                transform: `translate(-50%, -100%) rotate(${goaliePos.rotate}deg) scaleX(${goaliePos.scaleX})`,
+                                transformOrigin: '50% 100%',
+                                transitionDuration: goalieDiveZone ? '280ms' : '300ms',
+                            }}
+                        >
+                            <GoalieSVG primaryColor={primaryColor} isIdle={phase === 'select'} idleOffset={idleOffset} />
+                        </div>
+
+                        {ballInFlight && selectedZone && (
+                            <div
+                                className="absolute z-20"
+                                style={{
+                                    left: `${ballPos.x}%`,
+                                    top: `${ballPos.y}%`,
+                                    transform: 'translate(-50%, -50%)',
+                                    transition: 'left 0.55s cubic-bezier(0.2,0,0.4,1), top 0.55s cubic-bezier(0.3,0,0.3,1)',
+                                }}
+                            >
+                                <FootballSVG size={34} className={!showResult ? 'animate-spin' : ''} />
                             </div>
                         )}
-                        <div className="absolute bottom-[2%] z-30 transition-all duration-300 ease-out" style={{ left: `${goalieDisplayX}%`, top: `${goalieDisplayY}%`, transform: `translate(-50%, -100%) translateX(${goalieDiveZone ? 0 : goalieReadyOffset}px)` }}>
-                            <GoalieSVG primaryColor={primaryColor} isDiving={!!goalieDiveZone} activeZone={goalieDiveZone} isHard={isHard} />
-                        </div>
-                        {showResultText && (
-                            <div className="absolute inset-0 z-40 flex items-center justify-center bg-white/90 backdrop-blur-sm animate-in fade-in duration-500">
-                                <span className="text-5xl font-black italic uppercase tracking-tighter" style={{ color: scored ? '#10B981' : '#EF4444' }}>
+
+                        {showResult && (
+                            <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/55 backdrop-blur-[2px] rounded-t-sm">
+                                <p className="text-5xl font-black italic uppercase tracking-tighter drop-shadow-2xl" style={{ color: scored ? '#10B981' : '#EF4444' }}>
                                     {scored ? '¡GOL!' : 'ATAJADO'}
-                                </span>
+                                </p>
                             </div>
                         )}
                     </div>
                 </div>
-                {phase === 'select' && (
-                    <div className="w-full max-w-xs space-y-5 animate-in slide-in-from-bottom duration-700">
-                        <button onClick={handleShoot} disabled={!selectedZone || submitting} className="h-16 w-full rounded-2xl text-lg font-black uppercase tracking-widest shadow-lg transition-all active:scale-95 border-none cursor-pointer text-white" style={{ backgroundColor: primaryColor }}>
-                            {submitting ? 'ESPERA...' : 'FUSILAR'}
-                        </button>
-                    </div>
-                )}
+
+                <div
+                    className="absolute z-20 transition-all"
+                    style={{
+                        left: `${ballInFlight ? ballPos.x : 50}%`,
+                        bottom: ballInFlight ? 'auto' : '18%',
+                        top: ballInFlight ? `${ballPos.y + 48}%` : 'auto',
+                        transform: 'translate(-50%, 0)',
+                        transition: ballInFlight ? 'left 0.55s cubic-bezier(0.2,0,0.4,1), top 0.55s cubic-bezier(0.3,0,0.3,1)' : 'none',
+                        display: ballInFlight ? 'none' : 'block',
+                    }}
+                >
+                    {!ballInFlight && <FootballSVG size={28} />}
+                </div>
             </div>
-        </StadiumBackground>
+
+            {phase === 'select' && (
+                <div className="shrink-0 px-4 pb-4">
+                    <button
+                        onClick={handleShoot}
+                        disabled={!selectedZone || submitting}
+                        className="h-14 w-full rounded-2xl text-base font-black uppercase tracking-widest border-none cursor-pointer text-white transition-all active:scale-[0.98] disabled:opacity-40"
+                        style={{
+                            backgroundColor: primaryColor,
+                            boxShadow: selectedZone ? `0 8px 28px ${primaryColor}66` : 'none',
+                        }}
+                    >
+                        {submitting ? 'ESPERA...' : selectedZone ? '⚽ ¡FUSILAR!' : 'ELIGE UN ÁNGULO'}
+                    </button>
+                </div>
+            )}
+        </div>
     )
 })

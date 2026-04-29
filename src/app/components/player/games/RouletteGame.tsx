@@ -41,24 +41,30 @@ export const RouletteGame = memo(function RouletteGame({
     ], [primaryColor, secondaryColor])
 
     const wheelSegments = useMemo(() => {
-        const dbPrizes = prizes && prizes.length > 0
-            ? prizes
-            : [{ title: 'PREMIO A' }, { title: 'PREMIO B' }, { title: 'PREMIO C' }, { title: 'PREMIO D' }];
+        let activePrizes = prizes && prizes.length > 0 ? [...prizes] : []
 
-        const p1 = dbPrizes[0 % dbPrizes.length]?.title || 'PREMIO';
-        const p2 = dbPrizes[1 % dbPrizes.length]?.title || 'SORPRESA';
-        const p3 = dbPrizes[2 % dbPrizes.length]?.title || 'REGALO';
-        const p4 = dbPrizes[3 % dbPrizes.length]?.title || 'BONO';
+        if (activePrizes.length === 0) {
+            activePrizes = [{ title: 'PREMIO SORPRESA' }]
+        } else if (activePrizes.length > 4) {
+            activePrizes = activePrizes.sort(() => 0.5 - Math.random()).slice(0, 4)
+        }
+
+        const getTitle = (prize: any) => prize?.title || prize?.name || 'PREMIO'
+
+        const p1 = getTitle(activePrizes[0])
+        const p2 = getTitle(activePrizes[1 % activePrizes.length])
+        const p3 = getTitle(activePrizes[2 % activePrizes.length])
+        const p4 = getTitle(activePrizes[3 % activePrizes.length])
 
         return [
             { name: p1, isPrize: true },
-            { name: 'Sigue Participando', isPrize: false },
+            { name: 'NADA', isPrize: false },
             { name: p2, isPrize: true },
-            { name: 'Sigue Participando', isPrize: false },
+            { name: 'NADA', isPrize: false },
             { name: p3, isPrize: true },
-            { name: 'Sigue Participando', isPrize: false },
+            { name: 'NADA', isPrize: false },
             { name: p4, isPrize: true },
-            { name: 'Sigue Participando', isPrize: false },
+            { name: 'NADA', isPrize: false },
         ]
     }, [prizes])
 
@@ -74,16 +80,27 @@ export const RouletteGame = memo(function RouletteGame({
             let targetIndex = -1
 
             if (result?.success && result.won && result.reward) {
-                const rewardTitle = result.reward.title?.toUpperCase();
-                targetIndex = wheelSegments.findIndex(s => s.isPrize && s.name.toUpperCase() === rewardTitle);
-                if (targetIndex === -1) targetIndex = 0;
+                const rewardTitle = result.reward.title || result.reward.name || ''
+                const possibleIndices = wheelSegments
+                    .map((s, i) => (s.isPrize && s.name.toUpperCase() === rewardTitle.toUpperCase()) ? i : -1)
+                    .filter(i => i !== -1)
+
+                if (possibleIndices.length > 0) {
+                    targetIndex = possibleIndices[Math.floor(Math.random() * possibleIndices.length)]
+                } else {
+                    const anyPrizeIndices = wheelSegments.map((s, i) => s.isPrize ? i : -1).filter(i => i !== -1)
+                    targetIndex = anyPrizeIndices[Math.floor(Math.random() * anyPrizeIndices.length)] || 0
+                }
             } else {
                 const lostIndices = wheelSegments.map((s, i) => !s.isPrize ? i : -1).filter(i => i !== -1)
                 targetIndex = lostIndices[Math.floor(Math.random() * lostIndices.length)]
             }
 
             const extraSpins = 8 + Math.floor(Math.random() * 4)
-            const finalRotation = (extraSpins * 360) - (targetIndex * angleStep)
+            const centerOffset = angleStep / 2
+            const randomJitter = (Math.random() - 0.5) * (angleStep * 0.6)
+
+            const finalRotation = (extraSpins * 360) - (targetIndex * angleStep) - centerOffset + randomJitter
 
             setRotation((prev) => {
                 const currentBase = Math.ceil(prev / 360) * 360
@@ -101,8 +118,8 @@ export const RouletteGame = memo(function RouletteGame({
     }, [spinning, submitting, playTurn, onFinish, difficulty, wheelSegments, angleStep, sessionId, isDemo])
 
     return (
-        <div className="flex-1 flex flex-col items-center justify-center p-6 w-full max-w-sm mx-auto">
-            <div className="mb-6 text-center">
+        <div className="flex-1 flex flex-col items-center justify-center p-6 w-full max-w-sm mx-auto min-h-0">
+            <div className="mb-6 text-center shrink-0">
                 <div className="flex items-center justify-center gap-2 mb-2">
                     <Dices className="w-4 h-4" style={{ color: primaryColor }} />
                     <span className="text-[10px] font-black uppercase tracking-[0.3em] text-gray-400">
@@ -115,12 +132,12 @@ export const RouletteGame = memo(function RouletteGame({
             </div>
 
             {serverError && (
-                <div className="mb-4 w-full rounded-xl border border-red-500/20 bg-red-50 px-4 py-2 text-[10px] font-black text-red-600 text-center uppercase tracking-widest leading-tight">
+                <div className="mb-4 w-full rounded-xl border border-red-500/20 bg-red-50 px-4 py-2 text-[10px] font-black text-red-600 text-center uppercase tracking-widest leading-tight shrink-0">
                     {serverError}
                 </div>
             )}
 
-            <div className="relative mt-4 mb-8">
+            <div className="relative mt-4 mb-8 shrink-0">
                 <div className="absolute top-0 left-1/2 z-30 -translate-x-1/2 -translate-y-4 drop-shadow-xl">
                     <svg width="32" height="40" viewBox="0 0 24 32">
                         <path d="M12,32 L0,8 L12,0 L24,8 Z" fill="#FFFFFF" stroke="rgba(0,0,0,0.1)" strokeWidth="1" />
@@ -134,7 +151,7 @@ export const RouletteGame = memo(function RouletteGame({
                     }}
                     className="relative z-10 transition-transform"
                 >
-                    <svg width="280" height="280" viewBox="0 0 300 300" className="relative drop-shadow-[0_20px_30px_rgba(0,0,0,0.1)]">
+                    <svg width="280" height="280" viewBox="0 0 300 300" className="relative drop-shadow-[0_20px_30px_rgba(0,0,0,0.1)] max-w-full h-auto">
                         {wheelSegments.map((segment, i) => {
                             const s = (i * angleStep - 90) * Math.PI / 180
                             const e = ((i + 1) * angleStep - 90) * Math.PI / 180
@@ -155,12 +172,12 @@ export const RouletteGame = memo(function RouletteGame({
                                         strokeWidth="1"
                                     />
                                     <text
-                                        x={tx} y={ty} fill={segment.isPrize ? "#FFFFFF" : "rgba(0,0,0,0.4)"} fontSize="7" fontWeight="900"
+                                        x={tx} y={ty} fill={segment.isPrize ? "#FFFFFF" : "rgba(0,0,0,0.4)"} fontSize="8" fontWeight="900"
                                         textAnchor="middle" dominantBaseline="middle"
                                         transform={`rotate(${(i + 0.5) * angleStep}, ${tx}, ${ty})`}
                                         className="uppercase font-black"
                                     >
-                                        {segment.name.length > 12 ? `${segment.name.slice(0, 10)}…` : segment.name}
+                                        {segment.name.length > 15 ? `${segment.name.slice(0, 13)}…` : segment.name}
                                     </text>
                                 </g>
                             )
@@ -171,16 +188,16 @@ export const RouletteGame = memo(function RouletteGame({
                 </div>
             </div>
 
-            <div className="w-full space-y-4">
+            <div className="w-full space-y-4 shrink-0 mt-auto">
                 <button
                     onClick={spin}
                     disabled={spinning || submitting}
-                    className="relative w-full h-20 rounded-[2rem] border-none cursor-pointer overflow-hidden transition-all active:scale-95 disabled:opacity-50 shadow-xl"
+                    className="relative w-full h-16 sm:h-20 rounded-[2rem] border-none cursor-pointer overflow-hidden transition-all active:scale-95 disabled:opacity-50 shadow-xl"
                     style={{ backgroundColor: primaryColor }}
                 >
-                    <div className="relative z-10 flex items-center justify-center gap-3">
-                        <Fuel className={`w-6 h-6 text-white ${spinning || submitting ? 'animate-spin' : ''}`} />
-                        <span className="text-lg font-black uppercase italic tracking-widest text-white">
+                    <div className="relative z-10 flex items-center justify-center gap-3 h-full w-full">
+                        <Fuel className={`w-5 h-5 sm:w-6 sm:h-6 text-white ${spinning || submitting ? 'animate-spin' : ''}`} />
+                        <span className="text-base sm:text-lg font-black uppercase italic tracking-widest text-white">
                             {spinning || submitting ? 'GIRANDO...' : '¡GIRAR RUEDA!'}
                         </span>
                     </div>

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState, memo } from 'react'
-import { BrainCircuit, Timer } from 'lucide-react'
+import { BrainCircuit, Timer, CheckCircle, XCircle } from 'lucide-react'
 import { useGameTurn } from './useGameTurn'
 
 interface TriviaProps {
@@ -41,19 +41,20 @@ export const TriviaGame = memo(function TriviaGame({
     const [selected, setSelected] = useState<number | null>(null)
     const [answered, setAnswered] = useState(false)
     const [timeLeft, setTimeLeft] = useState(initialTime)
-
     const timerRef = useRef<number | null>(null)
     const { playTurn, submitting, serverError } = useGameTurn(gameId, userId)
 
     const isUrgent = timeLeft <= 3 && !answered
+    const progress = (timeLeft / initialTime) * 100
+    const timerColor = isUrgent ? '#EF4444' : timeLeft <= 6 ? '#F59E0B' : primaryColor
 
     useEffect(() => {
         if (answered) return
         timerRef.current = window.setInterval(() => {
-            setTimeLeft((prev) => {
+            setTimeLeft(prev => {
                 if (prev <= 1) {
                     if (timerRef.current) clearInterval(timerRef.current)
-                    if (!answered) handleTimeOut()
+                    handleTimeOut()
                     return 0
                 }
                 return prev - 1
@@ -68,7 +69,7 @@ export const TriviaGame = memo(function TriviaGame({
         try {
             const result = await playTurn(difficulty, sessionId, isDemo)
             setTimeout(() => onFinish(result), 2000)
-        } catch (e) {
+        } catch {
             onFinish({ success: false, won: false })
         }
     }
@@ -79,9 +80,7 @@ export const TriviaGame = memo(function TriviaGame({
         setAnswered(true)
         if (timerRef.current) clearInterval(timerRef.current)
 
-        const isCorrect = idx === question.correct
-
-        if (!isCorrect) {
+        if (idx !== question.correct) {
             setTimeout(() => onFinish({ success: true, won: false, result: 'lost' }), 2000)
             return
         }
@@ -89,72 +88,92 @@ export const TriviaGame = memo(function TriviaGame({
         try {
             const res = await playTurn(difficulty, sessionId, isDemo)
             setTimeout(() => onFinish(res), 2500)
-        } catch (e) {
+        } catch {
             onFinish({ success: false, won: false })
         }
     }
 
     return (
-        <div className="flex-1 flex flex-col items-center justify-center p-6 w-full max-w-sm mx-auto">
-            <div className="w-full flex items-center justify-between mb-8">
-                <div className="flex items-center gap-2">
-                    <BrainCircuit className="w-5 h-5" style={{ color: secondaryColor }} />
-                    <div className="flex flex-col">
-                        <span className="text-[9px] font-black uppercase tracking-widest text-gray-400">Modo Trivia</span>
-                        <span className="text-[10px] font-bold uppercase" style={{ color: primaryColor }}>
-                            Expert
+        <div className="flex-1 flex flex-col min-h-0 w-full max-w-sm mx-auto px-4 pb-3">
+
+            <div className="shrink-0 pt-4 pr-14 mb-3">
+                <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                        <div className="w-8 h-8 rounded-xl flex items-center justify-center" style={{ backgroundColor: `${primaryColor}18` }}>
+                            <BrainCircuit className="w-4 h-4" style={{ color: primaryColor }} />
+                        </div>
+                        <div>
+                            <p className="text-[8px] font-black uppercase tracking-widest text-gray-400 leading-none">Modo Trivia</p>
+                            <p className="text-[10px] font-black uppercase leading-none mt-0.5" style={{ color: primaryColor }}>
+                                {isHard ? 'Experto' : isMedium ? 'Intermedio' : 'Fácil'}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div
+                        className={`flex items-center gap-1.5 px-3 py-2 rounded-2xl border-2 transition-all duration-300 ${isUrgent ? 'animate-pulse' : ''}`}
+                        style={{ backgroundColor: `${timerColor}12`, borderColor: `${timerColor}40` }}
+                    >
+                        <Timer className="w-3.5 h-3.5" style={{ color: timerColor }} />
+                        <span className="font-mono text-sm font-black tabular-nums" style={{ color: timerColor }}>
+                            {timeLeft}s
                         </span>
                     </div>
                 </div>
 
-                <div
-                    className={`flex items-center gap-2 px-3 py-1.5 rounded-full border-2 transition-all duration-300 ${isUrgent ? 'animate-pulse' : ''}`}
-                    style={{
-                        background: isUrgent ? 'rgba(239,68,68,0.1)' : 'rgba(0,0,0,0.05)',
-                        borderColor: isUrgent ? '#EF4444' : 'rgba(0,0,0,0.1)'
-                    }}
-                >
-                    <Timer className="w-4 h-4" style={{ color: isUrgent ? '#EF4444' : '#111111' }} />
-                    <span className="font-mono text-sm font-black" style={{ color: isUrgent ? '#EF4444' : '#111111' }}>
-                        {timeLeft}s
-                    </span>
+                <div className="w-full h-1.5 rounded-full bg-gray-100 overflow-hidden mt-3">
+                    <div
+                        className="h-full rounded-full transition-all duration-1000 ease-linear"
+                        style={{ width: `${progress}%`, backgroundColor: timerColor }}
+                    />
                 </div>
             </div>
 
             {serverError && (
-                <div className="mb-4 w-full rounded-xl border border-red-500/20 bg-red-50 px-4 py-2 text-[10px] font-black text-red-600 text-center uppercase tracking-widest leading-tight">
+                <div className="mb-3 shrink-0 w-full rounded-2xl border border-red-200 bg-red-50 px-4 py-2 text-[10px] font-black text-red-600 text-center uppercase tracking-widest">
                     {serverError}
                 </div>
             )}
 
-            <div
-                className="w-full rounded-[2rem] border p-6 shadow-xl relative overflow-hidden text-center mb-8 bg-white"
-                style={{ borderColor: 'rgba(0,0,0,0.08)' }}
-            >
-                <div className="absolute top-0 left-0 h-1.5 w-full opacity-50" style={{ background: `linear-gradient(90deg, transparent, ${primaryColor}, transparent)` }} />
-                <p className="text-xl font-black leading-tight italic uppercase tracking-tight text-gray-900">
-                    {question.q}
-                </p>
+            <div className="shrink-0 mb-4 relative">
+                <div
+                    className="w-full rounded-3xl border-2 p-5 relative overflow-hidden"
+                    style={{ borderColor: `${primaryColor}30`, background: `linear-gradient(135deg, ${primaryColor}08 0%, white 60%)` }}
+                >
+                    <div className="absolute top-0 left-0 right-0 h-1 rounded-t-3xl" style={{ background: `linear-gradient(90deg, transparent, ${primaryColor}, transparent)` }} />
+                    <div className="absolute top-3 right-3 w-12 h-12 rounded-full opacity-5" style={{ backgroundColor: primaryColor }} />
+                    <p className="text-[8px] font-black uppercase tracking-widest text-gray-400 mb-2">Pregunta</p>
+                    <p className="text-base font-black leading-snug italic uppercase tracking-tight text-gray-900">
+                        {question.q}
+                    </p>
+                </div>
             </div>
 
-            <div className="flex w-full flex-col gap-3">
+            <div className="flex-1 flex flex-col gap-2 min-h-0 justify-center">
                 {question.options.map((opt, i) => {
                     const isCorrect = i === question.correct
                     const isSelected = i === selected
+                    const isWrong = answered && isSelected && !isCorrect
 
                     let borderColor = 'rgba(0,0,0,0.08)'
                     let bgColor = '#FFFFFF'
                     let opacity = 1
+                    let badgeColor = 'rgba(0,0,0,0.06)'
+                    let badgeText = '#374151'
 
                     if (answered) {
                         if (isCorrect) {
                             borderColor = '#10B981'
-                            bgColor = 'rgba(16,185,129,0.05)'
-                        } else if (isSelected) {
+                            bgColor = 'rgba(16,185,129,0.06)'
+                            badgeColor = '#10B981'
+                            badgeText = '#FFFFFF'
+                        } else if (isWrong) {
                             borderColor = '#EF4444'
-                            bgColor = 'rgba(239,68,68,0.05)'
+                            bgColor = 'rgba(239,68,68,0.06)'
+                            badgeColor = '#EF4444'
+                            badgeText = '#FFFFFF'
                         } else {
-                            opacity = 0.4
+                            opacity = 0.35
                         }
                     }
 
@@ -163,38 +182,49 @@ export const TriviaGame = memo(function TriviaGame({
                             key={i}
                             onClick={() => handleAnswer(i)}
                             disabled={answered || submitting}
-                            className="w-full rounded-2xl border p-4 text-left transition-all duration-200 relative overflow-hidden active:scale-95 disabled:active:scale-100 cursor-pointer bg-transparent shadow-sm p-0 m-0"
-                            style={{ backgroundColor: bgColor, borderColor: borderColor, opacity }}
+                            className="w-full rounded-2xl border-2 transition-all duration-200 active:scale-[0.98] disabled:active:scale-100 cursor-pointer text-left"
+                            style={{ backgroundColor: bgColor, borderColor, opacity }}
                         >
-                            <div className="flex items-center gap-4 p-4">
+                            <div className="flex items-center gap-3 px-4 py-3">
                                 <div
-                                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-black border transition-colors"
-                                    style={{
-                                        backgroundColor: answered && isCorrect ? '#10B981' : 'rgba(0,0,0,0.03)',
-                                        color: answered && isCorrect ? '#FFFFFF' : '#111111',
-                                        borderColor: answered && isCorrect ? '#10B981' : 'rgba(0,0,0,0.08)'
-                                    }}
+                                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl text-[10px] font-black transition-colors"
+                                    style={{ backgroundColor: badgeColor, color: badgeText }}
                                 >
-                                    {String.fromCharCode(65 + i)}
+                                    {answered && isCorrect
+                                        ? <CheckCircle className="w-4 h-4" />
+                                        : answered && isWrong
+                                            ? <XCircle className="w-4 h-4" />
+                                            : String.fromCharCode(65 + i)}
                                 </div>
-                                <span className="text-sm font-bold uppercase tracking-tight text-gray-900">{opt}</span>
+                                <span className="text-[12px] font-black uppercase tracking-tight text-gray-900">{opt}</span>
                             </div>
                         </button>
                     )
                 })}
             </div>
 
-            {answered && (
-                <div className="mt-8 text-center">
-                    {timeLeft === 0 && !selected ? (
-                        <p className="text-red-500 font-black uppercase tracking-widest text-lg italic">¡Tiempo Agotado!</p>
-                    ) : (selected === question.correct) ? (
-                        <p className="text-emerald-500 font-black uppercase tracking-widest text-lg italic">¡Correcto!</p>
-                    ) : (
-                        <p className="text-red-500 font-black uppercase tracking-widest text-lg italic">¡Incorrecto!</p>
-                    )}
-                </div>
-            )}
+            <div className="shrink-0 pt-3 h-10 flex items-center justify-center">
+                {answered && (
+                    <div className="flex items-center gap-2">
+                        {timeLeft === 0 && selected === null ? (
+                            <>
+                                <XCircle className="w-4 h-4 text-red-500" />
+                                <p className="text-red-500 font-black uppercase tracking-widest text-sm italic">¡Tiempo Agotado!</p>
+                            </>
+                        ) : selected === question.correct ? (
+                            <>
+                                <CheckCircle className="w-4 h-4 text-emerald-500" />
+                                <p className="text-emerald-500 font-black uppercase tracking-widest text-sm italic">¡Correcto!</p>
+                            </>
+                        ) : (
+                            <>
+                                <XCircle className="w-4 h-4 text-red-500" />
+                                <p className="text-red-500 font-black uppercase tracking-widest text-sm italic">¡Incorrecto!</p>
+                            </>
+                        )}
+                    </div>
+                )}
+            </div>
         </div>
     )
 })

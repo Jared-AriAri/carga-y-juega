@@ -46,6 +46,7 @@ export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({
     const [wonPrize, setWonPrize] = useState<any>(null)
     const [sessionId, setSessionId] = useState<string | null>(null)
     const [lastPlayedAt, setLastPlayedAt] = useState<string | null>(null)
+    const [catalogRewards, setCatalogRewards] = useState<any[]>([])
 
     const BRAND = {
         name: "Alcaraz",
@@ -73,7 +74,7 @@ export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({
             setSessionId(null)
 
             let gameToSet = null;
-            if (isDemo && overrideGame) {
+            if (overrideGame) {
                 gameToSet = overrideGame;
             } else if (selectedGameId) {
                 gameToSet = games.find(g => g.id === selectedGameId);
@@ -83,6 +84,14 @@ export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({
 
             setActiveGame(gameToSet)
             document.body.style.overflow = 'hidden'
+
+            supabase
+                .from('rewards_catalog')
+                .select('*')
+                .eq('is_active', true)
+                .then(({ data, error }) => {
+                    if (data && !error) setCatalogRewards(data)
+                })
 
             if (user && !isDemo) {
                 supabase
@@ -211,7 +220,7 @@ export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({
     const modalContent = (
         <AnimatePresence>
             {isOpen && (
-                <div className="fixed inset-0 z-[99999] flex items-center justify-center p-0 sm:p-4 overflow-hidden text-black">
+                <div className="fixed inset-0 z-[99999] flex items-center justify-center overflow-hidden text-black">
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
@@ -224,7 +233,7 @@ export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({
                         initial={{ opacity: 0, scale: 0.9, y: 40 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.9, y: 40 }}
-                        className="relative w-full h-full sm:h-auto sm:max-h-[95vh] max-w-[440px] shadow-[0_0_150px_rgba(0,0,0,1)] sm:rounded-[3.5rem] flex flex-col bg-transparent"
+                        className="relative w-full max-w-[440px] h-[100dvh] sm:h-[85vh] sm:max-h-[850px] shadow-[0_0_150px_rgba(0,0,0,1)] flex flex-col"
                     >
                         <PlayerShell
                             businessName={BRAND.name}
@@ -245,7 +254,7 @@ export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({
                                         initial={{ opacity: 0, scale: 0.98 }}
                                         animate={{ opacity: 1, scale: 1 }}
                                         exit={{ opacity: 0, scale: 0.98 }}
-                                        className="flex-1 flex flex-col h-full w-full relative min-h-0"
+                                        className="flex-1 flex flex-col min-h-0 w-full relative"
                                     >
                                         {step === 'welcome' && (
                                             <WelcomeScreen
@@ -255,7 +264,7 @@ export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({
                                                 activeGame={activeGame}
                                                 onPlay={handleStartPlaying}
                                                 canPlay={true}
-                                                prizesCount={10}
+                                                prizesCount={catalogRewards.length}
                                                 isSupabaseConnected={true}
                                                 lastPlayedAt={lastPlayedAt}
                                                 logoUrl={BRAND.logo}
@@ -263,7 +272,7 @@ export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({
                                         )}
 
                                         {step === 'playing' && CurrentGameComponent && (
-                                            <div className="flex-1 flex flex-col h-full">
+                                            <div className="flex-1 flex flex-col min-h-0">
                                                 <CurrentGameComponent
                                                     key={sessionId}
                                                     gameId={activeGame.id}
@@ -274,6 +283,7 @@ export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({
                                                     secondaryColor={BRAND.secondary}
                                                     difficulty={activeGame.difficulty || 'media'}
                                                     isDemo={isDemo}
+                                                    prizes={catalogRewards}
                                                 />
                                             </div>
                                         )}
@@ -325,9 +335,9 @@ export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({
                 </div>
             )}
         </AnimatePresence>
-    );
+    )
 
-    return createPortal(modalContent, document.body);
+    return createPortal(modalContent, document.body)
 }
 
 export default PlayerExperienceModal
