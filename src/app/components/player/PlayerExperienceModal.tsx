@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react'
+import React, { useState, useEffect, useMemo, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Loader2 } from 'lucide-react'
@@ -42,6 +42,9 @@ export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({
     const { user } = useAuth()
     const { games, loading } = useGames()
 
+    const startLockRef = useRef(false)
+    const finishLockRef = useRef(false)
+
     const [step, setStep] = useState<PlayerStep>('welcome')
     const [activeGame, setActiveGame] = useState<any>(null)
     const [wonPrize, setWonPrize] = useState<any>(null)
@@ -73,6 +76,8 @@ export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({
             setStep('welcome')
             setWonPrize(null)
             setSessionId(null)
+            startLockRef.current = false
+            finishLockRef.current = false
 
             let gameToSet = null
 
@@ -120,7 +125,9 @@ export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({
     }, [isOpen, games, selectedGameId, user, isDemo, overrideGame])
 
     const handleStartPlaying = async () => {
-        if (!activeGame) return
+        if (!activeGame || startLockRef.current) return
+
+        startLockRef.current = true
 
         if (isDemo) {
             setSessionId(`demo_${Date.now()}`)
@@ -128,7 +135,10 @@ export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({
             return
         }
 
-        if (!user) return
+        if (!user) {
+            startLockRef.current = false
+            return
+        }
 
         try {
             const { data, error } = await supabase
@@ -142,35 +152,35 @@ export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({
                 .single()
 
             if (error) throw error
+
             setSessionId(data.id)
             setStep('playing')
         } catch (error) {
             console.error(error)
+            startLockRef.current = false
         }
     }
 
     const handleGameFinish = async (result: any) => {
-        if (!activeGame || !sessionId) return
+        if (!activeGame || !sessionId || finishLockRef.current) return
+
+        finishLockRef.current = true
 
         const isWin = result?.won === true || result?.result === 'won' || result?.status === 'won'
 
         if (isWin) {
             const rewardData = result.reward || result.prize || {
                 title: "Premio Especial",
-                code: "WIN-2024",
                 instructions: "Muestra esta pantalla para reclamar.",
                 image_url: ""
             }
 
-            setWonPrize({
-                id: isDemo ? 'demo_prize' : (rewardData.id || 'prize_id'),
-                code: rewardData.code || (isDemo ? 'DEMO-ONLY' : 'PROMO2024'),
-                prizeName: rewardData.title || rewardData.name || "Premio",
-                expiresAt: isDemo ? new Date(Date.now() + 86400000).toISOString() : new Date(Date.now() + 2592000000).toISOString(),
-                instructions: rewardData.instructions || rewardData.description || 'Presenta este código en caja.',
-                image_url: rewardData.image_url,
-                game_session_id: sessionId
-            })
+            let finalRewardCode = isDemo ? 'DEMO-ONLY' : ''
+            let finalExpiresAt = isDemo
+                ? new Date(Date.now() + 86400000).toISOString()
+                : new Date(Date.now() + 2592000000).toISOString()
+
+            let finalUserRewardId = isDemo ? 'demo_prize' : rewardData.id || 'prize_id'
 
             if (!isDemo) {
                 try {
@@ -184,19 +194,38 @@ export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({
                         })
                         .eq('id', sessionId)
 
-                    await supabase
+                    const { data: insertedReward, error: rewardInsertError } = await supabase
                         .from('user_rewards')
                         .insert({
                             user_id: user?.id,
                             reward_id: rewardData.id,
-                            code: rewardData.code,
-                            expires_at: new Date(Date.now() + 2592000000).toISOString(),
+                            expires_at: finalExpiresAt,
                             redeemed: false
                         })
+                        .select('id, code, expires_at')
+                        .single()
+
+                    if (rewardInsertError) throw rewardInsertError
+
+                    finalUserRewardId = insertedReward?.id || finalUserRewardId
+                    finalRewardCode = insertedReward?.code || ''
+                    finalExpiresAt = insertedReward?.expires_at || finalExpiresAt
                 } catch (err) {
                     console.error("Error saving reward:", err)
+                    finishLockRef.current = false
+                    return
                 }
             }
+
+            setWonPrize({
+                id: finalUserRewardId,
+                code: finalRewardCode,
+                prizeName: rewardData.title || rewardData.name || "Premio",
+                expiresAt: finalExpiresAt,
+                instructions: rewardData.instructions || rewardData.description || 'Presenta este código en caja.',
+                image_url: rewardData.image_url,
+                game_session_id: sessionId
+            })
 
             setStep('celebration')
         } else {
