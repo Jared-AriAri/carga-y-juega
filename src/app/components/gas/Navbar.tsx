@@ -28,17 +28,23 @@ import { AdminActivationsModal } from '../admin/AdminActivationsModal';
 const ProfileMenuItem = ({ icon: Icon, label, variant = "default", onClick }: any) => {
     const getVariantStyles = () => {
         switch (variant) {
-            case 'danger': return 'text-red-600 hover:bg-red-50';
-            case 'admin': return 'text-[#F97316] hover:bg-[#F97316]/5';
-            default: return 'text-[#1A1A1A] hover:bg-gray-50';
+            case 'danger':
+                return 'text-red-600 hover:bg-red-50';
+            case 'admin':
+                return 'text-[#F97316] hover:bg-[#F97316]/5';
+            default:
+                return 'text-[#1A1A1A] hover:bg-gray-50';
         }
     };
 
     const getIconStyles = () => {
         switch (variant) {
-            case 'danger': return 'text-red-500';
-            case 'admin': return 'text-[#F97316]';
-            default: return 'text-gray-400';
+            case 'danger':
+                return 'text-red-500';
+            case 'admin':
+                return 'text-[#F97316]';
+            default:
+                return 'text-gray-400';
         }
     };
 
@@ -72,6 +78,8 @@ export const Navbar = () => {
     useEffect(() => {
         const handleScroll = () => setIsScrolled(window.scrollY > 20);
         window.addEventListener('scroll', handleScroll);
+        handleScroll();
+
         return () => window.removeEventListener('scroll', handleScroll);
     }, []);
 
@@ -83,6 +91,23 @@ export const Navbar = () => {
         { name: 'Estación', href: 'mapa', icon: MapPin },
         { name: 'Contacto', href: 'contacto', icon: Phone },
     ];
+
+    const scrollToSection = (id: string) => {
+        const element = document.getElementById(id);
+
+        if (!element) return;
+
+        const offset = 96;
+        const elementPosition = element.getBoundingClientRect().top + window.scrollY;
+        const offsetPosition = elementPosition - offset;
+
+        window.scrollTo({
+            top: offsetPosition,
+            behavior: 'smooth'
+        });
+
+        window.history.replaceState(null, '', `/#${id}`);
+    };
 
     const handleNavigation = (link: any) => {
         setIsMobileMenuOpen(false);
@@ -99,14 +124,29 @@ export const Navbar = () => {
 
         if (location.pathname !== '/') {
             navigate(`/#${link.href}`);
+
+            setTimeout(() => {
+                scrollToSection(link.href);
+            }, 450);
+
             return;
         }
 
-        const element = document.getElementById(link.href);
-        if (element) {
-            element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            window.history.replaceState(null, '', `/#${link.href}`);
+        setTimeout(() => {
+            scrollToSection(link.href);
+        }, 180);
+    };
+
+    const handleLogoClick = () => {
+        setIsMobileMenuOpen(false);
+        setIsProfileOpen(false);
+
+        if (location.pathname !== '/') {
+            navigate('/');
+            return;
         }
+
+        scrollToSection('hero');
     };
 
     const handleSignOut = async () => {
@@ -134,7 +174,7 @@ export const Navbar = () => {
                             src="/images/logo.jpg"
                             alt="Servicio Mundial"
                             className="h-12 md:h-18 w-auto cursor-pointer transition-transform hover:scale-105"
-                            onClick={() => navigate('/')}
+                            onClick={handleLogoClick}
                         />
                     </div>
 
@@ -156,11 +196,13 @@ export const Navbar = () => {
                                             <User className="text-white w-5 h-5" />
                                         )}
                                     </div>
+
                                     <div className="hidden md:block text-left">
                                         <p className="text-[11px] font-black text-white uppercase leading-none truncate max-w-[120px]">
                                             {user.full_name || 'Socio'}
                                         </p>
                                     </div>
+
                                     <ChevronDown className={`w-4 h-4 text-white/50 transition-transform duration-300 ${isProfileOpen ? 'rotate-180' : ''}`} />
                                 </button>
 
@@ -181,6 +223,7 @@ export const Navbar = () => {
                                                         setIsProfileModalOpen(true);
                                                     }}
                                                 />
+
                                                 <ProfileMenuItem
                                                     icon={Gift}
                                                     label="Mis Premios"
@@ -189,6 +232,7 @@ export const Navbar = () => {
                                                         setIsRewardsModalOpen(true);
                                                     }}
                                                 />
+
                                                 <ProfileMenuItem
                                                     icon={Gamepad2}
                                                     label="Jugar Ahora"
@@ -201,6 +245,7 @@ export const Navbar = () => {
                                                 {(user.role === 'admin' || user.role === 'despachador') && (
                                                     <>
                                                         <div className="h-px bg-gray-100 my-2 mx-6" />
+
                                                         <ProfileMenuItem
                                                             icon={ShieldCheck}
                                                             label={user.role === 'admin' ? "Panel Maestro" : "Módulo Despacho"}
@@ -214,6 +259,7 @@ export const Navbar = () => {
                                                 )}
 
                                                 <div className="h-px bg-gray-100 my-2 mx-6" />
+
                                                 <ProfileMenuItem
                                                     icon={LogOut}
                                                     label="Cerrar Sesión"
@@ -280,7 +326,10 @@ export const Navbar = () => {
 
                                 {!user && !loading && (
                                     <button
-                                        onClick={() => setIsAuthModalOpen(true)}
+                                        onClick={() => {
+                                            setIsMobileMenuOpen(false);
+                                            setIsAuthModalOpen(true);
+                                        }}
                                         className="flex w-full items-center gap-4 py-4 px-4 rounded-2xl font-black text-white bg-[#1A1A1A] transition-all text-xl border-none mt-4 focus:outline-none cursor-pointer"
                                     >
                                         <LogIn className="w-6 h-6 text-[#F97316]" />
