@@ -2,15 +2,12 @@ import { motion } from "framer-motion";
 import { MapPin, Navigation, Zap, ExternalLink } from "lucide-react";
 
 export default function Locations() {
-    const address = "Carr. México-Acapulco KM.332-4, Col. San José, Juan R. Escudero, Guerrero, C.P. 39940";
-    const lat = 17.166882;
-    const lng = -99.530807;
-
-    const mapEmbedUrl = `https://maps.google.com/maps?q=${lat},${lng}&z=16&output=embed`;
+    const address = "Km. 332, México 95, Marquelia, 39944 Gro.";
+    const mapsQuery = encodeURIComponent(address);
+    const mapEmbedUrl = `https://maps.google.com/maps?q=${mapsQuery}&z=16&output=embed`;
 
     const handleMapsClick = () => {
-        const query = encodeURIComponent(`${lat},${lng}`);
-        window.open(`https://www.google.com/maps/search/?api=1&query=${query}`, '_blank');
+        window.open(`https://www.google.com/maps/search/?api=1&query=${mapsQuery}`, "_blank");
     };
 
     return (
@@ -23,11 +20,11 @@ export default function Locations() {
                         viewport={{ once: true }}
                         className="text-5xl font-black text-white leading-tight uppercase italic tracking-tighter"
                     >
-                        NUESTRA <span className="text-[#F97316]">UBICACIÓN</span>
+                        NUESTRA <span className="text-[#F97316]">ESTACIÓN</span>
                     </motion.h2>
 
                     <p className="text-xl text-white/50 mt-4 max-w-2xl font-medium">
-                        Visítanos en nuestra única sucursal en Guerrero. Carga combustible, juega y gana premios.
+                        Visítanos en nuestra estación en Guerrero. Carga combustible, juega y gana premios.
                     </p>
                 </div>
 
@@ -48,7 +45,7 @@ export default function Locations() {
                         initial={{ x: 50, opacity: 0 }}
                         whileInView={{ x: 0, opacity: 1 }}
                         viewport={{ once: true }}
-                        className="absolute top-8 right-8 hidden md:block bg-white/95 backdrop-blur-md p-8 rounded-[2.5rem] shadow-2xl border border-white/20 z-20 w-96"
+                        className="absolute top-8 right-8 hidden md:block bg-white/95 backdrop-blur-md p-8 rounded-[2.5rem] shadow-2xl border border-white/20 z-40 w-96"
                     >
                         <div className="flex items-start gap-5">
                             <div className="bg-[#171717] p-4 rounded-2xl text-white shadow-lg">
@@ -60,9 +57,12 @@ export default function Locations() {
                                     Servicio Mundial
                                 </h4>
 
-                                <p className="text-[11px] text-gray-500 font-bold mt-2 uppercase leading-relaxed">
+                                <button
+                                    onClick={handleMapsClick}
+                                    className="text-left text-[11px] text-gray-500 hover:text-[#F97316] font-bold mt-2 uppercase leading-relaxed border-none bg-transparent p-0 cursor-pointer transition-colors"
+                                >
                                     {address}
-                                </p>
+                                </button>
 
                                 <div className="mt-6 flex flex-col gap-2">
                                     <div className="bg-gray-50 p-3 rounded-xl flex items-center gap-2 border border-gray-100">
@@ -72,12 +72,15 @@ export default function Locations() {
                                         </span>
                                     </div>
 
-                                    <div className="bg-[#F97316]/10 p-3 rounded-xl flex items-center gap-2 border border-[#F97316]/20">
+                                    <button
+                                        onClick={handleMapsClick}
+                                        className="bg-[#F97316]/10 p-3 rounded-xl flex items-center gap-2 border border-[#F97316]/20 cursor-pointer hover:bg-[#F97316]/15 transition-all text-left"
+                                    >
                                         <MapPin className="w-4 h-4 text-[#F97316]" />
                                         <span className="text-[10px] font-black uppercase text-[#F97316] tracking-widest">
-                                            Pin activo en el mapa
+                                            Ver ubicación exacta
                                         </span>
-                                    </div>
+                                    </button>
                                 </div>
 
                                 <button
@@ -93,12 +96,33 @@ export default function Locations() {
                 </div>
 
                 <div className="mt-8 md:hidden">
+                    <div className="mb-4 rounded-[2rem] bg-white p-5 border border-gray-100 shadow-xl">
+                        <div className="flex items-start gap-4">
+                            <div className="bg-[#F97316] p-3 rounded-2xl text-white shadow-lg shadow-orange-600/20">
+                                <MapPin className="w-5 h-5 fill-current" />
+                            </div>
+
+                            <div className="flex-1">
+                                <h4 className="font-black text-[#171717] text-lg leading-tight uppercase italic">
+                                    Servicio Mundial
+                                </h4>
+
+                                <button
+                                    onClick={handleMapsClick}
+                                    className="text-left text-[11px] text-gray-500 font-bold mt-2 uppercase leading-relaxed border-none bg-transparent p-0 cursor-pointer"
+                                >
+                                    {address}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
                     <button
                         onClick={handleMapsClick}
                         className="w-full py-5 bg-[#F97316] text-white rounded-[2rem] font-black text-sm uppercase tracking-widest flex items-center justify-center gap-3 shadow-xl shadow-orange-600/20 border-none cursor-pointer"
                     >
                         <Navigation className="w-5 h-5 fill-current" />
-                        Obtener Direcciones
+                        Obtener Dirección
                     </button>
                 </div>
             </div>
