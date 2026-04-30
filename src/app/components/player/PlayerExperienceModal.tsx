@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
+import { Loader2 } from 'lucide-react'
 import { useAuth } from '../../../context/AuthContext'
 import { useGames } from '../../../hooks/user/useGames'
 import { supabase } from '../../../lib/supabase'
@@ -49,10 +50,10 @@ export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({
     const [catalogRewards, setCatalogRewards] = useState<any[]>([])
 
     const BRAND = {
-        name: "Alcaraz",
-        slug: "alcaraz",
-        primary: "#006847",
-        secondary: "#EE3D43",
+        name: "Servicio Mundial",
+        slug: "servicio-mundial",
+        primary: "#F97316",
+        secondary: "#C2410C",
         logo: "/images/logo.jpg"
     }
 
@@ -73,13 +74,14 @@ export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({
             setWonPrize(null)
             setSessionId(null)
 
-            let gameToSet = null;
+            let gameToSet = null
+
             if (overrideGame) {
-                gameToSet = overrideGame;
+                gameToSet = overrideGame
             } else if (selectedGameId) {
-                gameToSet = games.find(g => g.id === selectedGameId);
+                gameToSet = games.find(g => g.id === selectedGameId)
             } else {
-                gameToSet = games.find(g => g.is_active) || games[0];
+                gameToSet = games.find(g => g.is_active) || games[0]
             }
 
             setActiveGame(gameToSet)
@@ -109,6 +111,10 @@ export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({
                 setLastPlayedAt(null)
             }
         } else {
+            document.body.style.overflow = 'unset'
+        }
+
+        return () => {
             document.body.style.overflow = 'unset'
         }
     }, [isOpen, games, selectedGameId, user, isDemo, overrideGame])
@@ -208,6 +214,7 @@ export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({
                     console.error(err)
                 }
             }
+
             setStep('lost')
         }
     }
@@ -220,117 +227,216 @@ export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({
     const modalContent = (
         <AnimatePresence>
             {isOpen && (
-                <div className="fixed inset-0 z-[99999] flex items-center justify-center overflow-hidden text-black">
+                <div className="fixed inset-0 z-[99999] flex items-center justify-center overflow-hidden p-0 text-black sm:p-4">
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="absolute inset-0 bg-black/95 backdrop-blur-2xl"
+                        transition={{ duration: 0.22, ease: 'easeOut' }}
+                        className="absolute inset-0 bg-[#050505]/95 backdrop-blur-2xl"
                         onClick={onClose}
                     />
 
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.9, y: 40 }}
-                        animate={{ opacity: 1, scale: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.9, y: 40 }}
-                        className="relative w-full max-w-[440px] h-[100dvh] sm:h-[85vh] sm:max-h-[850px] shadow-[0_0_150px_rgba(0,0,0,1)] flex flex-col"
-                    >
-                        <PlayerShell
-                            businessName={BRAND.name}
-                            primaryColor={BRAND.primary}
-                            secondaryColor={BRAND.secondary}
-                            themeMode="light"
-                            onClose={onClose}
-                            isDemo={isDemo}
-                        >
-                            <AnimatePresence mode="wait">
-                                {loading || !activeGame ? (
-                                    <div className="flex-1 flex items-center justify-center min-h-[400px]">
-                                        <div className="w-12 h-12 border-4 border-[#006847] border-t-transparent rounded-full animate-spin" />
-                                    </div>
-                                ) : (
-                                    <motion.div
-                                        key={step}
-                                        initial={{ opacity: 0, scale: 0.98 }}
-                                        animate={{ opacity: 1, scale: 1 }}
-                                        exit={{ opacity: 0, scale: 0.98 }}
-                                        className="flex-1 flex flex-col min-h-0 w-full relative"
-                                    >
-                                        {step === 'welcome' && (
-                                            <WelcomeScreen
-                                                businessName={BRAND.name}
-                                                primaryColor={BRAND.primary}
-                                                secondaryColor={BRAND.secondary}
-                                                activeGame={activeGame}
-                                                onPlay={handleStartPlaying}
-                                                canPlay={true}
-                                                prizesCount={catalogRewards.length}
-                                                isSupabaseConnected={true}
-                                                lastPlayedAt={lastPlayedAt}
-                                                logoUrl={BRAND.logo}
-                                            />
-                                        )}
+                    <div className="pointer-events-none absolute inset-0 overflow-hidden">
+                        <motion.div
+                            initial={{ opacity: 0, scale: 0.8 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            transition={{ duration: 0.7, ease: 'easeOut' }}
+                            className="absolute -top-32 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-[#F97316]/25 blur-[90px] sm:h-96 sm:w-96"
+                        />
 
-                                        {step === 'playing' && CurrentGameComponent && (
-                                            <div className="flex-1 flex flex-col min-h-0">
-                                                <CurrentGameComponent
-                                                    key={sessionId}
-                                                    gameId={activeGame.id}
-                                                    userId={user?.id || 'demo_user'}
-                                                    sessionId={sessionId}
-                                                    onFinish={handleGameFinish}
+                        <motion.div
+                            initial={{ opacity: 0, scale: 0.7 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            transition={{ duration: 0.8, ease: 'easeOut', delay: 0.08 }}
+                            className="absolute -bottom-40 -left-12 h-80 w-80 rounded-full bg-[#EA580C]/20 blur-[110px] sm:h-[30rem] sm:w-[30rem]"
+                        />
+
+                        <motion.div
+                            initial={{ opacity: 0, scale: 0.75 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            transition={{ duration: 0.85, ease: 'easeOut', delay: 0.12 }}
+                            className="absolute -bottom-24 right-[-4rem] h-72 w-72 rounded-full bg-[#C2410C]/20 blur-[110px] sm:h-[24rem] sm:w-[24rem]"
+                        />
+
+                        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.10),transparent_35%),linear-gradient(135deg,rgba(249,115,22,0.08),transparent_35%,rgba(255,255,255,0.04))]" />
+                    </div>
+
+                    <motion.div
+                        initial={{ opacity: 0, scale: 0.92, y: 44 }}
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        exit={{ opacity: 0, scale: 0.92, y: 44 }}
+                        transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
+                        className="relative flex h-[100dvh] w-full flex-col overflow-hidden border border-white/20 bg-[#F8FAFC] shadow-[0_45px_140px_rgba(0,0,0,0.65)] sm:h-[88vh] sm:max-h-[850px] sm:max-w-[470px] sm:rounded-[3rem]"
+                    >
+                        <div className="absolute inset-x-0 top-0 z-20 h-2 bg-gradient-to-r from-[#F97316] via-[#EA580C] to-[#C2410C]" />
+
+                        <div className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(circle_at_top_left,rgba(249,115,22,0.12),transparent_32%),radial-gradient(circle_at_bottom_right,rgba(194,65,12,0.10),transparent_30%)]" />
+
+                        <div className="relative z-10 flex h-full min-h-0 flex-col overflow-hidden">
+                            <PlayerShell
+                                businessName={BRAND.name}
+                                primaryColor={BRAND.primary}
+                                secondaryColor={BRAND.secondary}
+                                themeMode="light"
+                                onClose={onClose}
+                                isDemo={isDemo}
+                            >
+                                <AnimatePresence mode="wait">
+                                    {loading || !activeGame ? (
+                                        <motion.div
+                                            key="loading"
+                                            initial={{ opacity: 0, scale: 0.96, y: 10 }}
+                                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                                            exit={{ opacity: 0, scale: 0.96, y: -10 }}
+                                            transition={{ duration: 0.28, ease: 'easeOut' }}
+                                            className="flex min-h-[420px] flex-1 flex-col items-center justify-center gap-6 px-8 text-center"
+                                        >
+                                            <div className="relative flex h-24 w-24 items-center justify-center">
+                                                <div className="absolute inset-0 rounded-[2.2rem] bg-[#F97316]/20 blur-2xl" />
+                                                <div className="relative flex h-24 w-24 items-center justify-center rounded-[2.2rem] border border-[#FED7AA] bg-gradient-to-br from-white via-[#FFF7ED] to-[#FFEDD5] shadow-[0_25px_70px_rgba(249,115,22,0.22)]">
+                                                    <Loader2 className="h-11 w-11 animate-spin text-[#F97316] drop-shadow-[0_0_12px_rgba(249,115,22,0.35)]" />
+                                                </div>
+                                            </div>
+
+                                            <div>
+                                                <p className="mb-3 text-[10px] font-black uppercase tracking-[0.34em] text-[#F97316]">
+                                                    Preparando experiencia
+                                                </p>
+
+                                                <p className="text-[11px] font-black uppercase leading-relaxed tracking-[0.18em] text-[#9CA3AF]">
+                                                    Cargando juego y premios disponibles
+                                                </p>
+                                            </div>
+                                        </motion.div>
+                                    ) : (
+                                        <motion.div
+                                            key={step}
+                                            initial={{ opacity: 0, scale: 0.98, y: 10 }}
+                                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                                            exit={{ opacity: 0, scale: 0.98, y: -10 }}
+                                            transition={{ duration: 0.28, ease: 'easeOut' }}
+                                            className="relative flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-transparent"
+                                        >
+                                            {step === 'welcome' && (
+                                                <WelcomeScreen
+                                                    businessName={BRAND.name}
                                                     primaryColor={BRAND.primary}
                                                     secondaryColor={BRAND.secondary}
-                                                    difficulty={activeGame.difficulty || 'media'}
-                                                    isDemo={isDemo}
-                                                    prizes={catalogRewards}
+                                                    activeGame={activeGame}
+                                                    onPlay={handleStartPlaying}
+                                                    canPlay={true}
+                                                    prizesCount={catalogRewards.length}
+                                                    isSupabaseConnected={true}
+                                                    lastPlayedAt={lastPlayedAt}
+                                                    logoUrl={BRAND.logo}
                                                 />
-                                            </div>
-                                        )}
+                                            )}
 
-                                        {step === 'celebration' && wonPrize && (
-                                            <ResultWonScreen
-                                                playerName={user?.user_metadata?.full_name || 'Jugador Demo'}
-                                                prizeName={wonPrize.prizeName}
-                                                primaryColor={BRAND.primary}
-                                                secondaryColor={BRAND.secondary}
-                                                onContinue={() => setStep('won')}
-                                            />
-                                        )}
+                                            {step === 'playing' && CurrentGameComponent && (
+                                                <motion.div
+                                                    key="playing"
+                                                    initial={{ opacity: 0, y: 12 }}
+                                                    animate={{ opacity: 1, y: 0 }}
+                                                    exit={{ opacity: 0, y: -12 }}
+                                                    transition={{ duration: 0.24, ease: 'easeOut' }}
+                                                    className="flex min-h-0 flex-1 flex-col"
+                                                >
+                                                    <CurrentGameComponent
+                                                        key={sessionId}
+                                                        gameId={activeGame.id}
+                                                        userId={user?.id || 'demo_user'}
+                                                        sessionId={sessionId}
+                                                        onFinish={handleGameFinish}
+                                                        primaryColor={BRAND.primary}
+                                                        secondaryColor={BRAND.secondary}
+                                                        difficulty={activeGame.difficulty || 'media'}
+                                                        isDemo={isDemo}
+                                                        prizes={catalogRewards}
+                                                    />
+                                                </motion.div>
+                                            )}
 
-                                        {step === 'won' && wonPrize && (
-                                            <PrizeScreen
-                                                redemption={wonPrize}
-                                                primaryColor={BRAND.primary}
-                                                secondaryColor={BRAND.secondary}
-                                                playerName={user?.user_metadata?.full_name || 'Jugador Demo'}
-                                                playerEmail={isDemo ? '' : (user?.email || '')}
-                                                businessName={BRAND.name}
-                                                businessSlug={BRAND.slug}
-                                                onClose={() => setStep('confirmation')}
-                                            />
-                                        )}
+                                            {step === 'celebration' && wonPrize && (
+                                                <motion.div
+                                                    key="celebration"
+                                                    initial={{ opacity: 0, scale: 0.96, y: 14 }}
+                                                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                                                    exit={{ opacity: 0, scale: 0.96, y: -14 }}
+                                                    transition={{ duration: 0.26, ease: 'easeOut' }}
+                                                    className="flex min-h-0 flex-1 flex-col"
+                                                >
+                                                    <ResultWonScreen
+                                                        playerName={user?.user_metadata?.full_name || 'Jugador Demo'}
+                                                        prizeName={wonPrize.prizeName}
+                                                        primaryColor={BRAND.primary}
+                                                        secondaryColor={BRAND.secondary}
+                                                        onContinue={() => setStep('won')}
+                                                    />
+                                                </motion.div>
+                                            )}
 
-                                        {step === 'lost' && (
-                                            <ResultLostScreen
-                                                onClose={onClose}
-                                                primaryColor={BRAND.primary}
-                                                secondaryColor={BRAND.secondary}
-                                            />
-                                        )}
+                                            {step === 'won' && wonPrize && (
+                                                <motion.div
+                                                    key="won"
+                                                    initial={{ opacity: 0, scale: 0.96, y: 14 }}
+                                                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                                                    exit={{ opacity: 0, scale: 0.96, y: -14 }}
+                                                    transition={{ duration: 0.26, ease: 'easeOut' }}
+                                                    className="flex min-h-0 flex-1 flex-col"
+                                                >
+                                                    <PrizeScreen
+                                                        redemption={wonPrize}
+                                                        primaryColor={BRAND.primary}
+                                                        secondaryColor={BRAND.secondary}
+                                                        playerName={user?.user_metadata?.full_name || 'Jugador Demo'}
+                                                        playerEmail={isDemo ? '' : (user?.email || '')}
+                                                        businessName={BRAND.name}
+                                                        businessSlug={BRAND.slug}
+                                                        onClose={() => setStep('confirmation')}
+                                                    />
+                                                </motion.div>
+                                            )}
 
-                                        {step === 'confirmation' && (
-                                            <ConfirmationScreen
-                                                businessName={BRAND.name}
-                                                primaryColor={BRAND.primary}
-                                                secondaryColor={BRAND.secondary}
-                                                onRestart={onClose}
-                                            />
-                                        )}
-                                    </motion.div>
-                                )}
-                            </AnimatePresence>
-                        </PlayerShell>
+                                            {step === 'lost' && (
+                                                <motion.div
+                                                    key="lost"
+                                                    initial={{ opacity: 0, scale: 0.96, y: 14 }}
+                                                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                                                    exit={{ opacity: 0, scale: 0.96, y: -14 }}
+                                                    transition={{ duration: 0.26, ease: 'easeOut' }}
+                                                    className="flex min-h-0 flex-1 flex-col"
+                                                >
+                                                    <ResultLostScreen
+                                                        onClose={onClose}
+                                                        primaryColor={BRAND.primary}
+                                                        secondaryColor={BRAND.secondary}
+                                                    />
+                                                </motion.div>
+                                            )}
+
+                                            {step === 'confirmation' && (
+                                                <motion.div
+                                                    key="confirmation"
+                                                    initial={{ opacity: 0, scale: 0.96, y: 14 }}
+                                                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                                                    exit={{ opacity: 0, scale: 0.96, y: -14 }}
+                                                    transition={{ duration: 0.26, ease: 'easeOut' }}
+                                                    className="flex min-h-0 flex-1 flex-col"
+                                                >
+                                                    <ConfirmationScreen
+                                                        businessName={BRAND.name}
+                                                        primaryColor={BRAND.primary}
+                                                        secondaryColor={BRAND.secondary}
+                                                        onRestart={onClose}
+                                                    />
+                                                </motion.div>
+                                            )}
+                                        </motion.div>
+                                    )}
+                                </AnimatePresence>
+                            </PlayerShell>
+                        </div>
                     </motion.div>
                 </div>
             )}

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState, useCallback, memo } from 'react'
-import { Timer, Activity } from 'lucide-react'
+import { Timer, Activity, Zap } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { useGameTurn } from './useGameTurn'
 
@@ -98,52 +98,53 @@ export const ChronoGame = memo(function ChronoGame({
     const dashOffset = dashArray - (progress * dashArray)
 
     const strokeColor = phase === 'stopped'
-        ? (resultState === 'success' ? '#10B981' : '#EF4444')
-        : primaryColor
+        ? (resultState === 'success' ? '#16A34A' : '#DC2626')
+        : '#F97316'
 
     return (
         <div className="flex-1 flex flex-col items-center justify-center p-6 w-full max-w-sm mx-auto">
-            <div className="mb-6 text-center">
+            <div className="mb-8 text-center">
                 <div className="flex items-center justify-center gap-2 mb-2">
-                    <Activity className="w-4 h-4" style={{ color: primaryColor }} />
-                    <span className="text-[10px] font-black uppercase tracking-[0.3em] text-gray-400">
-                        Prueba de Precisión
+                    <Zap className="w-3 h-3" style={{ color: '#F97316' }} />
+                    <span className="text-[9px] font-black uppercase tracking-[0.4em] text-[#6B7280]">
+                        Prueba de Sincronía
                     </span>
                 </div>
-                <h2 className="text-2xl font-black italic text-gray-900 uppercase tracking-tighter">
-                    Crono <span style={{ color: primaryColor }}>Master</span>
+                <h2 className="text-3xl font-black italic text-[#1A1A1A] uppercase tracking-tighter">
+                    Crono <span style={{ color: '#F97316' }}>Master</span>
                 </h2>
             </div>
 
             {serverError && (
-                <div className="mb-4 w-full rounded-xl border border-red-500/20 bg-red-50 px-4 py-2 text-[10px] font-black text-red-600 text-center uppercase tracking-widest leading-tight">
+                <div className="mb-4 w-full rounded-2xl border-2 border-[#DC2626]/20 bg-red-50 px-4 py-3 text-[10px] font-black text-[#DC2626] text-center uppercase tracking-widest leading-tight">
                     {serverError}
                 </div>
             )}
 
-            <div className="relative flex h-60 w-60 items-center justify-center mb-8">
+            <div className="relative flex h-64 w-64 items-center justify-center mb-10">
                 <svg viewBox="0 0 200 200" className="absolute inset-0 h-full w-full rotate-[-90deg]">
-                    <circle cx="100" cy="100" r="90" fill="none" stroke="rgba(0,0,0,0.03)" strokeWidth="12" />
+                    <circle cx="100" cy="100" r="90" fill="none" stroke="#F3F4F6" strokeWidth="14" />
                     <circle
                         cx="100" cy="100" r="90" fill="none"
                         stroke={strokeColor}
-                        strokeWidth="12"
+                        strokeWidth="14"
                         strokeDasharray={dashArray}
                         strokeDashoffset={dashOffset}
                         strokeLinecap="round"
                         className={phase === 'running' ? '' : 'transition-all duration-500 ease-out'}
+                        style={{ filter: phase === 'running' ? 'drop-shadow(0 0 8px rgba(249,115,22,0.3))' : 'none' }}
                     />
                 </svg>
 
                 <div className="relative z-10 flex flex-col items-center justify-center">
-                    <div className="font-mono text-5xl font-black italic tracking-tighter text-gray-900">
+                    <div className="font-mono text-6xl font-black italic tracking-tighter text-[#1A1A1A]">
                         {displayTime.toFixed(isHard ? 3 : 2)}
-                        <span className="ml-1 text-lg not-italic opacity-30">s</span>
+                        <span className="ml-1 text-xl not-italic text-[#6B7280]">s</span>
                     </div>
 
-                    <div className="mt-4 flex flex-col items-center rounded-2xl px-4 py-2 bg-gray-50 border border-gray-100 shadow-sm">
-                        <span className="text-[8px] font-black uppercase tracking-widest opacity-40 text-gray-900">Objetivo</span>
-                        <span className="text-sm font-black text-gray-900">
+                    <div className="mt-5 flex flex-col items-center rounded-2xl px-5 py-2 bg-[#F3F4F6] border border-[#E5E7EB] shadow-inner">
+                        <span className="text-[9px] font-black uppercase tracking-widest text-[#6B7280]">Target</span>
+                        <span className="text-base font-black text-[#1A1A1A] italic">
                             {isHard ? targetTime.toFixed(3) : targetTime.toFixed(2)}s
                         </span>
                     </div>
@@ -155,38 +156,39 @@ export const ChronoGame = memo(function ChronoGame({
                     <button
                         onClick={handleStart}
                         disabled={submitting}
-                        className="h-20 w-full rounded-[2rem] text-lg font-black uppercase italic tracking-widest text-white shadow-lg transition-all active:scale-95 border-none cursor-pointer disabled:opacity-50"
-                        style={{ backgroundColor: primaryColor }}
+                        className="h-20 w-full rounded-full text-lg font-black uppercase italic tracking-widest text-white shadow-xl shadow-orange-500/20 transition-all active:scale-95 border-none cursor-pointer disabled:opacity-50 bg-gradient-to-r from-[#F97316] to-[#C2410C]"
                     >
-                        {submitting ? 'PROCESANDO...' : 'INICIAR CRONO'}
+                        {submitting ? 'VALIDANDO...' : 'INICIAR CICLO'}
                     </button>
                 )}
 
                 {phase === 'running' && (
                     <button
                         onClick={handleStop}
-                        className="h-20 w-full rounded-[2rem] text-lg font-black uppercase italic tracking-widest text-white shadow-lg transition-all active:scale-98 border-none cursor-pointer"
-                        style={{ backgroundColor: secondaryColor }}
+                        className="h-20 w-full rounded-full text-lg font-black uppercase italic tracking-widest text-white shadow-xl shadow-black/20 transition-all active:scale-[0.98] border-none cursor-pointer bg-[#1A1A1A]"
                     >
-                        <div className="flex items-center justify-center gap-2">
-                            <Timer className="w-6 h-6 animate-pulse" />
-                            <span>¡DETENER!</span>
+                        <div className="flex items-center justify-center gap-3">
+                            <Timer className="w-6 h-6 animate-pulse text-[#F97316]" />
+                            <span>¡DETENER YA!</span>
                         </div>
                     </button>
                 )}
 
                 {phase === 'stopped' && (
                     <motion.div
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="text-center p-5 rounded-3xl border border-gray-100 bg-white shadow-sm"
+                        initial={{ opacity: 0, scale: 0.9 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        className="text-center p-6 rounded-[2.5rem] border border-[#E5E7EB] bg-white shadow-xl"
                     >
-                        <p className="text-xl font-black uppercase italic" style={{ color: resultState === 'success' ? '#10B981' : '#EF4444' }}>
-                            {resultState === 'success' ? '¡PRESIÓN EXACTA!' : 'FUERA DE RANGO'}
+                        <p className="text-2xl font-black uppercase italic tracking-tighter" style={{ color: resultState === 'success' ? '#16A34A' : '#DC2626' }}>
+                            {resultState === 'success' ? 'SINCRONÍA TOTAL' : 'FUERA DE RANGO'}
                         </p>
-                        <p className="text-[9px] font-bold uppercase tracking-widest mt-2 text-gray-400">
-                            {submitting ? 'GUARDANDO...' : `MARGEN: ±${tolerance.toFixed(3)}s`}
-                        </p>
+                        <div className="flex items-center justify-center gap-2 mt-2">
+                            <Activity size={12} className="text-[#6B7280]" />
+                            <p className="text-[10px] font-black uppercase tracking-widest text-[#6B7280]">
+                                {submitting ? 'PROCESANDO TURNO...' : `PRECISIÓN REQUERIDA: ±${tolerance.toFixed(3)}s`}
+                            </p>
+                        </div>
                     </motion.div>
                 )}
             </div>

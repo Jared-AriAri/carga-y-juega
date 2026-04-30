@@ -4,6 +4,7 @@ import { motion, useScroll, useSpring, AnimatePresence } from "framer-motion";
 import { Navbar } from "./components/gas/Navbar";
 import { Hero } from "./components/gas/Hero";
 import { Leaderboard } from "./components/gas/Leaderboard";
+import { Faq } from "./components/gas/Faq";
 import GameCatalog from "./components/gas/GameCatalog";
 import Locations from "./components/gas/Locations";
 import Footer from "./components/gas/Footer";
@@ -41,9 +42,9 @@ export default function App() {
   }, [pathname, hash]);
 
   return (
-    <div className="relative min-h-screen bg-white selection:bg-[#EE3D43] selection:text-white font-sans scroll-smooth">
+    <div className="relative min-h-screen bg-white selection:bg-[#F97316] selection:text-white font-sans scroll-smooth">
       <motion.div
-        className="fixed top-0 left-0 right-0 h-1.5 bg-[#EE3D43] z-[110] origin-left"
+        className="fixed top-0 left-0 right-0 h-1.5 bg-[#F97316] z-[110] origin-left"
         style={{ scaleX }}
       />
 
@@ -70,6 +71,9 @@ export default function App() {
                     </section>
                     <section id="premios">
                       <Leaderboard />
+                    </section>
+                    <section id="faq">
+                      <Faq />
                     </section>
                     <section id="mapa">
                       <Locations />

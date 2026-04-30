@@ -110,8 +110,6 @@ export const RewardForm = ({ editingReward, onSave, onCancel }: any) => {
         setIsSubmitting(true);
         try {
             const cleanTitle = formData.title.trim();
-            const imageValue = formData.image_url || formData.image;
-
             const payload = {
                 ...formData,
                 title: cleanTitle,
@@ -141,18 +139,18 @@ export const RewardForm = ({ editingReward, onSave, onCancel }: any) => {
             initial={{ opacity: 0, scale: 0.95, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 12 }}
-            className="bg-white p-6 sm:p-10 rounded-[3rem] border border-gray-100 shadow-2xl mb-8 relative overflow-hidden"
+            className="bg-white p-6 sm:p-10 rounded-[3rem] border border-[#E5E7EB] shadow-2xl mb-8 relative overflow-hidden"
         >
             <AnimatePresence>
                 {isSuccess && (
                     <motion.div
                         initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-                        className="absolute inset-0 z-50 bg-white/90 backdrop-blur-sm flex flex-col items-center justify-center text-[#006847]"
+                        className="absolute inset-0 z-50 bg-white/90 backdrop-blur-sm flex flex-col items-center justify-center text-[#16A34A]"
                     >
                         <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring' }}>
                             <CheckCircle2 size={80} />
                         </motion.div>
-                        <h3 className="text-xl font-black uppercase mt-4">¡Guardado con éxito!</h3>
+                        <h3 className="text-xl font-black uppercase mt-4 italic tracking-tighter">¡Guardado con éxito!</h3>
                     </motion.div>
                 )}
             </AnimatePresence>
@@ -162,13 +160,13 @@ export const RewardForm = ({ editingReward, onSave, onCancel }: any) => {
                     <input type="file" ref={fileInputRef} onChange={(e) => e.target.files?.[0] && handleFile(e.target.files[0])} className="hidden" accept="image/*" />
 
                     <motion.div
-                        className={`relative w-48 h-48 rounded-[3.5rem] p-1 border-4 transition-colors ${hasError('imagen') ? 'border-red-200' : 'border-gray-50'}`}
+                        className={`relative w-48 h-48 rounded-[3.5rem] p-1 border-4 transition-colors ${hasError('imagen') ? 'border-[#DC2626]' : 'border-[#F3F4F6]'}`}
                     >
                         <AnimatePresence mode="wait">
                             {formData.image_url || formData.image ? (
                                 <motion.div key="preview" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="w-full h-full relative group">
                                     <img src={formData.image_url || formData.image} className="w-full h-full object-cover rounded-[3rem] shadow-inner" alt="Preview" />
-                                    <button type="button" onClick={removeImage} className="absolute -top-2 -right-2 bg-red-500 text-white p-2.5 rounded-full shadow-lg hover:scale-110 transition-all">
+                                    <button type="button" onClick={removeImage} className="absolute -top-2 -right-2 bg-[#DC2626] text-white p-2.5 rounded-full shadow-lg hover:scale-110 transition-all">
                                         <Trash2 size={16} />
                                     </button>
                                 </motion.div>
@@ -179,10 +177,10 @@ export const RewardForm = ({ editingReward, onSave, onCancel }: any) => {
                                     onDragOver={(e) => { e.preventDefault(); setDragActive(true); }}
                                     onDragLeave={() => setDragActive(false)}
                                     onDrop={(e) => { e.preventDefault(); setDragActive(false); e.dataTransfer.files?.[0] && handleFile(e.dataTransfer.files[0]); }}
-                                    className={`w-full h-full rounded-[3rem] border-2 border-dashed flex flex-col items-center justify-center cursor-pointer transition-all ${dragActive ? 'border-[#006847] bg-green-50 scale-105' : 'border-gray-200 bg-gray-50 hover:bg-gray-100'}`}
+                                    className={`w-full h-full rounded-[3rem] border-2 border-dashed flex flex-col items-center justify-center cursor-pointer transition-all ${dragActive ? 'border-[#F97316] bg-[#FFF7ED] scale-105' : 'border-[#E5E7EB] bg-[#F3F4F6] hover:bg-gray-100'}`}
                                 >
-                                    <Upload className={dragActive ? 'text-[#006847]' : 'text-gray-300'} size={32} />
-                                    <span className="text-[10px] font-black uppercase text-gray-400 mt-2">Sube una imagen</span>
+                                    <Upload className={dragActive ? 'text-[#F97316]' : 'text-gray-300'} size={32} />
+                                    <span className="text-[10px] font-black uppercase text-[#6B7280] mt-2">Sube una imagen</span>
                                 </motion.div>
                             )}
                         </AnimatePresence>
@@ -191,12 +189,12 @@ export const RewardForm = ({ editingReward, onSave, onCancel }: any) => {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase text-gray-400 ml-4">Nombre del premio *</label>
+                        <label className="text-[10px] font-black uppercase text-[#6B7280] ml-4">Nombre del premio *</label>
                         <div className={`relative transition-all ${hasError('nombre') ? 'scale-[1.02]' : ''}`}>
-                            <Trophy className={`absolute left-5 top-1/2 -translate-y-1/2 ${hasError('nombre') ? 'text-red-400' : 'text-gray-300'}`} size={18} />
+                            <Trophy className={`absolute left-5 top-1/2 -translate-y-1/2 ${hasError('nombre') ? 'text-[#DC2626]' : 'text-gray-300'}`} size={18} />
                             <input
                                 placeholder="Ej. Termo Acero"
-                                className={`w-full pl-12 pr-5 py-5 rounded-[1.8rem] border-none text-sm font-bold focus:ring-2 outline-none transition-all ${hasError('nombre') ? 'bg-red-50 ring-red-500' : 'bg-gray-50 focus:ring-[#006847]'}`}
+                                className={`w-full pl-12 pr-5 py-5 rounded-[1.8rem] border-none text-sm font-bold focus:ring-2 outline-none transition-all ${hasError('nombre') ? 'bg-red-50 ring-[#DC2626]' : 'bg-[#F3F4F6] focus:ring-[#F97316]'}`}
                                 value={formData.title}
                                 onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value, name: e.target.value }))}
                             />
@@ -204,11 +202,11 @@ export const RewardForm = ({ editingReward, onSave, onCancel }: any) => {
                     </div>
 
                     <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase text-gray-400 ml-4">Estado</label>
+                        <label className="text-[10px] font-black uppercase text-[#6B7280] ml-4">Estado</label>
                         <div className="relative">
-                            <Circle className={`absolute left-5 top-1/2 -translate-y-1/2 w-3 h-3 fill-current ${formData.is_active ? 'text-green-500' : 'text-red-500'}`} />
+                            <Circle className={`absolute left-5 top-1/2 -translate-y-1/2 w-3 h-3 fill-current ${formData.is_active ? 'text-[#16A34A]' : 'text-[#DC2626]'}`} />
                             <select
-                                className={`w-full pl-12 pr-5 py-5 rounded-[1.8rem] border-none text-sm font-black focus:ring-2 outline-none appearance-none cursor-pointer ${formData.is_active ? 'bg-green-50 text-green-700 focus:ring-green-500' : 'bg-red-50 text-red-700 focus:ring-red-500'}`}
+                                className={`w-full pl-12 pr-5 py-5 rounded-[1.8rem] border-none text-sm font-black focus:ring-2 outline-none appearance-none cursor-pointer ${formData.is_active ? 'bg-green-50 text-[#16A34A] focus:ring-[#16A34A]' : 'bg-red-50 text-[#DC2626] focus:ring-[#DC2626]'}`}
                                 value={formData.is_active ? 'true' : 'false'}
                                 onChange={(e) => setFormData(prev => ({ ...prev, is_active: e.target.value === 'true' }))}
                             >
@@ -219,13 +217,13 @@ export const RewardForm = ({ editingReward, onSave, onCancel }: any) => {
                     </div>
 
                     <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase text-gray-400 ml-4">Stock disponible *</label>
+                        <label className="text-[10px] font-black uppercase text-[#6B7280] ml-4">Stock disponible *</label>
                         <div className="relative">
-                            <Box className={`absolute left-5 top-1/2 -translate-y-1/2 ${hasError('stock') ? 'text-red-400' : 'text-gray-300'}`} size={18} />
+                            <Box className={`absolute left-5 top-1/2 -translate-y-1/2 ${hasError('stock') ? 'text-[#DC2626]' : 'text-gray-300'}`} size={18} />
                             <input
                                 type="number"
                                 placeholder="Ej. 100"
-                                className={`w-full pl-12 pr-5 py-5 rounded-[1.8rem] border-none text-sm font-bold focus:ring-2 outline-none transition-all ${hasError('stock') ? 'bg-red-50 ring-red-500' : 'bg-gray-50 focus:ring-[#006847]'}`}
+                                className={`w-full pl-12 pr-5 py-5 rounded-[1.8rem] border-none text-sm font-bold focus:ring-2 outline-none transition-all ${hasError('stock') ? 'bg-red-50 ring-[#DC2626]' : 'bg-[#F3F4F6] focus:ring-[#F97316]'}`}
                                 value={formData.stock}
                                 onChange={(e) => setFormData(prev => ({ ...prev, stock: e.target.value }))}
                             />
@@ -233,13 +231,13 @@ export const RewardForm = ({ editingReward, onSave, onCancel }: any) => {
                     </div>
 
                     <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase text-gray-400 ml-4">Probabilidad % *</label>
+                        <label className="text-[10px] font-black uppercase text-[#6B7280] ml-4">Probabilidad % *</label>
                         <div className="relative">
-                            <Percent className={`absolute left-5 top-1/2 -translate-y-1/2 ${hasError('probabilidad') ? 'text-red-400' : 'text-gray-300'}`} size={18} />
+                            <Percent className={`absolute left-5 top-1/2 -translate-y-1/2 ${hasError('probabilidad') ? 'text-[#DC2626]' : 'text-gray-300'}`} size={18} />
                             <input
                                 type="number" step="0.1"
                                 placeholder="Ej. 5.0"
-                                className={`w-full pl-12 pr-5 py-5 rounded-[1.8rem] border-none text-sm font-bold focus:ring-2 outline-none transition-all ${hasError('probabilidad') ? 'bg-red-50 ring-red-500' : 'bg-gray-50 focus:ring-[#006847]'}`}
+                                className={`w-full pl-12 pr-5 py-5 rounded-[1.8rem] border-none text-sm font-bold focus:ring-2 outline-none transition-all ${hasError('probabilidad') ? 'bg-red-50 ring-[#DC2626]' : 'bg-[#F3F4F6] focus:ring-[#F97316]'}`}
                                 value={formData.probability}
                                 onChange={(e) => setFormData(prev => ({ ...prev, probability: e.target.value }))}
                             />
@@ -247,13 +245,13 @@ export const RewardForm = ({ editingReward, onSave, onCancel }: any) => {
                     </div>
 
                     <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase text-gray-400 ml-4">Duración (Días) *</label>
+                        <label className="text-[10px] font-black uppercase text-[#6B7280] ml-4">Duración (Días) *</label>
                         <div className={`relative transition-all ${hasError('duración') ? 'scale-[1.02]' : ''}`}>
-                            <CalendarDays className={`absolute left-5 top-1/2 -translate-y-1/2 ${hasError('duración') ? 'text-red-400' : 'text-gray-300'}`} size={18} />
+                            <CalendarDays className={`absolute left-5 top-1/2 -translate-y-1/2 ${hasError('duración') ? 'text-[#DC2626]' : 'text-gray-300'}`} size={18} />
                             <input
                                 type="number"
                                 placeholder="Ej. 30"
-                                className={`w-full pl-12 pr-5 py-5 rounded-[1.8rem] border-none text-sm font-bold focus:ring-2 outline-none transition-all ${hasError('duración') ? 'bg-red-50 ring-red-500' : 'bg-gray-50 focus:ring-[#006847]'}`}
+                                className={`w-full pl-12 pr-5 py-5 rounded-[1.8rem] border-none text-sm font-bold focus:ring-2 outline-none transition-all ${hasError('duración') ? 'bg-red-50 ring-[#DC2626]' : 'bg-[#F3F4F6] focus:ring-[#F97316]'}`}
                                 value={formData.duration}
                                 onChange={(e) => setFormData(prev => ({ ...prev, duration: e.target.value }))}
                             />
@@ -261,10 +259,10 @@ export const RewardForm = ({ editingReward, onSave, onCancel }: any) => {
                     </div>
 
                     <div className="sm:col-span-2 space-y-2">
-                        <label className="text-[10px] font-black uppercase text-gray-400 ml-4">Descripción del premio</label>
+                        <label className="text-[10px] font-black uppercase text-[#6B7280] ml-4">Descripción del premio</label>
                         <textarea
                             placeholder="Detalles del premio..."
-                            className="w-full p-6 rounded-[2rem] border-none bg-gray-50 text-sm font-bold focus:ring-2 focus:ring-[#006847] outline-none min-h-[120px] resize-none"
+                            className="w-full p-6 rounded-[2rem] border-none bg-[#F3F4F6] text-sm font-bold focus:ring-2 focus:ring-[#F97316] outline-none min-h-[120px] resize-none"
                             value={formData.description}
                             onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
                         />
@@ -276,7 +274,7 @@ export const RewardForm = ({ editingReward, onSave, onCancel }: any) => {
                         <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="bg-red-50 p-5 rounded-3xl border border-red-100">
                             <div className="space-y-2">
                                 {errors.map((err, i) => (
-                                    <div key={i} className="flex items-center gap-2 text-red-600 text-[10px] font-black uppercase">
+                                    <div key={i} className="flex items-center gap-2 text-[#DC2626] text-[10px] font-black uppercase">
                                         <AlertCircle size={14} /> {err}
                                     </div>
                                 ))}
@@ -291,7 +289,7 @@ export const RewardForm = ({ editingReward, onSave, onCancel }: any) => {
                         whileTap={{ scale: isSubmitting ? 1 : 0.98 }}
                         disabled={isSubmitting}
                         type="submit"
-                        className={`flex-1 p-6 rounded-[1.8rem] font-black text-[12px] uppercase shadow-xl transition-all border-none flex items-center justify-center gap-3 cursor-pointer ${isSubmitting ? 'bg-gray-400 shadow-none' : 'bg-[#006847] text-white shadow-green-900/20'}`}
+                        className={`flex-1 p-6 rounded-[1.8rem] font-black text-[12px] uppercase shadow-xl transition-all border-none flex items-center justify-center gap-3 cursor-pointer ${isSubmitting ? 'bg-[#71717A] shadow-none' : 'bg-gradient-to-r from-[#F97316] to-[#C2410C] text-white shadow-orange-900/20'}`}
                     >
                         {isSubmitting ? (
                             <>
@@ -302,6 +300,13 @@ export const RewardForm = ({ editingReward, onSave, onCancel }: any) => {
                             editingReward ? 'Actualizar Premio' : 'Guardar Premio'
                         )}
                     </motion.button>
+                    <button
+                        type="button"
+                        onClick={onCancel}
+                        className="flex-1 p-6 rounded-[1.8rem] font-black text-[12px] uppercase bg-[#F3F4F6] text-[#1A1A1A] border-none cursor-pointer hover:bg-gray-200 transition-all"
+                    >
+                        Cancelar
+                    </button>
                 </div>
             </form>
         </motion.div>

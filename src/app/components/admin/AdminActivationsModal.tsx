@@ -68,9 +68,11 @@ export const AdminActivationsModal = ({ isOpen, onClose }: { isOpen: boolean; on
             setEditingReward(null);
             return;
         }
+
         if (tabHistory.length > 0) {
             const newHistory = [...tabHistory];
             const lastTab = newHistory.pop();
+
             if (lastTab) {
                 setTabHistory(newHistory);
                 setActiveTab(lastTab);
@@ -97,17 +99,18 @@ export const AdminActivationsModal = ({ isOpen, onClose }: { isOpen: boolean; on
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
                         onClick={onClose}
-                        className="absolute inset-0 bg-[#004d35]/90 backdrop-blur-md"
+                        className="absolute inset-0 bg-[#0F0F0F]/90 backdrop-blur-md"
                     />
+
                     <motion.div
                         initial={{ opacity: 0, scale: 0.9, y: 50 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.9, y: 50 }}
-                        className="relative w-full max-w-[900px] h-full sm:h-[90vh] bg-white sm:rounded-[4rem] shadow-2xl flex flex-col overflow-hidden"
+                        className="relative w-full max-w-[900px] h-full sm:h-[90vh] bg-[#F3F4F6] sm:rounded-[4rem] shadow-2xl flex flex-col overflow-hidden border border-[#E5E7EB]"
                     >
-                        <div className="p-6 sm:p-10 pb-0 flex-shrink-0">
-                            <div className="flex items-center justify-between mb-6 sm:mb-8">
-                                <div className="flex items-center gap-4">
+                        <div className="p-5 sm:p-10 pb-0 flex-shrink-0">
+                            <div className="flex items-start justify-between gap-3 mb-6 sm:mb-8">
+                                <div className="flex items-center gap-3 sm:gap-5 min-w-0 flex-1">
                                     <AnimatePresence>
                                         {(tabHistory.length > 0 || isFormOpen) && !isDespachador && (
                                             <motion.button
@@ -115,49 +118,54 @@ export const AdminActivationsModal = ({ isOpen, onClose }: { isOpen: boolean; on
                                                 animate={{ opacity: 1, scale: 1 }}
                                                 exit={{ opacity: 0, scale: 0.5 }}
                                                 onClick={goBack}
-                                                className="p-3 rounded-2xl bg-gray-50 text-[#006847] border-none cursor-pointer hover:bg-gray-100 transition-all flex items-center justify-center"
+                                                className="p-3 rounded-2xl bg-white text-[#F97316] border border-[#E5E7EB] cursor-pointer hover:bg-orange-50 transition-all flex items-center justify-center shadow-sm flex-shrink-0"
                                             >
                                                 <ArrowLeft className="w-5 h-5" />
                                             </motion.button>
                                         )}
                                     </AnimatePresence>
-                                    <div className="flex items-center gap-3">
-                                        <div className="w-10 h-10 rounded-2xl overflow-hidden border border-gray-100 shadow-sm bg-white flex-shrink-0">
-                                            <img src="/images/logo.jpg" alt="Alcaraz" className="w-full h-full object-contain" />
+
+                                    <div className="flex items-center gap-3 sm:gap-5 min-w-0">
+                                        <div className="w-24 h-24 sm:w-32 sm:h-32 md:w-36 md:h-36 flex-shrink-0 flex items-center justify-center">
+                                            <img
+                                                src="/images/logo.jpg"
+                                                alt="Servicio"
+                                                className="w-full h-full object-contain"
+                                            />
                                         </div>
-                                        <div>
-                                            <h2 className="text-2xl sm:text-3xl font-black text-gray-900 uppercase tracking-tighter leading-none">
-                                                {isDespachador ? 'Módulo Despacho' : 'Control Maestro'}
+
+                                        <div className="min-w-0">
+                                            <h2 className="text-xl sm:text-3xl font-black text-[#1A1A1A] uppercase tracking-tighter leading-none italic break-words">
+                                                {isDespachador ? 'Despacho' : 'Control Maestro'}
                                             </h2>
-                                            <p className="text-[10px] font-black text-[#006847] uppercase tracking-[0.3em] mt-2">Alcaraz Carga y Juega</p>
                                         </div>
                                     </div>
                                 </div>
-                                <motion.button
-                                    whileHover={{ rotate: 90, scale: 1.1 }}
-                                    whileTap={{ scale: 0.9 }}
+
+                                <button
                                     onClick={onClose}
-                                    className="p-3 sm:p-4 rounded-2xl sm:rounded-3xl bg-gray-50 border-none cursor-pointer focus:outline-none"
+                                    className="p-3 rounded-full bg-white text-[#1A1A1A] hover:bg-[#F97316] hover:text-white transition-all z-10 cursor-pointer border border-[#E5E7EB] outline-none group flex-shrink-0 shadow-sm"
                                 >
-                                    <X className="w-5 h-5 sm:w-6 sm:h-6 text-gray-400" />
-                                </motion.button>
+                                    <X className="w-5 h-5 sm:w-6 sm:h-6 group-hover:rotate-90 transition-transform" />
+                                </button>
                             </div>
 
                             {!isDespachador && (
-                                <div className="grid grid-cols-3 sm:flex gap-2 p-1.5 bg-gray-100 rounded-3xl sm:rounded-[2.2rem] mb-6 relative">
+                                <div className="grid grid-cols-3 sm:flex gap-2 p-1.5 bg-[#E5E7EB] rounded-[2rem] mb-6 relative border border-[#3F3F46]/5">
                                     {filteredTabs.map((tab) => (
                                         <button
                                             key={tab.id}
                                             onClick={() => changeTab(tab.id as Tab)}
-                                            className={`relative flex items-center justify-center gap-2 sm:gap-3 py-3 sm:py-4 rounded-2xl sm:rounded-[1.8rem] border-none font-black text-[9px] sm:text-[10px] uppercase tracking-widest transition-colors z-10 cursor-pointer focus:outline-none flex-1 ${activeTab === tab.id ? 'text-white' : 'text-gray-400 hover:text-gray-500'}`}
+                                            className={`relative flex items-center justify-center gap-2 sm:gap-3 py-3 sm:py-4 rounded-xl sm:rounded-full border-none font-black text-[9px] sm:text-[10px] uppercase tracking-widest transition-colors z-10 cursor-pointer focus:outline-none flex-1 ${activeTab === tab.id ? 'text-white' : 'text-[#6B7280] hover:text-[#1A1A1A]'}`}
                                         >
-                                            <tab.icon className="w-3.5 h-3.5 sm:w-4 h-4 relative z-20" />
+                                            <tab.icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 relative z-20" />
                                             <span className="relative z-20">{tab.label}</span>
+
                                             {activeTab === tab.id && (
                                                 <motion.div
                                                     layoutId="activeTabAdmin"
-                                                    className="absolute inset-0 bg-[#006847] rounded-xl sm:rounded-[1.6rem] shadow-lg z-10"
-                                                    transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                                                    className="absolute inset-0 bg-gradient-to-r from-[#F97316] to-[#C2410C] rounded-xl sm:rounded-full shadow-lg z-10"
+                                                    transition={{ type: 'spring', bounce: 0.2, duration: 0.6 }}
                                                 />
                                             )}
                                         </button>
@@ -169,7 +177,7 @@ export const AdminActivationsModal = ({ isOpen, onClose }: { isOpen: boolean; on
                         <div ref={scrollContainerRef} className="flex-1 overflow-y-auto px-6 sm:px-10 pb-10 custom-scrollbar">
                             {(dataLoading || actLoading || statsLoading) ? (
                                 <div className="h-full flex items-center justify-center">
-                                    <Loader2 className="w-10 h-10 animate-spin text-[#006847]" />
+                                    <Loader2 className="w-10 h-10 animate-spin text-[#F97316]" />
                                 </div>
                             ) : (
                                 <motion.div
@@ -178,7 +186,10 @@ export const AdminActivationsModal = ({ isOpen, onClose }: { isOpen: boolean; on
                                     animate={{ opacity: 1, x: 0 }}
                                     transition={{ duration: 0.3 }}
                                 >
-                                    {activeTab === 'users' && !isDespachador && <UsersTab users={users} toggleUserAdmin={toggleUserAdmin} />}
+                                    {activeTab === 'users' && !isDespachador && (
+                                        <UsersTab users={users} toggleUserAdmin={toggleUserAdmin} />
+                                    )}
+
                                     {activeTab === 'premios' && !isDespachador && (
                                         <RewardsTab
                                             activations={activations}
@@ -191,17 +202,29 @@ export const AdminActivationsModal = ({ isOpen, onClose }: { isOpen: boolean; on
                                             onCreateReward={handleCreateReward}
                                         />
                                     )}
-                                    {activeTab === 'cobrar' && <ClaimsTab claims={baseClaims} redeemReward={redeemReward} />}
-                                    {activeTab === 'stats' && !isDespachador && <StatsTab claims={statsClaims} gameSessions={gameSessions} />}
-                                    {activeTab === 'marketing' && !isDespachador && <MarketingTab users={users} claims={baseClaims} />}
-                                    {activeTab === 'juegos' && !isDespachador && <JuegosTab />}
+
+                                    {activeTab === 'cobrar' && (
+                                        <ClaimsTab claims={baseClaims} redeemReward={redeemReward} />
+                                    )}
+
+                                    {activeTab === 'stats' && !isDespachador && (
+                                        <StatsTab claims={statsClaims} gameSessions={gameSessions} />
+                                    )}
+
+                                    {activeTab === 'marketing' && !isDespachador && (
+                                        <MarketingTab users={users} claims={baseClaims} />
+                                    )}
+
+                                    {activeTab === 'juegos' && !isDespachador && (
+                                        <JuegosTab />
+                                    )}
                                 </motion.div>
                             )}
                         </div>
 
-                        <div className="bg-gray-50 p-6 flex justify-center border-t border-gray-100 flex-shrink-0">
-                            <p className="text-[9px] font-black text-gray-300 uppercase tracking-[0.5em]">
-                                {isDespachador ? 'Operaciones de Estación' : 'Consola de Alcaraz'}
+                        <div className="bg-[#1A1A1A] p-6 flex justify-center border-t border-[#3F3F46] flex-shrink-0">
+                            <p className="text-[9px] font-black text-[#71717A] uppercase tracking-[0.5em] text-center">
+                                {isDespachador ? 'Operaciones de Estación' : 'Terminal de Control'}
                             </p>
                         </div>
                     </motion.div>

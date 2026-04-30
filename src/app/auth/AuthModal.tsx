@@ -12,15 +12,20 @@ import {
     CheckCircle2,
     Loader2,
     Phone,
-    Inbox
+    Inbox,
+    ChevronLeft
 } from 'lucide-react';
+
+import PrivacyPage from '../components/legal/PrivacyPage';
+import RulesPage from '../components/legal/RulesPage';
+import TermsPage from '../components/legal/TermsPage';
 
 interface AuthModalProps {
     isOpen: boolean;
     onClose: () => void;
 }
 
-type AuthMode = 'login' | 'register' | 'recovery' | 'verify' | 'recovery_sent';
+type AuthMode = 'login' | 'register' | 'recovery' | 'verify' | 'recovery_sent' | 'privacy' | 'rules' | 'terms';
 
 export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
     const [mode, setMode] = useState<AuthMode>('login');
@@ -28,6 +33,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
     const [status, setStatus] = useState<{ type: 'success' | 'error'; msg: string } | null>(null);
     const [shake, setShake] = useState(false);
     const [errors, setErrors] = useState<string[]>([]);
+    const [acceptedPolicies, setAcceptedPolicies] = useState(false);
 
     const [formData, setFormData] = useState({
         email: '',
@@ -36,18 +42,26 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
         phone: ''
     });
 
+    const isLegalMode = ['privacy', 'rules', 'terms'].includes(mode);
+    const isFinalMode = ['verify', 'recovery_sent'].includes(mode);
+
     useEffect(() => {
         if (!isOpen) {
             setTimeout(() => {
                 setMode('login');
                 setStatus(null);
                 setErrors([]);
+                setAcceptedPolicies(false);
                 setFormData({ email: '', password: '', fullName: '', phone: '' });
             }, 300);
             document.body.style.overflow = 'unset';
         } else {
             document.body.style.overflow = 'hidden';
         }
+
+        return () => {
+            document.body.style.overflow = 'unset';
+        };
     }, [isOpen]);
 
     const triggerError = (msg: string, fields: string[] = []) => {
@@ -64,20 +78,29 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
         setErrors([]);
 
         const missingFields = [];
+
         if (mode === 'register') {
             if (!formData.fullName) missingFields.push('fullName');
+
             if (formData.phone.length !== 10) {
                 setLoading(false);
                 triggerError('EL TELÉFONO DEBE TENER 10 DÍGITOS', ['phone']);
                 return;
             }
+
+            if (!acceptedPolicies) {
+                setLoading(false);
+                triggerError('DEBES ACEPTAR LAS POLÍTICAS', ['policies']);
+                return;
+            }
         }
+
         if (!formData.email) missingFields.push('email');
         if ((mode === 'login' || mode === 'register') && !formData.password) missingFields.push('password');
 
         if (missingFields.length > 0) {
             setLoading(false);
-            triggerError('COMPLETA LOS CAMPOS MARCADOS', missingFields);
+            triggerError('COMPLETA LOS CAMPOS', missingFields);
             return;
         }
 
@@ -85,8 +108,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
             if (mode === 'login') {
                 const { error } = await supabase.auth.signInWithPassword({
                     email: formData.email,
-                    password: formData.password,
+                    password: formData.password
                 });
+
                 if (error) throw error;
                 onClose();
             } else if (mode === 'register') {
@@ -100,12 +124,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                         }
                     }
                 });
+
                 if (error) throw error;
                 setMode('verify');
             } else if (mode === 'recovery') {
                 const { error } = await supabase.auth.resetPasswordForEmail(formData.email, {
-                    redirectTo: `${window.location.origin}/reset-password`,
+                    redirectTo: `${window.location.origin}/reset-password`
                 });
+
                 if (error) throw error;
                 setMode('recovery_sent');
             }
@@ -122,49 +148,138 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
     };
 
     const inputClasses = (field: string) => `
-        w-full pl-14 pr-6 py-5 rounded-[2rem] outline-none transition-all font-bold text-sm uppercase placeholder:text-gray-300 border-2
+        w-full pl-14 pr-6 py-5 rounded-[1.45rem] outline-none transition-all duration-300
+        font-black text-[12px] uppercase tracking-[0.12em] placeholder:text-[#9CA3AF]
+        border
         ${errors.includes(field)
-            ? 'bg-red-50 border-red-200 text-red-900 focus:border-red-400'
-            : 'bg-gray-50 border-transparent focus:border-[#006847] focus:bg-white text-gray-900'}
+            ? 'bg-[#FEF2F2] border-[#DC2626] text-[#DC2626] shadow-[0_0_0_5px_rgba(220,38,38,0.08)]'
+            : 'bg-white/90 border-[#E5E7EB] text-[#111827] shadow-[0_16px_35px_rgba(17,24,39,0.04)] focus:border-[#F97316] focus:bg-white focus:shadow-[0_0_0_5px_rgba(249,115,22,0.10),0_18px_40px_rgba(249,115,22,0.08)]'}
     `;
 
+    const iconClasses = (field: string) => `
+        absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 transition-all duration-300
+        ${errors.includes(field)
+            ? 'text-[#DC2626]'
+            : 'text-[#9CA3AF] group-focus-within:text-[#F97316] group-focus-within:drop-shadow-[0_0_10px_rgba(249,115,22,0.45)]'}
+    `;
+
+    const renderLegalView = (Component: React.FC<any>) => (
+        <motion.div
+            key={mode}
+            initial={{ opacity: 0, x: 40 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -40 }}
+            transition={{ duration: 0.28, ease: 'easeOut' }}
+            className="flex h-full min-h-0 flex-col"
+        >
+            <div className="shrink-0 pb-5 pr-14">
+                <button
+                    onClick={() => setMode('register')}
+                    className="group inline-flex items-center gap-2 rounded-full border border-[#FED7AA] bg-[#FFF7ED] px-5 py-3 text-[10px] font-black uppercase tracking-[0.2em] text-[#EA580C] shadow-[0_12px_30px_rgba(249,115,22,0.10)] transition-all hover:-translate-x-1 hover:border-[#F97316] hover:bg-white"
+                >
+                    <ChevronLeft size={16} className="transition-transform group-hover:-translate-x-1" />
+                    Volver al registro
+                </button>
+            </div>
+
+            <div className="min-h-0 flex-1 overflow-hidden rounded-[2rem] border border-[#E5E7EB] bg-white shadow-[0_20px_55px_rgba(17,24,39,0.08)]">
+                <div className="h-full overflow-y-auto px-5 py-5 sm:px-6 sm:py-6 custom-scrollbar">
+                    <Component isModal={true} />
+                </div>
+            </div>
+
+            <div className="shrink-0 pt-5">
+                <motion.button
+                    whileHover={{ scale: 1.015 }}
+                    whileTap={{ scale: 0.98 }}
+                    onClick={() => {
+                        setAcceptedPolicies(true);
+                        setMode('register');
+                    }}
+                    className="w-full rounded-full border border-[#1A1A1A] bg-[#1A1A1A] px-8 py-5 text-xs font-black uppercase tracking-[0.22em] text-white shadow-[0_22px_55px_rgba(26,26,26,0.24)] transition-all hover:bg-black"
+                >
+                    Entendido y aceptar
+                </motion.button>
+            </div>
+        </motion.div>
+    );
+
     const renderContent = () => {
+        if (mode === 'privacy') return renderLegalView(PrivacyPage);
+        if (mode === 'rules') return renderLegalView(RulesPage);
+        if (mode === 'terms') return renderLegalView(TermsPage);
+
         if (mode === 'verify' || mode === 'recovery_sent') {
             return (
                 <motion.div
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    className="flex flex-col items-center text-center py-10"
+                    key={mode}
+                    initial={{ opacity: 0, scale: 0.96, y: 16 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.96, y: -16 }}
+                    transition={{ duration: 0.28, ease: 'easeOut' }}
+                    className="flex flex-col items-center text-center py-8"
                 >
-                    <div className="w-24 h-24 bg-emerald-50 rounded-[2.5rem] flex items-center justify-center mb-8 shadow-inner">
-                        <Inbox className="w-12 h-12 text-[#006847]" />
-                    </div>
-                    <h2 className="text-3xl font-black text-gray-900 leading-none mb-4 tracking-tighter">
-                        {mode === 'verify' ? <>CONFIRMA TU <br /><span className="text-[#006847]">REGISTRO</span></> : <>CORREO <br /><span className="text-[#EE3D43]">ENVIADO</span></>}
-                    </h2>
-                    <p className="text-gray-500 font-bold text-sm uppercase px-6 leading-relaxed">
-                        HEMOS ENVIADO UN ENLACE DE VERIFICACIÓN A: <br />
-                        <span className="text-black block mt-2 text-base">{formData.email}</span>
-                    </p>
-                    <motion.button
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
-                        onClick={onClose}
-                        className="mt-10 px-10 py-4 bg-gray-900 text-white rounded-2xl font-black text-xs tracking-widest uppercase"
+                    <motion.div
+                        initial={{ rotate: -8 }}
+                        animate={{ rotate: 0 }}
+                        transition={{ type: 'spring', stiffness: 130, damping: 12 }}
+                        className="relative mb-8"
                     >
-                        ENTENDIDO
+                        <div className="absolute inset-0 rounded-[2.4rem] bg-[#F97316]/25 blur-2xl" />
+                        <div className="relative flex h-24 w-24 items-center justify-center rounded-[2.2rem] border border-[#FED7AA] bg-gradient-to-br from-white via-[#FFF7ED] to-[#FFEDD5] shadow-[0_25px_70px_rgba(249,115,22,0.22)]">
+                            <Inbox className="h-11 w-11 text-[#F97316] drop-shadow-[0_0_12px_rgba(249,115,22,0.35)]" />
+                        </div>
+                    </motion.div>
+
+                    <h2 className="mb-5 text-4xl font-black uppercase italic leading-[0.82] tracking-tighter text-[#111827] sm:text-5xl">
+                        Revisa tu <br />
+                        <span className="bg-gradient-to-r from-[#F97316] via-[#EA580C] to-[#C2410C] bg-clip-text text-transparent">
+                            correo
+                        </span>
+                    </h2>
+
+                    <p className="max-w-xs px-3 text-xs font-black uppercase leading-relaxed tracking-[0.12em] text-[#6B7280]">
+                        Hemos enviado un enlace de acceso a:
+                        <span className="mt-4 block break-all text-base font-black italic tracking-tight text-[#111827]">
+                            {formData.email}
+                        </span>
+                    </p>
+
+                    <motion.button
+                        whileHover={{ scale: 1.04 }}
+                        whileTap={{ scale: 0.96 }}
+                        onClick={onClose}
+                        className="mt-10 rounded-full bg-[#1A1A1A] px-12 py-5 text-xs font-black uppercase tracking-[0.24em] text-white shadow-[0_24px_60px_rgba(26,26,26,0.28)] transition-all hover:bg-black"
+                    >
+                        Entendido
                     </motion.button>
                 </motion.div>
             );
         }
 
         return (
-            <form onSubmit={handleSubmit} noValidate className="space-y-4">
+            <motion.form
+                key={mode}
+                onSubmit={handleSubmit}
+                noValidate
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -14 }}
+                transition={{ duration: 0.26, ease: 'easeOut' }}
+                className="space-y-4"
+            >
                 <AnimatePresence mode="popLayout">
                     {mode === 'register' && (
                         <>
-                            <motion.div key="name" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }} className="relative group">
-                                <User className={`absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 transition-colors ${errors.includes('fullName') ? 'text-red-400' : 'text-gray-400 group-focus-within:text-[#006847]'}`} />
+                            <motion.div
+                                key="name"
+                                initial={{ opacity: 0, y: 12 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: -12 }}
+                                transition={{ duration: 0.22 }}
+                                className="relative group"
+                            >
+                                <User className={iconClasses('fullName')} />
                                 <input
                                     type="text"
                                     placeholder="NOMBRE COMPLETO"
@@ -174,17 +289,24 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                                 />
                             </motion.div>
 
-                            <motion.div key="phone" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }} className="relative group">
-                                <Phone className={`absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 transition-colors ${errors.includes('phone') ? 'text-red-400' : 'text-gray-400 group-focus-within:text-[#006847]'}`} />
+                            <motion.div
+                                key="phone"
+                                initial={{ opacity: 0, y: 12 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: -12 }}
+                                transition={{ duration: 0.22 }}
+                                className="relative group"
+                            >
+                                <Phone className={iconClasses('phone')} />
                                 <input
                                     type="tel"
                                     maxLength={10}
-                                    placeholder="TELÉFONO (10 DÍGITOS)"
+                                    placeholder="TELÉFONO"
                                     className={inputClasses('phone')}
                                     value={formData.phone}
                                     onChange={handlePhoneChange}
                                 />
-                                <span className="absolute right-6 top-1/2 -translate-y-1/2 text-[9px] font-black text-gray-300">
+                                <span className={`absolute right-6 top-1/2 -translate-y-1/2 text-[10px] font-black tracking-widest ${errors.includes('phone') ? 'text-[#DC2626]' : 'text-[#CBD5E1]'}`}>
                                     {formData.phone.length}/10
                                 </span>
                             </motion.div>
@@ -193,10 +315,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                 </AnimatePresence>
 
                 <div className="relative group">
-                    <Mail className={`absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 transition-colors ${errors.includes('email') ? 'text-red-400' : 'text-gray-400 group-focus-within:text-[#006847]'}`} />
+                    <Mail className={iconClasses('email')} />
                     <input
                         type="email"
-                        placeholder="CORREO ELECTRÓNICO"
+                        placeholder="EMAIL"
                         className={inputClasses('email')}
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -205,7 +327,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
 
                 {(mode === 'login' || mode === 'register') && (
                     <div className="relative group">
-                        <Lock className={`absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 transition-colors ${errors.includes('password') ? 'text-red-400' : 'text-gray-400 group-focus-within:text-[#006847]'}`} />
+                        <Lock className={iconClasses('password')} />
                         <input
                             type="password"
                             placeholder="CONTRASEÑA"
@@ -216,104 +338,264 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                     </div>
                 )}
 
+                {mode === 'register' && (
+                    <motion.div
+                        animate={{
+                            scale: errors.includes('policies') ? 1.02 : 1
+                        }}
+                        className={`flex items-start gap-3 rounded-[1.5rem] border px-4 py-4 transition-all ${errors.includes('policies')
+                                ? 'border-[#FCA5A5] bg-[#FEF2F2]'
+                                : 'border-[#E5E7EB] bg-white/70'
+                            }`}
+                    >
+                        <div className="relative flex h-5 items-center">
+                            <input
+                                id="policies"
+                                type="checkbox"
+                                checked={acceptedPolicies}
+                                onChange={(e) => setAcceptedPolicies(e.target.checked)}
+                                className="h-5 w-5 cursor-pointer rounded border-[#E5E7EB] accent-[#F97316] focus:ring-[#F97316]"
+                            />
+                        </div>
+
+                        <label
+                            htmlFor="policies"
+                            className={`cursor-pointer text-[10px] font-black uppercase leading-relaxed tracking-[0.08em] ${errors.includes('policies') ? 'text-[#DC2626]' : 'text-[#6B7280]'
+                                }`}
+                        >
+                            Acepto las{' '}
+                            <button
+                                type="button"
+                                onClick={() => setMode('rules')}
+                                className="border-none bg-transparent p-0 font-black text-[#111827] underline decoration-[#F97316] decoration-2 underline-offset-4 transition-colors hover:text-[#F97316]"
+                            >
+                                reglas
+                            </button>
+                            ,{' '}
+                            <button
+                                type="button"
+                                onClick={() => setMode('terms')}
+                                className="border-none bg-transparent p-0 font-black text-[#111827] underline decoration-[#F97316] decoration-2 underline-offset-4 transition-colors hover:text-[#F97316]"
+                            >
+                                términos
+                            </button>
+                            {' '}y{' '}
+                            <button
+                                type="button"
+                                onClick={() => setMode('privacy')}
+                                className="border-none bg-transparent p-0 font-black text-[#111827] underline decoration-[#F97316] decoration-2 underline-offset-4 transition-colors hover:text-[#F97316]"
+                            >
+                                privacidad
+                            </button>
+                        </label>
+                    </motion.div>
+                )}
+
                 <AnimatePresence mode="wait">
                     {status && (
                         <motion.div
-                            initial={{ opacity: 0, y: -10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -10 }}
-                            className={`flex items-center gap-3 p-5 rounded-[1.5rem] text-[11px] font-black uppercase tracking-wider ${status.type === 'error' ? 'bg-red-50 text-red-600 border border-red-100' : 'bg-emerald-50 text-emerald-600 border border-emerald-100'}`}
+                            key={status.msg}
+                            initial={{ opacity: 0, scale: 0.96, y: 8 }}
+                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                            exit={{ opacity: 0, scale: 0.96, y: -8 }}
+                            transition={{ duration: 0.2 }}
+                            className={`flex items-center gap-3 rounded-[1.4rem] border p-5 text-[10px] font-black uppercase leading-tight tracking-[0.16em] ${status.type === 'error'
+                                    ? 'border-[#FCA5A5] bg-[#FEF2F2] text-[#DC2626]'
+                                    : 'border-[#BBF7D0] bg-[#F0FDF4] text-[#16A34A]'
+                                }`}
                         >
-                            {status.type === 'error' ? <AlertCircle className="w-5 h-5 flex-shrink-0" /> : <CheckCircle2 className="w-5 h-5 flex-shrink-0" />}
-                            <span className="leading-tight">{status.msg}</span>
+                            {status.type === 'error' ? (
+                                <AlertCircle className="h-5 w-5 flex-shrink-0" />
+                            ) : (
+                                <CheckCircle2 className="h-5 w-5 flex-shrink-0" />
+                            )}
+                            <span>{status.msg}</span>
                         </motion.div>
                     )}
                 </AnimatePresence>
 
                 <motion.button
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
+                    whileHover={{ scale: loading ? 1 : 1.018 }}
+                    whileTap={{ scale: loading ? 1 : 0.975 }}
                     type="submit"
                     disabled={loading}
-                    className="w-full py-5 bg-[#006847] hover:bg-[#004d35] disabled:bg-gray-200 text-white rounded-[1.5rem] font-black text-sm uppercase tracking-[0.2em] transition-all shadow-2xl flex items-center justify-center gap-3 mt-4 cursor-pointer border-none outline-none"
+                    className="group relative mt-5 flex w-full items-center justify-center gap-3 overflow-hidden rounded-full border-none bg-gradient-to-r from-[#F97316] via-[#EA580C] to-[#C2410C] px-8 py-5 text-sm font-black uppercase italic tracking-[0.24em] text-white shadow-[0_22px_55px_rgba(249,115,22,0.32)] outline-none transition-all disabled:cursor-not-allowed disabled:from-gray-300 disabled:via-gray-400 disabled:to-gray-500 disabled:shadow-none"
                 >
-                    {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <>{mode === 'login' ? 'ACCEDER' : mode === 'register' ? 'REGISTRARME' : 'RECUPERAR CLAVE'} <ArrowRight className="w-5 h-5" /></>}
+                    <span className="absolute inset-0 translate-x-[-120%] bg-gradient-to-r from-transparent via-white/30 to-transparent transition-transform duration-700 group-hover:translate-x-[120%]" />
+
+                    <span className="relative z-10 flex items-center justify-center gap-3">
+                        {loading ? (
+                            <Loader2 className="h-5 w-5 animate-spin" />
+                        ) : (
+                            <>
+                                {mode === 'login' ? 'ACCEDER' : mode === 'register' ? 'REGISTRARME' : 'RESTABLECER'}
+                                <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
+                            </>
+                        )}
+                    </span>
                 </motion.button>
-            </form>
+            </motion.form>
         );
     };
 
     const modalContent = (
         <AnimatePresence>
             {isOpen && (
-                <div className="fixed inset-0 z-[99999] flex items-center justify-center p-0 sm:p-4 overflow-hidden">
+                <div className="fixed inset-0 z-[99999] flex items-center justify-center overflow-hidden p-0 sm:p-4">
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
                         onClick={onClose}
-                        className="absolute inset-0 bg-black/95 backdrop-blur-2xl"
+                        className="absolute inset-0 bg-[#050505]/95 backdrop-blur-2xl"
                     />
 
+                    <div className="pointer-events-none absolute inset-0 overflow-hidden">
+                        <motion.div
+                            initial={{ opacity: 0, scale: 0.8 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            transition={{ duration: 0.6, ease: 'easeOut' }}
+                            className="absolute -top-32 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-[#F97316]/25 blur-[90px] sm:h-96 sm:w-96"
+                        />
+                        <motion.div
+                            initial={{ opacity: 0, scale: 0.7 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            transition={{ duration: 0.7, ease: 'easeOut', delay: 0.08 }}
+                            className="absolute -bottom-32 right-[-80px] h-72 w-72 rounded-full bg-[#C2410C]/25 blur-[100px] sm:h-96 sm:w-96"
+                        />
+                        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.10),transparent_35%),linear-gradient(135deg,rgba(249,115,22,0.08),transparent_35%,rgba(255,255,255,0.04))]" />
+                    </div>
+
                     <motion.div
-                        initial={{ opacity: 0, scale: 0.9, y: 40 }}
+                        initial={{ opacity: 0, scale: 0.92, y: 44 }}
                         animate={{
                             opacity: 1,
                             scale: 1,
                             y: 0,
                             x: shake ? [0, -10, 10, -10, 10, 0] : 0
                         }}
-                        exit={{ opacity: 0, scale: 0.9, y: 40 }}
-                        className="relative w-full h-full max-w-full sm:h-auto sm:max-h-[95vh] sm:max-w-[440px] bg-white sm:rounded-[3.5rem] shadow-[0_0_150px_rgba(0,0,0,1)] overflow-hidden flex flex-col"
+                        exit={{ opacity: 0, scale: 0.92, y: 44 }}
+                        transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
+                        className={`relative flex h-[100dvh] w-full flex-col overflow-hidden border border-white/20 bg-[#F8FAFC] shadow-[0_45px_140px_rgba(0,0,0,0.65)] sm:h-auto sm:max-h-[95vh] sm:rounded-[3rem] ${isLegalMode ? 'sm:h-[88vh] sm:max-w-[560px]' : 'sm:max-w-[470px]'
+                            }`}
                     >
+                        <div className="absolute inset-x-0 top-0 h-2 bg-gradient-to-r from-[#F97316] via-[#EA580C] to-[#C2410C]" />
+                        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(249,115,22,0.12),transparent_32%),radial-gradient(circle_at_bottom_right,rgba(194,65,12,0.10),transparent_30%)]" />
+
                         <button
                             onClick={onClose}
-                            className="absolute top-8 right-8 p-2 rounded-full hover:bg-gray-100 transition-all z-10 group cursor-pointer border-none bg-transparent outline-none"
+                            className="absolute right-5 top-6 z-[100] rounded-full border border-[#E5E7EB] bg-white/85 p-3 text-[#111827] shadow-[0_14px_35px_rgba(17,24,39,0.08)] backdrop-blur-xl transition-all hover:border-[#F97316] hover:bg-[#F97316] hover:text-white hover:shadow-[0_16px_40px_rgba(249,115,22,0.28)] sm:right-8 sm:top-8"
                         >
-                            <X className="w-6 h-6 text-gray-400 group-hover:rotate-90 transition-transform" />
+                            <X className="h-5 w-5 transition-transform duration-300 hover:rotate-90" />
                         </button>
 
-                        <div className="flex-1 overflow-y-auto custom-scrollbar">
-                            <div className="p-10 sm:p-14">
-                                <div className="flex flex-col items-center mb-10">
-                                    <motion.div
-                                        whileHover={{ rotate: 15, scale: 1.1 }}
-                                        className="bg-white p-1.5 rounded-[2.2rem] shadow-2xl flex items-center justify-center mb-6"
-                                    >
-                                        <img
-                                            src="/images/logo.jpg"
-                                            alt="Logo"
-                                            className="w-20 h-20 rounded-[1.8rem] object-cover"
-                                        />
-                                    </motion.div>
+                        <div className="relative z-10 flex-1 overflow-y-auto custom-scrollbar">
+                            <div className={`${isLegalMode ? 'flex h-full min-h-0 flex-col px-6 py-8 sm:px-10 sm:py-10' : 'px-6 py-12 sm:px-12 sm:py-14'}`}>
+                                {!isLegalMode && (
+                                    <div className="mb-10 flex flex-col items-center">
+                                        <motion.div
+                                            initial={{ opacity: 0, scale: 0.86, y: 10 }}
+                                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                                            transition={{ duration: 0.34, ease: 'easeOut' }}
+                                            className="relative mb-7 flex items-center justify-center"
+                                        >
+                                            <div className="absolute h-32 w-32 rounded-full bg-[#F97316]/20 blur-3xl sm:h-40 sm:w-40" />
+                                            <motion.img
+                                                whileHover={{ scale: 1.05, rotate: 2 }}
+                                                transition={{ type: 'spring', stiffness: 220, damping: 14 }}
+                                                src="/images/logo.jpg"
+                                                alt="Logo"
+                                                className="relative z-10 h-24 w-24 object-contain drop-shadow-[0_22px_35px_rgba(249,115,22,0.28)] sm:h-32 sm:w-32"
+                                            />
+                                        </motion.div>
 
-                                    <div className="text-center">
-                                        <h2 className="text-4xl font-black text-gray-900 tracking-tighter uppercase leading-[0.9]">
-                                            {mode === 'login' && <>HOLA <br /><span className="text-[#EE3D43]">DE NUEVO</span></>}
-                                            {mode === 'register' && <>NUEVO <br /><span className="text-[#006847]">REGISTRO</span></>}
-                                            {mode === 'recovery' && <>RECUPERAR <br /><span className="text-gray-400">ACCESO</span></>}
-                                            {(mode === 'verify' || mode === 'recovery_sent') && <>REVISA TU <br /><span className="text-[#006847]">BANDEJA</span></>}
-                                        </h2>
+                                        <div className="text-center">
+                                            <p className="mb-4 text-[10px] font-black uppercase tracking-[0.34em] text-[#F97316]">
+                                                Experiencia exclusiva
+                                            </p>
+
+                                            <h2 className="text-4xl font-black uppercase italic leading-[0.82] tracking-tighter text-[#111827] sm:text-5xl">
+                                                {mode === 'login' && (
+                                                    <>
+                                                        Hola <br />
+                                                        <span className="bg-gradient-to-r from-[#F97316] via-[#EA580C] to-[#C2410C] bg-clip-text text-transparent">
+                                                            de nuevo
+                                                        </span>
+                                                    </>
+                                                )}
+
+                                                {mode === 'register' && (
+                                                    <>
+                                                        Nuevo <br />
+                                                        <span className="bg-gradient-to-r from-[#F97316] via-[#EA580C] to-[#C2410C] bg-clip-text text-transparent">
+                                                            registro
+                                                        </span>
+                                                    </>
+                                                )}
+
+                                                {mode === 'recovery' && (
+                                                    <>
+                                                        Recuperar <br />
+                                                        <span className="text-[#9CA3AF]">
+                                                            acceso
+                                                        </span>
+                                                    </>
+                                                )}
+
+                                                {(mode === 'verify' || mode === 'recovery_sent') && (
+                                                    <>
+                                                        Revisa tu <br />
+                                                        <span className="bg-gradient-to-r from-[#F97316] via-[#EA580C] to-[#C2410C] bg-clip-text text-transparent">
+                                                            bandeja
+                                                        </span>
+                                                    </>
+                                                )}
+                                            </h2>
+                                        </div>
                                     </div>
-                                </div>
+                                )}
 
-                                {renderContent()}
+                                <AnimatePresence mode="wait">
+                                    {renderContent()}
+                                </AnimatePresence>
 
-                                <div className="mt-10 flex flex-col gap-4 text-center">
-                                    {mode === 'login' && (
-                                        <>
-                                            <button onClick={() => setMode('recovery')} className="text-[10px] font-black text-gray-300 hover:text-[#EE3D43] uppercase tracking-widest outline-none cursor-pointer border-none bg-transparent">¿OLVIDASTE TU CONTRASEÑA?</button>
-                                            <button onClick={() => setMode('register')} className="text-xs font-black text-[#006847] uppercase tracking-widest group outline-none cursor-pointer border-none bg-transparent">
-                                                ¿NO TIENES CUENTA? <span className="underline decoration-2 underline-offset-4 group-hover:text-[#EE3D43] transition-colors">REGÍSTRATE</span>
+                                {!isLegalMode && !isFinalMode && (
+                                    <div className="mt-11 flex flex-col gap-5 text-center">
+                                        {mode === 'login' && (
+                                            <>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setMode('recovery')}
+                                                    className="border-none bg-transparent text-[10px] font-black uppercase tracking-[0.22em] text-[#6B7280] outline-none transition-colors hover:text-[#DC2626]"
+                                                >
+                                                    ¿Olvidaste tu contraseña?
+                                                </button>
+
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setMode('register')}
+                                                    className="group border-none bg-transparent text-xs font-black uppercase tracking-[0.18em] text-[#111827] outline-none"
+                                                >
+                                                    ¿Sin cuenta?{' '}
+                                                    <span className="text-[#F97316] underline decoration-2 underline-offset-4 transition-colors group-hover:text-[#EA580C]">
+                                                        Regístrate
+                                                    </span>
+                                                </button>
+                                            </>
+                                        )}
+
+                                        {(mode === 'register' || mode === 'recovery') && (
+                                            <button
+                                                type="button"
+                                                onClick={() => setMode('login')}
+                                                className="flex items-center justify-center gap-2 border-none bg-transparent text-xs font-black uppercase tracking-[0.18em] text-[#6B7280] outline-none transition-colors hover:text-[#111827]"
+                                            >
+                                                <ArrowRight className="h-4 w-4 rotate-180" />
+                                                Volver al login
                                             </button>
-                                        </>
-                                    )}
-                                    {(mode === 'register' || mode === 'recovery') && (
-                                        <button onClick={() => setMode('login')} className="text-xs font-black text-gray-400 hover:text-[#006847] uppercase tracking-widest flex items-center justify-center gap-2 outline-none cursor-pointer border-none bg-transparent">
-                                            <ArrowRight className="w-4 h-4 rotate-180" /> VOLVER AL LOGIN
-                                        </button>
-                                    )}
-                                </div>
+                                        )}
+                                    </div>
+                                )}
                             </div>
                         </div>
                     </motion.div>

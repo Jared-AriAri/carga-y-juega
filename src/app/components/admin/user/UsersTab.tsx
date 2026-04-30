@@ -21,21 +21,21 @@ export const UsersTab = ({ users, toggleUserAdmin }: any) => {
             <div className="flex flex-col gap-4">
                 <div className="relative group">
                     <div className="absolute inset-y-0 left-6 flex items-center pointer-events-none">
-                        <Search className="w-5 h-5 text-gray-400 group-focus-within:text-[#006847] transition-colors" />
+                        <Search className="w-5 h-5 text-gray-400 group-focus-within:text-[#F97316] transition-colors" />
                     </div>
                     <input
                         type="text"
                         placeholder="BUSCAR POR NOMBRE, EMAIL O TELÉFONO..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full bg-gray-100 border-none rounded-[2rem] py-5 pl-14 pr-14 font-black text-[10px] uppercase tracking-widest focus:ring-2 focus:ring-[#006847]/20 outline-none transition-all"
+                        className="w-full bg-white border border-[#E5E7EB] rounded-[2rem] py-5 pl-14 pr-14 font-black text-[10px] uppercase tracking-widest focus:ring-2 focus:ring-[#F97316]/20 outline-none transition-all shadow-sm"
                     />
                     {searchTerm && (
                         <button
                             onClick={() => setSearchTerm('')}
                             className="absolute inset-y-0 right-6 flex items-center bg-transparent border-none cursor-pointer"
                         >
-                            <X className="w-4 h-4 text-gray-400 hover:text-red-500" />
+                            <X className="w-4 h-4 text-gray-400 hover:text-[#DC2626]" />
                         </button>
                     )}
                 </div>
@@ -55,8 +55,8 @@ export const UsersTab = ({ users, toggleUserAdmin }: any) => {
                             key={f.id}
                             onClick={() => setActiveFilter(f.id)}
                             className={`px-5 py-2.5 rounded-full border-none font-black text-[8px] uppercase tracking-widest cursor-pointer transition-all ${activeFilter === f.id
-                                    ? 'bg-gray-900 text-white shadow-lg'
-                                    : 'bg-gray-100 text-gray-400 hover:bg-gray-200'
+                                ? 'bg-[#1A1A1A] text-white shadow-lg'
+                                : 'bg-white text-gray-400 border border-[#E5E7EB] hover:bg-gray-50'
                                 }`}
                         >
                             {f.label}
@@ -73,9 +73,9 @@ export const UsersTab = ({ users, toggleUserAdmin }: any) => {
                     </div>
                 ) : (
                     filteredUsers.map((u: any) => (
-                        <div key={u.id} className="flex flex-col md:flex-row md:items-center justify-between p-6 bg-gray-50 rounded-[2.5rem] border border-transparent hover:border-gray-100 transition-all gap-6">
+                        <div key={u.id} className="flex flex-col md:flex-row md:items-center justify-between p-6 bg-white rounded-[2.5rem] border border-[#E5E7EB] hover:border-[#F97316]/30 hover:shadow-md transition-all gap-6">
                             <div className="flex items-center gap-4">
-                                <div className="w-16 h-16 rounded-2xl bg-white flex items-center justify-center border border-gray-100 overflow-hidden shadow-sm shrink-0">
+                                <div className="w-16 h-16 rounded-2xl bg-gray-50 flex items-center justify-center border border-[#E5E7EB] overflow-hidden shadow-sm shrink-0">
                                     {u.avatar_url ? (
                                         <img src={u.avatar_url} className="w-full h-full object-cover" alt="" />
                                     ) : (
@@ -84,16 +84,16 @@ export const UsersTab = ({ users, toggleUserAdmin }: any) => {
                                 </div>
                                 <div>
                                     <div className="flex items-center gap-2 mb-1">
-                                        <p className="font-black text-sm uppercase text-gray-900">
+                                        <p className="font-black text-sm uppercase text-[#1A1A1A]">
                                             {u.full_name || 'Sin Nombre'}
                                         </p>
                                         {u.role === 'admin' && (
-                                            <span className="bg-[#EE3D43]/10 text-[#EE3D43] p-1 rounded-lg">
+                                            <span className="bg-[#DC2626]/10 text-[#DC2626] p-1 rounded-lg">
                                                 <Shield className="w-3 h-3" />
                                             </span>
                                         )}
                                         {u.role === 'despachador' && (
-                                            <span className="bg-[#006847]/10 text-[#006847] p-1 rounded-lg">
+                                            <span className="bg-[#F97316]/10 text-[#F97316] p-1 rounded-lg">
                                                 <Zap className="w-3 h-3 fill-current" />
                                             </span>
                                         )}
@@ -103,8 +103,8 @@ export const UsersTab = ({ users, toggleUserAdmin }: any) => {
                                             {u.email}
                                         </p>
                                         {u.phone && (
-                                            <p className="text-[10px] font-black text-gray-900 uppercase tracking-widest flex items-center gap-1.5">
-                                                <Phone className="w-3 h-3 text-[#006847]" />
+                                            <p className="text-[10px] font-black text-[#1A1A1A] uppercase tracking-widest flex items-center gap-1.5">
+                                                <Phone className="w-3 h-3 text-[#F97316]" />
                                                 {u.phone}
                                             </p>
                                         )}
@@ -115,27 +115,27 @@ export const UsersTab = ({ users, toggleUserAdmin }: any) => {
                             <div className="flex flex-wrap gap-2">
                                 <button
                                     onClick={() => toggleUserAdmin(u.id, 'cliente')}
-                                    className={`px-4 py-3 rounded-xl border-none font-black text-[8px] uppercase cursor-pointer transition-all ${u.role === 'cliente'
-                                        ? 'bg-white text-gray-950 shadow-md ring-1 ring-gray-200'
-                                        : 'bg-transparent text-gray-400 hover:text-gray-600'
+                                    className={`px-4 py-3 rounded-xl border font-black text-[8px] uppercase cursor-pointer transition-all ${u.role === 'cliente'
+                                        ? 'bg-[#1A1A1A] text-white border-[#1A1A1A] shadow-md'
+                                        : 'bg-white text-gray-400 border-[#E5E7EB] hover:text-[#1A1A1A]'
                                         }`}
                                 >
                                     Usuario
                                 </button>
                                 <button
                                     onClick={() => toggleUserAdmin(u.id, 'despachador')}
-                                    className={`px-4 py-3 rounded-xl border-none font-black text-[8px] uppercase cursor-pointer transition-all ${u.role === 'despachador'
-                                        ? 'bg-[#006847] text-white shadow-lg shadow-[#006847]/20'
-                                        : 'bg-white text-[#006847]/40 hover:bg-[#006847]/5 border border-[#006847]/10'
+                                    className={`px-4 py-3 rounded-xl border font-black text-[8px] uppercase cursor-pointer transition-all ${u.role === 'despachador'
+                                        ? 'bg-[#F97316] text-white border-[#F97316] shadow-lg shadow-[#F97316]/20'
+                                        : 'bg-white text-[#F97316]/60 border-[#F97316]/20 hover:bg-[#F97316]/5'
                                         }`}
                                 >
                                     Despachador
                                 </button>
                                 <button
                                     onClick={() => toggleUserAdmin(u.id, 'admin')}
-                                    className={`px-4 py-3 rounded-xl border-none font-black text-[8px] uppercase cursor-pointer transition-all ${u.role === 'admin'
-                                        ? 'bg-[#EE3D43] text-white shadow-lg shadow-red-500/20'
-                                        : 'bg-white text-[#EE3D43]/40 hover:bg-red-50 border border-red-100'
+                                    className={`px-4 py-3 rounded-xl border font-black text-[8px] uppercase cursor-pointer transition-all ${u.role === 'admin'
+                                        ? 'bg-[#DC2626] text-white border-[#DC2626] shadow-lg shadow-[#DC2626]/20'
+                                        : 'bg-white text-[#DC2626]/60 border-[#DC2626]/20 hover:bg-[#DC2626]/5'
                                         }`}
                                 >
                                     Admin

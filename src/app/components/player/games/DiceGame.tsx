@@ -17,13 +17,13 @@ const ACTIVE_DOTS: Record<number, (keyof typeof DOT_POSITIONS)[]> = {
     6: ['TL', 'TR', 'ML', 'MR', 'BL', 'BR'],
 }
 
-const Die = memo(({ value, rolling, primaryColor }: { value: number; rolling: boolean; primaryColor: string }) => (
+const Die = memo(({ value, rolling }: { value: number; rolling: boolean; primaryColor: string }) => (
     <div
         className={`relative h-20 w-20 sm:h-24 sm:w-24 rounded-[2rem] border-4 transition-all duration-150 transform-gpu ${rolling ? 'scale-90 animate-bounce' : 'scale-100'}`}
         style={{
             backgroundColor: '#FFFFFF',
-            borderColor: rolling ? 'rgba(0,0,0,0.05)' : `${primaryColor}40`,
-            boxShadow: !rolling ? '0 10px 25px rgba(0,0,0,0.08)' : 'none',
+            borderColor: rolling ? '#F3F4F6' : '#F9731620',
+            boxShadow: !rolling ? '0 10px 25px rgba(0,0,0,0.05)' : 'none',
         }}
     >
         <svg width="100%" height="100%" viewBox="0 0 100 100">
@@ -34,7 +34,7 @@ const Die = memo(({ value, rolling, primaryColor }: { value: number; rolling: bo
                     <circle
                         key={pos}
                         cx={cx} cy={cy} r="7"
-                        fill={rolling ? '#E2E8F0' : primaryColor}
+                        fill={rolling ? '#E5E7EB' : '#F97316'}
                         style={{
                             opacity: isActive ? 1 : 0,
                             transform: isActive ? 'scale(1)' : 'scale(0)',
@@ -130,16 +130,16 @@ export const DiceGame = memo(function DiceGame({
         <div className="flex-1 flex flex-col items-center justify-center p-6 w-full max-w-sm mx-auto">
             <div className="mb-8 text-center">
                 <div className="flex items-center justify-center gap-2 mb-2">
-                    <Dice5 className="w-5 h-5" style={{ color: primaryColor }} />
-                    <span className="text-[10px] font-black uppercase tracking-[0.3em] text-gray-400">Prueba de Suerte</span>
+                    <Dice5 className="w-5 h-5 text-[#F97316]" />
+                    <span className="text-[10px] font-black uppercase tracking-[0.4em] text-[#6B7280]">Prueba de Azar</span>
                 </div>
-                <h2 className="text-2xl font-black italic text-gray-900 uppercase tracking-tighter">
-                    Lanza para <span style={{ color: primaryColor }}>Ganar</span>
+                <h2 className="text-3xl font-black italic text-[#1A1A1A] uppercase tracking-tighter">
+                    Lanza para <span className="text-[#F97316]">Ganar</span>
                 </h2>
             </div>
 
             {serverError && (
-                <div className="mb-4 w-full rounded-xl border border-red-500/20 bg-red-50 px-4 py-2 text-[10px] font-black text-red-600 text-center uppercase tracking-widest leading-tight">
+                <div className="mb-4 w-full rounded-2xl border-2 border-[#DC2626]/20 bg-red-50 px-4 py-3 text-[10px] font-black text-[#DC2626] text-center uppercase tracking-widest leading-tight">
                     {serverError}
                 </div>
             )}
@@ -152,8 +152,8 @@ export const DiceGame = memo(function DiceGame({
 
             <div className="h-12 flex items-center justify-center mb-8">
                 {showResult && !rolling && (
-                    <div className="bg-gray-50 border border-gray-100 px-6 py-2 rounded-2xl">
-                        <p className="text-2xl font-black italic tracking-tight text-gray-900 uppercase">Suma: {currentSum}</p>
+                    <div className="bg-[#F3F4F6] border border-[#E5E7EB] px-6 py-2 rounded-2xl shadow-inner">
+                        <p className="text-2xl font-black italic tracking-tight text-[#1A1A1A] uppercase">Suma: {currentSum}</p>
                     </div>
                 )}
             </div>
@@ -162,18 +162,17 @@ export const DiceGame = memo(function DiceGame({
                 <button
                     onClick={roll}
                     disabled={rolling || submitting}
-                    className="relative w-full h-20 rounded-[2rem] border-none cursor-pointer overflow-hidden transition-all active:scale-95 disabled:opacity-50 shadow-lg"
-                    style={{ backgroundColor: primaryColor }}
+                    className="relative w-full h-20 rounded-full border-none cursor-pointer overflow-hidden transition-all active:scale-95 disabled:opacity-50 shadow-xl shadow-orange-500/20 bg-gradient-to-r from-[#F97316] to-[#C2410C]"
                 >
                     <div className="relative z-10 flex items-center justify-center gap-3">
                         <Fuel className={`w-6 h-6 text-white ${rolling || submitting ? 'animate-spin' : ''}`} />
                         <span className="text-lg font-black uppercase italic tracking-widest text-white">
-                            {rolling || submitting ? 'PROCESANDO...' : '¡LANZAR DADOS!'}
+                            {rolling || submitting ? 'VALIDANDO...' : '¡LANZAR DADOS!'}
                         </span>
                     </div>
                 </button>
-                <p className="text-center text-[9px] font-bold uppercase tracking-widest text-gray-400">
-                    {rolling ? 'Los dados están en el aire' : `Necesitas un ${maxScore} para ganar`}
+                <p className="text-center text-[9px] font-black uppercase tracking-widest text-[#6B7280]">
+                    {rolling ? 'Calculando trayectoria...' : `Objetivo: Obtener un ${maxScore}`}
                 </p>
             </div>
         </div>

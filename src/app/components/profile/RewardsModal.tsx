@@ -30,32 +30,62 @@ export const RewardsModal: React.FC<RewardsModalProps> = ({ isOpen, onClose }) =
     return (
         <AnimatePresence>
             {isOpen && (
-                <div className="fixed inset-0 z-[600] flex items-center justify-center p-0 sm:p-6 lg:p-8">
+                <div className="fixed inset-0 z-[600] flex items-center justify-center overflow-hidden p-0 sm:p-6 lg:p-8">
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
                         onClick={resetAndClose}
-                        className="absolute inset-0 bg-black/80 backdrop-blur-md"
+                        className="absolute inset-0 bg-[#050505]/95 backdrop-blur-2xl"
                     />
 
+                    <div className="pointer-events-none absolute inset-0 overflow-hidden">
+                        <motion.div
+                            initial={{ opacity: 0, scale: 0.8 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            transition={{ duration: 0.7, ease: 'easeOut' }}
+                            className="absolute -top-32 left-1/2 h-80 w-80 -translate-x-1/2 rounded-full bg-[#F97316]/25 blur-[100px] sm:h-[28rem] sm:w-[28rem]"
+                        />
+
+                        <motion.div
+                            initial={{ opacity: 0, scale: 0.7 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            transition={{ duration: 0.8, ease: 'easeOut', delay: 0.08 }}
+                            className="absolute -bottom-40 -left-12 h-80 w-80 rounded-full bg-[#EA580C]/20 blur-[110px] sm:h-[30rem] sm:w-[30rem]"
+                        />
+
+                        <motion.div
+                            initial={{ opacity: 0, scale: 0.75 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            transition={{ duration: 0.85, ease: 'easeOut', delay: 0.12 }}
+                            className="absolute -bottom-24 right-[-4rem] h-72 w-72 rounded-full bg-[#C2410C]/20 blur-[110px] sm:h-[24rem] sm:w-[24rem]"
+                        />
+
+                        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.08),transparent_35%),linear-gradient(135deg,rgba(249,115,22,0.08),transparent_35%,rgba(255,255,255,0.04))]" />
+                    </div>
+
                     <motion.div
-                        initial={{ opacity: 0, scale: 0.9, y: 40 }}
+                        initial={{ opacity: 0, scale: 0.92, y: 44 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.9, y: 40 }}
-                        className="relative w-full h-full max-w-full sm:h-[85vh] sm:max-w-[480px] bg-white sm:rounded-[3rem] shadow-[0_0_100px_rgba(0,0,0,0.5)] overflow-hidden flex flex-col"
+                        exit={{ opacity: 0, scale: 0.92, y: 44 }}
+                        transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
+                        className="relative flex h-[100dvh] w-full max-w-full flex-col overflow-hidden border border-white/20 bg-[#F8FAFC] shadow-[0_45px_140px_rgba(0,0,0,0.65)] sm:h-[88vh] sm:max-w-[500px] sm:rounded-[3rem]"
                     >
-                        <div className="absolute top-6 left-6 z-50">
+                        <div className="absolute inset-x-0 top-0 h-2 bg-gradient-to-r from-[#F97316] via-[#EA580C] to-[#C2410C]" />
+                        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(249,115,22,0.12),transparent_32%),radial-gradient(circle_at_bottom_right,rgba(194,65,12,0.10),transparent_28%)]" />
+
+                        <div className="absolute left-5 top-6 z-50 sm:left-8 sm:top-8">
                             <AnimatePresence>
                                 {selectedReward && (
                                     <motion.button
                                         initial={{ opacity: 0, x: -10 }}
                                         animate={{ opacity: 1, x: 0 }}
                                         exit={{ opacity: 0, x: -10 }}
-                                        whileHover={{ scale: 1.1 }}
-                                        whileTap={{ scale: 0.9 }}
+                                        whileHover={{ scale: 1.08, x: -2 }}
+                                        whileTap={{ scale: 0.92 }}
+                                        transition={{ duration: 0.12, ease: 'easeOut' }}
                                         onClick={() => setSelectedReward(null)}
-                                        className="flex items-center justify-center w-10 h-10 rounded-full bg-emerald-50 backdrop-blur-md border border-emerald-100 text-[#006847] cursor-pointer shadow-sm"
+                                        className="flex h-11 w-11 items-center justify-center rounded-full border border-[#FED7AA] bg-white/90 text-[#F97316] shadow-[0_14px_35px_rgba(17,24,39,0.08)] backdrop-blur-xl transition-colors duration-150 hover:border-[#F97316] hover:bg-[#F97316] hover:text-white"
                                     >
                                         <ArrowLeft size={20} strokeWidth={3} />
                                     </motion.button>
@@ -63,14 +93,15 @@ export const RewardsModal: React.FC<RewardsModalProps> = ({ isOpen, onClose }) =
                             </AnimatePresence>
                         </div>
 
-                        <div className="absolute top-6 right-6 z-50">
+                        <div className="absolute right-5 top-6 z-50 sm:right-8 sm:top-8">
                             <motion.button
-                                whileHover={{ scale: 1.1, rotate: 90 }}
-                                whileTap={{ scale: 0.9 }}
+                                whileHover={{ rotate: 90, scale: 1.08 }}
+                                whileTap={{ scale: 0.92 }}
+                                transition={{ duration: 0.12, ease: 'easeOut' }}
                                 onClick={resetAndClose}
-                                className="flex items-center justify-center w-10 h-10 rounded-full bg-gray-100/80 backdrop-blur-md border border-gray-200/50 text-gray-500 cursor-pointer"
+                                className="flex h-11 w-11 items-center justify-center rounded-full border border-[#E5E7EB] bg-white/90 text-[#111827] shadow-[0_14px_35px_rgba(17,24,39,0.08)] backdrop-blur-xl transition-colors duration-150 hover:border-[#F97316] hover:bg-[#F97316] hover:text-white"
                             >
-                                <X className="w-5 h-5" />
+                                <X className="h-5 w-5" />
                             </motion.button>
                         </div>
 
@@ -78,32 +109,49 @@ export const RewardsModal: React.FC<RewardsModalProps> = ({ isOpen, onClose }) =
                             {!selectedReward ? (
                                 <motion.div
                                     key="list"
-                                    initial={{ opacity: 0, x: -20 }}
+                                    initial={{ opacity: 0, x: -24 }}
                                     animate={{ opacity: 1, x: 0 }}
-                                    exit={{ opacity: 0, x: 20 }}
-                                    className="flex flex-col h-full"
+                                    exit={{ opacity: 0, x: 24 }}
+                                    transition={{ duration: 0.28, ease: 'easeOut' }}
+                                    className="relative z-10 flex h-full min-h-0 flex-col"
                                 >
-                                    <div className="px-8 pt-12 pb-6 text-center relative flex-shrink-0">
+                                    <div className="relative shrink-0 px-8 pb-6 pt-14 text-center sm:pt-16">
                                         <motion.div
-                                            initial={{ scale: 0 }}
-                                            animate={{ scale: 1 }}
-                                            className="w-14 h-14 bg-red-50 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-sm"
+                                            initial={{ opacity: 0, scale: 0.86, y: 10 }}
+                                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                                            transition={{ duration: 0.34, ease: 'easeOut' }}
+                                            className="relative mx-auto mb-6 flex h-20 w-20 items-center justify-center"
                                         >
-                                            <Trophy className="w-7 h-7 text-[#EE3D43]" />
+                                            <div className="absolute inset-0 rounded-[2rem] bg-[#F97316]/25 blur-2xl" />
+                                            <div className="relative flex h-20 w-20 items-center justify-center rounded-[2rem] border border-[#FED7AA] bg-gradient-to-br from-white via-[#FFF7ED] to-[#FFEDD5] shadow-[0_25px_70px_rgba(249,115,22,0.22)]">
+                                                <Trophy className="h-9 w-9 text-[#F97316] drop-shadow-[0_0_12px_rgba(249,115,22,0.35)]" />
+                                            </div>
                                         </motion.div>
-                                        <h2 className="text-4xl font-black italic uppercase tracking-tighter text-gray-900 leading-none">
-                                            Mis <span className="text-[#006847]">Premios</span>
+
+                                        <p className="mb-4 text-[10px] font-black uppercase tracking-[0.34em] text-[#F97316]">
+                                            Historial exclusivo
+                                        </p>
+
+                                        <h2 className="text-4xl font-black uppercase italic leading-[0.82] tracking-tighter text-[#111827] sm:text-5xl">
+                                            Mis <br />
+                                            <span className="bg-gradient-to-r from-[#F97316] via-[#EA580C] to-[#C2410C] bg-clip-text text-transparent">
+                                                premios
+                                            </span>
                                         </h2>
-                                        <p className="text-[10px] font-black uppercase tracking-[0.3em] text-gray-400 mt-3">
-                                            Historial de premios ganados
+
+                                        <p className="mx-auto mt-5 max-w-xs text-[10px] font-black uppercase leading-relaxed tracking-[0.18em] text-[#6B7280]">
+                                            Consulta tus recompensas ganadas y códigos disponibles
                                         </p>
                                     </div>
 
-                                    <div className="flex-1 overflow-y-auto px-6 pb-24 custom-scrollbar">
+                                    <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-28 custom-scrollbar sm:px-6">
                                         {loading ? (
-                                            <div className="flex flex-col items-center justify-center py-20 gap-4">
-                                                <Loader2 className="w-10 h-10 text-[#006847] animate-spin" />
-                                                <span className="text-[9px] font-black uppercase tracking-widest text-gray-400 text-center">
+                                            <div className="flex flex-col items-center justify-center gap-4 py-24">
+                                                <div className="relative flex h-20 w-20 items-center justify-center">
+                                                    <div className="absolute inset-0 rounded-full bg-[#F97316]/15 blur-2xl" />
+                                                    <Loader2 className="relative h-10 w-10 animate-spin text-[#F97316] drop-shadow-[0_0_12px_rgba(249,115,22,0.35)]" />
+                                                </div>
+                                                <span className="text-center text-[10px] font-black uppercase tracking-[0.22em] text-[#9CA3AF]">
                                                     Consultando historial...
                                                 </span>
                                             </div>
@@ -119,15 +167,33 @@ export const RewardsModal: React.FC<RewardsModalProps> = ({ isOpen, onClose }) =
                                                 ))}
                                             </div>
                                         ) : (
-                                            <div className="py-20 flex flex-col items-center text-center px-10">
-                                                <Zap className="w-12 h-12 text-gray-200 mb-4" />
-                                                <p className="font-black italic uppercase tracking-tighter text-gray-400 text-xl">Sin premios aún</p>
-                                            </div>
+                                            <motion.div
+                                                initial={{ opacity: 0, scale: 0.96, y: 10 }}
+                                                animate={{ opacity: 1, scale: 1, y: 0 }}
+                                                transition={{ duration: 0.28, ease: 'easeOut' }}
+                                                className="flex flex-col items-center px-10 py-24 text-center"
+                                            >
+                                                <div className="relative mb-6 flex h-20 w-20 items-center justify-center">
+                                                    <div className="absolute inset-0 rounded-[2rem] bg-[#CBD5E1]/30 blur-2xl" />
+                                                    <div className="relative flex h-20 w-20 items-center justify-center rounded-[2rem] border border-[#E5E7EB] bg-white shadow-[0_18px_50px_rgba(17,24,39,0.06)]">
+                                                        <Zap className="h-10 w-10 text-[#CBD5E1]" />
+                                                    </div>
+                                                </div>
+
+                                                <p className="text-2xl font-black uppercase italic tracking-tighter text-[#9CA3AF]">
+                                                    Sin premios aún
+                                                </p>
+
+                                                <p className="mt-3 text-[10px] font-black uppercase leading-relaxed tracking-[0.16em] text-[#CBD5E1]">
+                                                    Cuando ganes una recompensa aparecerá aquí
+                                                </p>
+                                            </motion.div>
                                         )}
                                     </div>
-                                    <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-white via-white/90 to-transparent pointer-events-none flex justify-center">
-                                        <div className="bg-white/50 backdrop-blur-sm border border-gray-100 px-4 py-2 rounded-full shadow-sm">
-                                            <p className="text-[8px] font-black text-gray-400 uppercase tracking-[0.4em]">
+
+                                    <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center bg-gradient-to-t from-[#F8FAFC] via-[#F8FAFC]/95 to-transparent p-6">
+                                        <div className="rounded-full border border-[#E5E7EB] bg-white/75 px-5 py-3 shadow-[0_16px_35px_rgba(17,24,39,0.06)] backdrop-blur-xl">
+                                            <p className="text-[8px] font-black uppercase tracking-[0.35em] text-[#9CA3AF]">
                                                 Selecciona para ver detalles
                                             </p>
                                         </div>
@@ -136,53 +202,109 @@ export const RewardsModal: React.FC<RewardsModalProps> = ({ isOpen, onClose }) =
                             ) : (
                                 <motion.div
                                     key="detail"
-                                    initial={{ opacity: 0, x: 20 }}
+                                    initial={{ opacity: 0, x: 24 }}
                                     animate={{ opacity: 1, x: 0 }}
-                                    exit={{ opacity: 0, x: -20 }}
-                                    className="flex flex-col h-full overflow-y-auto custom-scrollbar px-6 py-12"
+                                    exit={{ opacity: 0, x: -24 }}
+                                    transition={{ duration: 0.28, ease: 'easeOut' }}
+                                    className="relative z-10 flex h-full min-h-0 flex-col overflow-y-auto px-6 py-14 custom-scrollbar sm:px-8 sm:py-16"
                                 >
-                                    <div className="flex flex-col items-center text-center mt-6">
-                                        <div className="p-4 bg-white border-2 border-dashed border-gray-200 rounded-[2.5rem] shadow-2xl mb-8">
-                                            <div className="p-4 bg-white rounded-3xl border border-gray-50">
-                                                <QRCode
-                                                    value={selectedReward.code || "PENDING"}
-                                                    size={180}
-                                                    level="H"
-                                                />
-                                            </div>
-                                        </div>
-
-                                        <div className="w-full space-y-6">
-                                            <div>
-                                                <span className="text-[10px] font-black uppercase tracking-[0.4em] text-gray-400">Recompensa</span>
-                                                <h3 className="text-3xl font-black italic uppercase tracking-tighter text-gray-900 leading-tight mt-1">
-                                                    {selectedReward.rewards_catalog.title}
-                                                </h3>
-                                            </div>
-
-                                            <div
-                                                onClick={() => handleCopy(selectedReward.code)}
-                                                className="w-full py-5 rounded-3xl bg-gray-50 border-2 border-gray-100 flex flex-col items-center justify-center cursor-pointer active:scale-95 transition-all"
-                                            >
-                                                <span className="text-[8px] font-black uppercase tracking-[0.3em] text-gray-400 mb-1">Código para canjear</span>
-                                                <div className="flex items-center gap-3">
-                                                    <span className="text-2xl font-mono font-black tracking-widest text-gray-900">
-                                                        {selectedReward.code || '------'}
-                                                    </span>
-                                                    {copied ? <CheckCircle size={18} className="text-[#006847]" /> : <Copy size={18} className="text-gray-300" />}
+                                    <div className="flex flex-col items-center text-center">
+                                        <motion.div
+                                            initial={{ opacity: 0, scale: 0.9, y: 14 }}
+                                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                                            transition={{ duration: 0.34, ease: 'easeOut' }}
+                                            className="relative mb-8 mt-6"
+                                        >
+                                            <div className="absolute inset-0 rounded-[3rem] bg-[#F97316]/20 blur-3xl" />
+                                            <div className="relative rounded-[2.6rem] border border-[#FED7AA] bg-white p-4 shadow-[0_30px_90px_rgba(17,24,39,0.12)]">
+                                                <div className="rounded-[2rem] border border-[#F3F4F6] bg-white p-4">
+                                                    <QRCode
+                                                        value={selectedReward.code || "PENDING"}
+                                                        size={180}
+                                                        level="H"
+                                                    />
                                                 </div>
                                             </div>
+                                        </motion.div>
 
-                                            <div className="p-6 rounded-[2rem] bg-gray-50 border border-gray-100 text-left">
-                                                <p className="text-[9px] font-black uppercase tracking-widest text-gray-400 mb-2">Descripción</p>
-                                                <p className="text-xs font-bold text-gray-600 leading-relaxed italic">
+                                        <div className="w-full space-y-6">
+                                            <motion.div
+                                                initial={{ opacity: 0, y: 12 }}
+                                                animate={{ opacity: 1, y: 0 }}
+                                                transition={{ duration: 0.24, delay: 0.04 }}
+                                            >
+                                                <span className="text-[10px] font-black uppercase tracking-[0.34em] text-[#F97316]">
+                                                    Recompensa
+                                                </span>
+
+                                                <h3 className="mt-2 text-3xl font-black uppercase italic leading-[0.9] tracking-tighter text-[#111827] sm:text-4xl">
+                                                    {selectedReward.rewards_catalog.title}
+                                                </h3>
+                                            </motion.div>
+
+                                            <motion.div
+                                                initial={{ opacity: 0, y: 12 }}
+                                                animate={{ opacity: 1, y: 0 }}
+                                                transition={{ duration: 0.24, delay: 0.08 }}
+                                                onClick={() => handleCopy(selectedReward.code)}
+                                                className="group w-full cursor-pointer rounded-[2rem] border border-[#E5E7EB] bg-white/90 px-5 py-5 shadow-[0_16px_35px_rgba(17,24,39,0.04)] transition-all duration-300 active:scale-[0.98] hover:border-[#F97316] hover:shadow-[0_0_0_5px_rgba(249,115,22,0.10),0_18px_40px_rgba(249,115,22,0.08)]"
+                                            >
+                                                <span className="mb-2 block text-[8px] font-black uppercase tracking-[0.3em] text-[#9CA3AF]">
+                                                    Código para canjear
+                                                </span>
+
+                                                <div className="flex items-center justify-center gap-3">
+                                                    <span className="break-all font-mono text-2xl font-black tracking-widest text-[#111827]">
+                                                        {selectedReward.code || '------'}
+                                                    </span>
+
+                                                    {copied ? (
+                                                        <CheckCircle size={19} className="shrink-0 text-[#16A34A] drop-shadow-[0_0_8px_rgba(22,163,74,0.25)]" />
+                                                    ) : (
+                                                        <Copy size={19} className="shrink-0 text-[#CBD5E1] transition-all group-hover:text-[#F97316] group-hover:drop-shadow-[0_0_8px_rgba(249,115,22,0.35)]" />
+                                                    )}
+                                                </div>
+                                            </motion.div>
+
+                                            <motion.div
+                                                initial={{ opacity: 0, y: 12 }}
+                                                animate={{ opacity: 1, y: 0 }}
+                                                transition={{ duration: 0.24, delay: 0.12 }}
+                                                className="rounded-[2rem] border border-[#E5E7EB] bg-white/80 p-6 text-left shadow-[0_16px_35px_rgba(17,24,39,0.035)]"
+                                            >
+                                                <p className="mb-3 text-[9px] font-black uppercase tracking-[0.22em] text-[#9CA3AF]">
+                                                    Descripción
+                                                </p>
+
+                                                <p className="text-sm font-bold italic leading-relaxed text-[#6B7280]">
                                                     {selectedReward.rewards_catalog.description || 'Sin descripción disponible para este premio.'}
                                                 </p>
-                                            </div>
+                                            </motion.div>
+
+                                            <motion.div
+                                                initial={{ opacity: 0, y: 12 }}
+                                                animate={{ opacity: 1, y: 0 }}
+                                                transition={{ duration: 0.24, delay: 0.16 }}
+                                                className="rounded-[2rem] border border-[#FED7AA] bg-[#FFF7ED] p-5 text-center"
+                                            >
+                                                <div className="mb-2 flex items-center justify-center gap-2">
+                                                    <Gift className="h-4 w-4 text-[#F97316]" />
+                                                    <span className="text-[9px] font-black uppercase tracking-[0.24em] text-[#F97316]">
+                                                        Presenta este código al personal
+                                                    </span>
+                                                </div>
+
+                                                <p className="text-[10px] font-bold uppercase leading-relaxed tracking-[0.12em] text-[#9CA3AF]">
+                                                    El QR y el código pertenecen a esta recompensa
+                                                </p>
+                                            </motion.div>
                                         </div>
                                     </div>
-                                    <div className="mt-12 mb-6 text-center">
-                                        <p className="text-[9px] font-black text-gray-300 uppercase tracking-[0.5em]">Validación Pemex Oficial</p>
+
+                                    <div className="mt-12 mb-2 text-center">
+                                        <p className="text-[9px] font-black uppercase tracking-[0.44em] text-[#CBD5E1]">
+                                            Validación oficial
+                                        </p>
                                     </div>
                                 </motion.div>
                             )}
@@ -200,53 +322,71 @@ const RewardCard = ({ item, index, onClick }: { item: any, index: number, onClic
 
     return (
         <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: index * 0.05 }}
+            initial={{ opacity: 0, x: -20, y: 8 }}
+            animate={{ opacity: 1, x: 0, y: 0 }}
+            transition={{ delay: index * 0.045, duration: 0.26, ease: 'easeOut' }}
+            whileHover={{ y: -3 }}
+            whileTap={{ scale: 0.98 }}
             onClick={onClick}
-            className="group relative bg-white rounded-[2rem] border border-gray-100 p-4 flex items-center gap-4 cursor-pointer hover:border-[#006847]/30 transition-all shadow-sm hover:shadow-md active:scale-[0.98]"
+            className="group relative flex cursor-pointer items-center gap-4 overflow-hidden rounded-[2rem] border border-[#E5E7EB] bg-white/90 p-4 shadow-[0_16px_35px_rgba(17,24,39,0.04)] transition-all duration-300 hover:border-[#F97316]/60 hover:shadow-[0_0_0_5px_rgba(249,115,22,0.08),0_20px_50px_rgba(249,115,22,0.12)]"
         >
-            <div className="relative w-16 h-16 shrink-0 rounded-2xl overflow-hidden bg-gray-50 border border-gray-100 shadow-inner">
-                {catalog.image_url ? (
-                    <img src={catalog.image_url} className="w-full h-full object-cover transition-transform group-hover:scale-110 duration-500" alt="" />
-                ) : (
-                    <div className="w-full h-full flex items-center justify-center text-gray-200">
-                        <Fuel className="w-6 h-6" />
-                    </div>
-                )}
+            <div className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                <div className="absolute -right-10 -top-10 h-28 w-28 rounded-full bg-[#F97316]/10 blur-2xl" />
+                <div className="absolute -bottom-12 left-10 h-24 w-24 rounded-full bg-[#EA580C]/10 blur-2xl" />
             </div>
 
-            <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 mb-1.5">
-                    <span className="font-mono text-[9px] font-black text-[#EE3D43] bg-red-50 px-2 py-0.5 rounded uppercase">
+            <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-[#FED7AA] bg-[#FFF7ED] shadow-inner">
+                {catalog.image_url ? (
+                    <img
+                        src={catalog.image_url}
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                        alt=""
+                    />
+                ) : (
+                    <div className="flex h-full w-full items-center justify-center text-[#F97316]">
+                        <Fuel className="h-6 w-6 drop-shadow-[0_0_8px_rgba(249,115,22,0.25)]" />
+                    </div>
+                )}
+
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/20 via-transparent to-black/10" />
+            </div>
+
+            <div className="relative min-w-0 flex-1">
+                <div className="mb-2 flex flex-wrap items-center gap-2">
+                    <span className="rounded-full border border-[#FED7AA] bg-[#FFF7ED] px-2.5 py-1 font-mono text-[8px] font-black uppercase tracking-[0.12em] text-[#EA580C]">
                         Código: {item.code || '---'}
                     </span>
-                    <div className="flex items-center gap-1 text-[8px] font-black text-gray-400 uppercase tracking-tighter">
+
+                    <div className="flex items-center gap-1 text-[8px] font-black uppercase tracking-[0.08em] text-[#9CA3AF]">
                         <Calendar size={10} />
                         {date}
                     </div>
                 </div>
 
-                <h3 className="font-black italic uppercase tracking-tighter text-gray-900 text-lg leading-none truncate mb-2">
+                <h3 className="mb-2 truncate text-lg font-black uppercase italic leading-none tracking-tighter text-[#111827]">
                     {catalog.title}
                 </h3>
 
                 <div className="flex items-center">
                     {item.redeemed ? (
-                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-100">
-                            <CheckCircle2 size={10} className="text-emerald-500" />
-                            <span className="text-[8px] font-black uppercase tracking-widest text-emerald-600">Canjeado</span>
+                        <div className="inline-flex items-center gap-1.5 rounded-full border border-[#BBF7D0] bg-[#F0FDF4] px-2.5 py-1">
+                            <CheckCircle2 size={10} className="text-[#16A34A]" />
+                            <span className="text-[8px] font-black uppercase tracking-widest text-[#16A34A]">
+                                Canjeado
+                            </span>
                         </div>
                     ) : (
-                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-100">
-                            <Clock size={10} className="text-amber-500" />
-                            <span className="text-[8px] font-black uppercase tracking-widest text-amber-600">Pendiente</span>
+                        <div className="inline-flex items-center gap-1.5 rounded-full border border-[#FDE68A] bg-[#FFFBEB] px-2.5 py-1">
+                            <Clock size={10} className="text-[#D97706]" />
+                            <span className="text-[8px] font-black uppercase tracking-widest text-[#D97706]">
+                                Pendiente
+                            </span>
                         </div>
                     )}
                 </div>
             </div>
 
-            <div className="w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center text-gray-300 group-hover:text-gray-900 group-hover:bg-gray-100 transition-all">
+            <div className="relative flex h-9 w-9 items-center justify-center rounded-full border border-[#E5E7EB] bg-white text-[#CBD5E1] transition-all duration-300 group-hover:border-[#F97316] group-hover:bg-[#F97316] group-hover:text-white group-hover:shadow-[0_12px_25px_rgba(249,115,22,0.25)]">
                 <ChevronRight size={18} />
             </div>
         </motion.div>

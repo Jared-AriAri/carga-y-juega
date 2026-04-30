@@ -1,6 +1,6 @@
 import React from 'react'
 import { motion } from 'framer-motion'
-import { XCircle, RotateCcw, AlertCircle, Home } from 'lucide-react'
+import { XCircle, RotateCcw, AlertCircle, Home, Sparkles } from 'lucide-react'
 
 interface Props {
     onClose: () => void
@@ -11,97 +11,213 @@ interface Props {
 export const ResultLostScreen: React.FC<Props> = ({ onClose, primaryColor, secondaryColor }) => {
     const effectiveSecondary = secondaryColor || primaryColor
 
+    const particles = [
+        { left: '14%', top: '18%', size: 5, delay: 0 },
+        { left: '82%', top: '15%', size: 4, delay: 0.22 },
+        { left: '18%', top: '55%', size: 4, delay: 0.44 },
+        { left: '86%', top: '48%', size: 5, delay: 0.16 },
+        { left: '26%', top: '82%', size: 4, delay: 0.36 },
+        { left: '74%', top: '86%', size: 4, delay: 0.56 }
+    ]
+
     return (
-        <div className="absolute inset-0 flex flex-col w-full h-full overflow-y-auto overflow-x-hidden bg-white custom-scrollbar">
-            <div className="flex flex-col items-center px-6 py-10 w-full min-h-full">
-
+        <div className="absolute inset-0 flex flex-col overflow-y-auto overflow-x-hidden bg-[#F8FAFC] custom-scrollbar">
+            <div className="pointer-events-none absolute inset-0 overflow-hidden">
                 <motion.div
-                    initial={{ scale: 0, rotate: 180 }}
-                    animate={{ scale: 1, rotate: 0 }}
-                    className="relative mb-8 mt-4"
-                >
-                    <div
-                        className="absolute inset-0 blur-[50px] opacity-20"
-                        style={{ backgroundColor: '#EF4444' }}
-                    />
-                    <motion.div
-                        animate={{ y: [0, -8, 0] }}
-                        transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-                        className="relative flex h-24 w-24 items-center justify-center rounded-[2.5rem] border-4 bg-white shadow-xl"
-                        style={{ borderColor: '#FEE2E2' }}
-                    >
-                        <XCircle className="w-12 h-12 text-red-500" />
-                    </motion.div>
-                </motion.div>
-
-                <div className="text-center mb-8">
-                    <motion.h2
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="text-5xl font-black italic uppercase tracking-tighter leading-none text-gray-900"
-                    >
-                        ¡Casi lo<br /><span className="text-red-500">Logras!</span>
-                    </motion.h2>
-                    <motion.p
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ delay: 0.3 }}
-                        className="text-[10px] font-black uppercase tracking-[0.4em] text-gray-400 mt-3"
-                    >
-                        No te rindas, la suerte cambia pronto
-                    </motion.p>
-                </div>
-
-                <motion.div
-                    initial={{ opacity: 0, scale: 0.9 }}
+                    initial={{ opacity: 0, scale: 0.82 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    transition={{ delay: 0.4 }}
-                    className="w-full max-w-sm rounded-[3rem] border-2 p-1.5 shadow-2xl mb-10"
-                    style={{
-                        borderColor: 'rgba(0,0,0,0.03)',
-                        backgroundColor: '#fff',
-                        boxShadow: '0 25px 50px -12px rgba(0,0,0,0.08)'
-                    }}
-                >
-                    <div className="rounded-[2.8rem] px-6 py-10 relative overflow-hidden text-center bg-gray-50">
-                        <div className="absolute inset-0 opacity-[0.03]"
-                            style={{ backgroundImage: `radial-gradient(circle at top right, ${primaryColor}, transparent 70%)` }} />
-
-                        <div className="relative z-10 flex flex-col items-center">
-                            <div className="w-10 h-10 rounded-full bg-white shadow-sm flex items-center justify-center mb-4">
-                                <RotateCcw className="w-5 h-5 text-gray-300" />
-                            </div>
-                            <p className="text-gray-400 text-[9px] font-black uppercase tracking-[0.4em] mb-2">Resultado</p>
-                            <h3 className="text-gray-900 text-3xl font-black italic uppercase tracking-tighter leading-none">
-                                Intenta de<br />Nuevo
-                            </h3>
-                        </div>
-                    </div>
-                </motion.div>
+                    transition={{ duration: 0.7, ease: 'easeOut' }}
+                    className="absolute -top-28 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-red-500/20 blur-[95px]"
+                />
 
                 <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.5 }}
-                    className="w-full max-w-sm mt-auto pb-10"
-                >
-                    <button
-                        onClick={onClose}
-                        className="w-full h-16 sm:h-20 rounded-3xl font-black uppercase italic tracking-[0.2em] text-white shadow-xl transition-all active:scale-95 border-none cursor-pointer text-base flex items-center justify-center gap-3"
-                        style={{
-                            background: `linear-gradient(135deg, ${primaryColor} 0%, ${effectiveSecondary} 100%)`,
-                        }}
-                    >
-                        <Home size={20} />
-                        <span>Terminar</span>
-                    </button>
+                    initial={{ opacity: 0, scale: 0.76 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ duration: 0.8, ease: 'easeOut', delay: 0.08 }}
+                    className="absolute -bottom-32 right-[-5rem] h-80 w-80 rounded-full blur-[105px]"
+                    style={{ backgroundColor: `${effectiveSecondary}20` }}
+                />
 
-                    <div className="flex items-center justify-center gap-3 mt-6">
-                        <AlertCircle size={14} className="text-gray-300" />
-                        <span className="text-[9px] font-black uppercase tracking-widest text-gray-400">
-                            Gracias por jugar con nosotros
-                        </span>
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.85),transparent_40%),linear-gradient(135deg,rgba(239,68,68,0.055),transparent_38%,rgba(194,65,12,0.045))]" />
+
+                {particles.map((particle, index) => (
+                    <motion.div
+                        key={index}
+                        initial={{ opacity: 0, y: 8, scale: 0.6 }}
+                        animate={{ opacity: [0, 0.75, 0], y: [-4, -16, -28], scale: [0.6, 1, 0.8] }}
+                        transition={{
+                            duration: 2.8,
+                            repeat: Infinity,
+                            repeatDelay: 1.15,
+                            delay: particle.delay,
+                            ease: 'easeInOut'
+                        }}
+                        className="absolute rounded-full bg-red-400"
+                        style={{
+                            left: particle.left,
+                            top: particle.top,
+                            width: particle.size,
+                            height: particle.size,
+                            boxShadow: '0 0 16px rgba(248,113,113,0.8)'
+                        }}
+                    />
+                ))}
+            </div>
+
+            <div className="relative z-10 flex min-h-full w-full flex-col items-center px-6 py-8 sm:py-10">
+                <motion.div
+                    initial={{ opacity: 0, y: 18 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.34, ease: 'easeOut' }}
+                    className="flex w-full max-w-sm flex-1 flex-col items-center justify-center text-center"
+                >
+                    <motion.div
+                        initial={{ scale: 0, rotate: 14 }}
+                        animate={{ scale: 1, rotate: 0 }}
+                        transition={{ type: 'spring', stiffness: 170, damping: 13 }}
+                        className="relative mb-7 flex h-32 w-32 items-center justify-center"
+                    >
+                        <motion.div
+                            animate={{ scale: [1, 1.14, 1], opacity: [0.18, 0.32, 0.18] }}
+                            transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
+                            className="absolute inset-0 rounded-[2.8rem] bg-red-500 blur-[55px]"
+                        />
+
+                        <motion.div
+                            animate={{ y: [0, -8, 0] }}
+                            transition={{ duration: 3.1, repeat: Infinity, ease: 'easeInOut' }}
+                            className="relative flex h-28 w-28 items-center justify-center rounded-[2.7rem] border bg-white shadow-[0_28px_80px_rgba(17,24,39,0.14)]"
+                            style={{
+                                borderColor: '#FEE2E2',
+                                boxShadow: '0 28px 80px rgba(17,24,39,0.14), 0 0 0 8px rgba(239,68,68,0.08)'
+                            }}
+                        >
+                            <div className="absolute inset-0 rounded-[2.7rem] bg-[radial-gradient(circle_at_top_left,rgba(239,68,68,0.12),transparent_52%),radial-gradient(circle_at_bottom_right,rgba(249,115,22,0.10),transparent_48%)]" />
+
+                            <XCircle
+                                className="relative z-10 h-14 w-14 text-red-500 drop-shadow-[0_0_18px_rgba(239,68,68,0.35)]"
+                                strokeWidth={2.6}
+                            />
+                        </motion.div>
+
+                        <motion.div
+                            animate={{ rotate: 360 }}
+                            transition={{ duration: 18, repeat: Infinity, ease: 'linear' }}
+                            className="absolute -inset-5"
+                        >
+                            <Sparkles className="absolute left-0 top-5 h-5 w-5 text-red-300 drop-shadow-[0_0_10px_rgba(252,165,165,0.55)]" />
+                            <Sparkles className="absolute bottom-4 right-0 h-4 w-4 text-[#F97316] drop-shadow-[0_0_10px_rgba(249,115,22,0.45)]" />
+                        </motion.div>
+                    </motion.div>
+
+                    <div className="mb-7 text-center">
+                        <div className="mb-4 flex justify-center">
+                            <div className="inline-flex items-center gap-2 rounded-full border border-red-100 bg-white/80 px-4 py-2 shadow-[0_14px_35px_rgba(17,24,39,0.06)] backdrop-blur-xl">
+                                <RotateCcw className="h-4 w-4 text-red-500" />
+                                <span className="text-[9px] font-black uppercase tracking-[0.24em] text-red-500">
+                                    Resultado registrado
+                                </span>
+                            </div>
+                        </div>
+
+                        <h2 className="text-5xl font-black uppercase italic leading-[0.78] tracking-tighter text-[#111827] sm:text-6xl">
+                            ¡Casi lo <br />
+                            <span className="bg-gradient-to-r from-red-500 via-[#F97316] to-[#C2410C] bg-clip-text text-transparent">
+                                logras!
+                            </span>
+                        </h2>
+
+                        <p className="mx-auto mt-5 max-w-[290px] text-[10px] font-black uppercase leading-relaxed tracking-[0.2em] text-[#6B7280]">
+                            No te rindas, la suerte puede cambiar pronto
+                        </p>
                     </div>
+
+                    <motion.div
+                        initial={{ opacity: 0, y: 22, scale: 0.96 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        transition={{ duration: 0.36, ease: 'easeOut', delay: 0.04 }}
+                        className="mb-7 w-full rounded-[3rem] border border-white/70 bg-white p-1.5 shadow-[0_32px_90px_rgba(17,24,39,0.14)]"
+                    >
+                        <div className="relative overflow-hidden rounded-[2.7rem] bg-white px-6 py-9 text-center">
+                            <div
+                                className="absolute inset-0 opacity-90"
+                                style={{
+                                    background: `radial-gradient(circle at top right, rgba(239,68,68,0.10), transparent 58%), radial-gradient(circle at bottom left, ${primaryColor}10, transparent 52%)`
+                                }}
+                            />
+
+                            <motion.div
+                                animate={{ x: ['-130%', '130%'] }}
+                                transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut', repeatDelay: 1.25 }}
+                                className="absolute inset-y-0 w-1/2 rotate-12 bg-gradient-to-r from-transparent via-white/50 to-transparent"
+                            />
+
+                            <div className="relative z-10 flex flex-col items-center">
+                                <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-[#E5E7EB] bg-[#F8FAFC] shadow-[0_16px_35px_rgba(17,24,39,0.05)]">
+                                    <RotateCcw className="h-6 w-6 text-[#9CA3AF]" />
+                                </div>
+
+                                <p className="mb-3 text-[9px] font-black uppercase tracking-[0.32em] text-[#9CA3AF]">
+                                    Resultado
+                                </p>
+
+                                <h3 className="text-4xl font-black uppercase italic leading-[0.85] tracking-tighter text-[#111827]">
+                                    Intenta de <br />
+                                    <span className="text-red-500">nuevo</span>
+                                </h3>
+
+                                <p className="mx-auto mt-5 max-w-[270px] text-xs font-bold italic leading-relaxed text-[#6B7280]">
+                                    Esta vez no hubo premio, pero tu participación quedó registrada correctamente.
+                                </p>
+                            </div>
+
+                            <div className="relative z-10 mt-8 flex justify-center gap-2">
+                                {[...Array(5)].map((_, i) => (
+                                    <motion.div
+                                        key={i}
+                                        initial={{ opacity: 0, scaleX: 0 }}
+                                        animate={{ opacity: 1, scaleX: 1 }}
+                                        transition={{ duration: 0.28, delay: 0.12 + i * 0.06 }}
+                                        className="h-1.5 w-7 rounded-full bg-red-100"
+                                    />
+                                ))}
+                            </div>
+                        </div>
+                    </motion.div>
+
+                    <motion.div
+                        initial={{ opacity: 0, y: 18 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.3, ease: 'easeOut', delay: 0.08 }}
+                        className="w-full space-y-5 pb-3"
+                    >
+                        <motion.button
+                            whileHover={{ scale: 1.018, y: -2 }}
+                            whileTap={{ scale: 0.965 }}
+                            onClick={onClose}
+                            className="group relative flex h-16 w-full items-center justify-center gap-3 overflow-hidden rounded-full border-none px-6 text-white shadow-[0_22px_55px_rgba(249,115,22,0.34)] transition-all"
+                            style={{
+                                background: `linear-gradient(90deg, ${primaryColor}, #EA580C, ${effectiveSecondary})`,
+                                boxShadow: `0 22px 55px ${primaryColor}30`
+                            }}
+                        >
+                            <span className="absolute inset-0 translate-x-[-120%] bg-gradient-to-r from-transparent via-white/30 to-transparent transition-transform duration-700 group-hover:translate-x-[120%]" />
+
+                            <span className="relative z-10 flex items-center justify-center gap-3">
+                                <Home className="h-5 w-5" />
+                                <span className="text-sm font-black uppercase italic tracking-[0.22em] text-white sm:text-base">
+                                    Terminar
+                                </span>
+                            </span>
+                        </motion.button>
+
+                        <div className="flex items-center justify-center gap-2 rounded-full border border-[#E5E7EB] bg-white/75 px-4 py-3 shadow-[0_16px_35px_rgba(17,24,39,0.04)] backdrop-blur-xl">
+                            <AlertCircle className="h-3.5 w-3.5 text-[#9CA3AF]" />
+                            <span className="text-[9px] font-black uppercase tracking-[0.18em] text-[#9CA3AF]">
+                                Gracias por jugar con nosotros
+                            </span>
+                        </div>
+                    </motion.div>
                 </motion.div>
             </div>
         </div>
