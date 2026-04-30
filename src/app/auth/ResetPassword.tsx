@@ -10,22 +10,33 @@ export const ResetPasswordPage = () => {
     const [loading, setLoading] = useState(false);
     const [success, setSuccess] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [fieldError, setFieldError] = useState<string | null>(null);
     const navigate = useNavigate();
 
     const handleUpdatePassword = async (e: React.FormEvent) => {
         e.preventDefault();
 
-        if (password.length < 6) {
-            setError('LA CONTRASEÑA DEBE TENER AL MENOS 6 CARACTERES');
+        const cleanPassword = password.trim();
+
+        if (!cleanPassword) {
+            setFieldError('INGRESA TU NUEVA CONTRASEÑA');
+            setError('COMPLETA EL CAMPO OBLIGATORIO');
+            return;
+        }
+
+        if (cleanPassword.length < 6) {
+            setFieldError('LA CONTRASEÑA DEBE TENER AL MENOS 6 CARACTERES');
+            setError('REVISA LA CONTRASEÑA');
             return;
         }
 
         setLoading(true);
         setError(null);
+        setFieldError(null);
 
         try {
             const { error } = await supabase.auth.updateUser({
-                password: password
+                password: cleanPassword
             });
 
             if (error) throw error;
@@ -138,24 +149,42 @@ export const ResetPasswordPage = () => {
                                     </span>
                                 </h2>
 
-                                <form onSubmit={handleUpdatePassword} className="space-y-4">
-                                    <div className="relative group">
-                                        <Lock className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-[#9CA3AF] transition-all duration-300 group-focus-within:text-[#F97316] group-focus-within:drop-shadow-[0_0_10px_rgba(249,115,22,0.45)]" />
-                                        <input
-                                            type={showPassword ? 'text' : 'password'}
-                                            placeholder="NUEVA CLAVE"
-                                            className="w-full rounded-[1.45rem] border border-[#E5E7EB] bg-white/90 py-5 pl-14 pr-14 text-[12px] font-black uppercase tracking-[0.12em] text-[#111827] outline-none transition-all duration-300 placeholder:text-[#9CA3AF] shadow-[0_16px_35px_rgba(17,24,39,0.04)] focus:border-[#F97316] focus:bg-white focus:shadow-[0_0_0_5px_rgba(249,115,22,0.10),0_18px_40px_rgba(249,115,22,0.08)]"
-                                            value={password}
-                                            onChange={(e) => setPassword(e.target.value)}
-                                            required
-                                        />
-                                        <button
-                                            type="button"
-                                            onClick={() => setShowPassword(!showPassword)}
-                                            className="absolute right-5 top-1/2 -translate-y-1/2 border-none bg-transparent text-[#9CA3AF] outline-none transition-all duration-300 hover:text-[#F97316] hover:drop-shadow-[0_0_10px_rgba(249,115,22,0.4)]"
-                                        >
-                                            {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-                                        </button>
+                                <form onSubmit={handleUpdatePassword} className="space-y-4" noValidate>
+                                    <div>
+                                        <div className="relative group">
+                                            <Lock className={`absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 transition-all duration-300 ${fieldError ? 'text-[#DC2626]' : 'text-[#9CA3AF] group-focus-within:text-[#F97316] group-focus-within:drop-shadow-[0_0_10px_rgba(249,115,22,0.45)]'}`} />
+                                            <input
+                                                type={showPassword ? 'text' : 'password'}
+                                                placeholder="NUEVA CLAVE"
+                                                className={`w-full rounded-[1.45rem] border py-5 pl-14 pr-14 text-[12px] font-black uppercase tracking-[0.12em] outline-none transition-all duration-300 placeholder:text-[#9CA3AF] ${fieldError ? 'border-[#DC2626] bg-[#FEF2F2] text-[#DC2626] shadow-[0_0_0_5px_rgba(220,38,38,0.08)]' : 'border-[#E5E7EB] bg-white/90 text-[#111827] shadow-[0_16px_35px_rgba(17,24,39,0.04)] focus:border-[#F97316] focus:bg-white focus:shadow-[0_0_0_5px_rgba(249,115,22,0.10),0_18px_40px_rgba(249,115,22,0.08)]'}`}
+                                                value={password}
+                                                onChange={(e) => {
+                                                    setPassword(e.target.value);
+                                                    setError(null);
+                                                    setFieldError(null);
+                                                }}
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={() => setShowPassword(!showPassword)}
+                                                className={`absolute right-5 top-1/2 -translate-y-1/2 border-none bg-transparent outline-none transition-all duration-300 ${fieldError ? 'text-[#DC2626]' : 'text-[#9CA3AF] hover:text-[#F97316] hover:drop-shadow-[0_0_10px_rgba(249,115,22,0.4)]'}`}
+                                            >
+                                                {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                                            </button>
+                                        </div>
+
+                                        <AnimatePresence>
+                                            {fieldError && (
+                                                <motion.p
+                                                    initial={{ opacity: 0, y: -4 }}
+                                                    animate={{ opacity: 1, y: 0 }}
+                                                    exit={{ opacity: 0, y: -4 }}
+                                                    className="ml-5 mt-2 text-left text-[10px] font-black uppercase leading-relaxed tracking-[0.12em] text-[#DC2626]"
+                                                >
+                                                    {fieldError}
+                                                </motion.p>
+                                            )}
+                                        </AnimatePresence>
                                     </div>
 
                                     <AnimatePresence mode="wait">

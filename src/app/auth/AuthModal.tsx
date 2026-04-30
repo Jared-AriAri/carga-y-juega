@@ -27,12 +27,17 @@ interface AuthModalProps {
 
 type AuthMode = 'login' | 'register' | 'recovery' | 'verify' | 'recovery_sent' | 'privacy' | 'rules' | 'terms';
 
+type FieldKey = 'email' | 'password' | 'fullName' | 'phone' | 'policies';
+
+type FieldErrors = Partial<Record<FieldKey, string>>;
+
 export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
     const [mode, setMode] = useState<AuthMode>('login');
     const [loading, setLoading] = useState(false);
     const [status, setStatus] = useState<{ type: 'success' | 'error'; msg: string } | null>(null);
     const [shake, setShake] = useState(false);
     const [errors, setErrors] = useState<string[]>([]);
+    const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
     const [acceptedPolicies, setAcceptedPolicies] = useState(false);
 
     const [formData, setFormData] = useState({
@@ -51,6 +56,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                 setMode('login');
                 setStatus(null);
                 setErrors([]);
+                setFieldErrors({});
                 setAcceptedPolicies(false);
                 setFormData({ email: '', password: '', fullName: '', phone: '' });
             }, 300);
@@ -64,63 +70,123 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
         };
     }, [isOpen]);
 
-    const triggerError = (msg: string, fields: string[] = []) => {
+    const cleanFieldError = (field: FieldKey) => {
+        setErrors(prev => prev.filter(item => item !== field));
+        setFieldErrors(prev => {
+            const next = { ...prev };
+            delete next[field];
+            return next;
+        });
+    };
+
+    const updateFormField = (field: 'email' | 'password' | 'fullName' | 'phone', value: string) => {
+        setFormData(prev => ({ ...prev, [field]: value }));
+        cleanFieldError(field);
+        setStatus(null);
+    };
+
+    const triggerError = (msg: string, fields: FieldKey[] = [], nextFieldErrors: FieldErrors = {}) => {
         setStatus({ type: 'error', msg });
         setErrors(fields);
+        setFieldErrors(nextFieldErrors);
         setShake(true);
         setTimeout(() => setShake(false), 500);
     };
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setLoading(true);
-        setStatus(null);
-        setErrors([]);
+    const validateForm = () => {
+        const nextErrors: FieldErrors = {};
+        const errorFields: FieldKey[] = [];
 
-        const missingFields = [];
+        const email = formData.email.trim();
+        const password = formData.password.trim();
+        const fullName = formData.fullName.trim();
+        const phone = formData.phone.trim();
+
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
         if (mode === 'register') {
-            if (!formData.fullName) missingFields.push('fullName');
+            if (!fullName) {
+                nextErrors.fullName = 'Ingresa tu nombre completo.';
+                errorFields.push('fullName');
+            }
 
-            if (formData.phone.length !== 10) {
-                setLoading(false);
-                triggerError('EL TELÉFONO DEBE TENER 10 DÍGITOS', ['phone']);
-                return;
+            if (!phone) {
+                nextErrors.phone = 'Ingresa tu teléfono.';
+                errorFields.push('phone');
+            } else if (phone.length !== 10) {
+                nextErrors.phone = 'El teléfono debe tener exactamente 10 dígitos.';
+                errorFields.push('phone');
             }
 
             if (!acceptedPolicies) {
-                setLoading(false);
-                triggerError('DEBES ACEPTAR LAS POLÍTICAS', ['policies']);
-                return;
+                nextErrors.policies = 'Debes aceptar reglas, términos y privacidad.';
+                errorFields.push('policies');
             }
         }
 
-        if (!formData.email) missingFields.push('email');
-        if ((mode === 'login' || mode === 'register') && !formData.password) missingFields.push('password');
-
-        if (missingFields.length > 0) {
-            setLoading(false);
-            triggerError('COMPLETA LOS CAMPOS', missingFields);
-            return;
+        if (!email) {
+            nextErrors.email = 'Ingresa tu correo electrónico.';
+            errorFields.push('email');
+        } else if (!emailRegex.test(email)) {
+            nextErrors.email = 'Ingresa un correo electrónico válido.';
+            errorFields.push('email');
         }
+
+        if ((mode === 'login' || mode === 'register') && !password) {
+            nextErrors.password = 'Ingresa tu contraseña.';
+            errorFields.push('password');
+        }
+
+        if (mode === 'register' && password && password.length < 6) {
+            nextErrors.password = 'La contraseña debe tener al menos 6 caracteres.';
+            if (!errorFields.includes('password')) errorFields.push('password');
+        }
+
+        if (errorFields.length > 0) {
+            const msg = errorFields.length === 1
+                ? 'REVISA EL CAMPO MARCADO'
+                : 'COMPLETA LOS CAMPOS OBLIGATORIOS';
+
+            triggerError(msg, errorFields, nextErrors);
+            return false;
+        }
+
+        setErrors([]);
+        setFieldErrors({});
+        setStatus(null);
+        return true;
+    };
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+
+        if (!validateForm()) return;
+
+        setLoading(true);
+        setStatus(null);
+
+        const email = formData.email.trim().toLowerCase();
+        const password = formData.password.trim();
+        const fullName = formData.fullName.trim();
+        const phone = formData.phone.trim();
 
         try {
             if (mode === 'login') {
                 const { error } = await supabase.auth.signInWithPassword({
-                    email: formData.email,
-                    password: formData.password
+                    email,
+                    password
                 });
 
                 if (error) throw error;
                 onClose();
             } else if (mode === 'register') {
                 const { error } = await supabase.auth.signUp({
-                    email: formData.email,
-                    password: formData.password,
+                    email,
+                    password,
                     options: {
                         data: {
-                            full_name: formData.fullName,
-                            phone: formData.phone
+                            full_name: fullName,
+                            phone
                         }
                     }
                 });
@@ -128,7 +194,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                 if (error) throw error;
                 setMode('verify');
             } else if (mode === 'recovery') {
-                const { error } = await supabase.auth.resetPasswordForEmail(formData.email, {
+                const { error } = await supabase.auth.resetPasswordForEmail(email, {
                     redirectTo: `${window.location.origin}/reset-password`
                 });
 
@@ -136,7 +202,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                 setMode('recovery_sent');
             }
         } catch (err: any) {
-            triggerError(err.message.toUpperCase(), ['email', 'password']);
+            const message = err?.message ? err.message.toUpperCase() : 'OCURRIÓ UN ERROR. INTENTA DE NUEVO.';
+            triggerError(message, mode === 'recovery' ? ['email'] : ['email', 'password'], {});
         } finally {
             setLoading(false);
         }
@@ -144,10 +211,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
 
     const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const val = e.target.value.replace(/\D/g, '').slice(0, 10);
-        setFormData({ ...formData, phone: val });
+        updateFormField('phone', val);
     };
 
-    const inputClasses = (field: string) => `
+    const handleModeChange = (nextMode: AuthMode) => {
+        setMode(nextMode);
+        setStatus(null);
+        setErrors([]);
+        setFieldErrors({});
+    };
+
+    const inputClasses = (field: FieldKey) => `
         w-full pl-14 pr-6 py-5 rounded-[1.45rem] outline-none transition-all duration-300
         font-black text-[12px] uppercase tracking-[0.12em] placeholder:text-[#9CA3AF]
         border
@@ -156,12 +230,27 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
             : 'bg-white/90 border-[#E5E7EB] text-[#111827] shadow-[0_16px_35px_rgba(17,24,39,0.04)] focus:border-[#F97316] focus:bg-white focus:shadow-[0_0_0_5px_rgba(249,115,22,0.10),0_18px_40px_rgba(249,115,22,0.08)]'}
     `;
 
-    const iconClasses = (field: string) => `
+    const iconClasses = (field: FieldKey) => `
         absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 transition-all duration-300
         ${errors.includes(field)
             ? 'text-[#DC2626]'
             : 'text-[#9CA3AF] group-focus-within:text-[#F97316] group-focus-within:drop-shadow-[0_0_10px_rgba(249,115,22,0.45)]'}
     `;
+
+    const fieldMessage = (field: FieldKey) => {
+        if (!fieldErrors[field]) return null;
+
+        return (
+            <motion.p
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                className="ml-5 mt-2 text-[10px] font-black uppercase leading-relaxed tracking-[0.12em] text-[#DC2626]"
+            >
+                {fieldErrors[field]}
+            </motion.p>
+        );
+    };
 
     const renderLegalView = (Component: React.FC<any>) => (
         <motion.div
@@ -174,7 +263,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
         >
             <div className="shrink-0 pb-5 pr-14">
                 <button
-                    onClick={() => setMode('register')}
+                    onClick={() => handleModeChange('register')}
                     className="group inline-flex items-center gap-2 rounded-full border border-[#FED7AA] bg-[#FFF7ED] px-5 py-3 text-[10px] font-black uppercase tracking-[0.2em] text-[#EA580C] shadow-[0_12px_30px_rgba(249,115,22,0.10)] transition-all hover:-translate-x-1 hover:border-[#F97316] hover:bg-white"
                 >
                     <ChevronLeft size={16} className="transition-transform group-hover:-translate-x-1" />
@@ -194,7 +283,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                     whileTap={{ scale: 0.98 }}
                     onClick={() => {
                         setAcceptedPolicies(true);
-                        setMode('register');
+                        cleanFieldError('policies');
+                        handleModeChange('register');
                     }}
                     className="w-full rounded-full border border-[#1A1A1A] bg-[#1A1A1A] px-8 py-5 text-xs font-black uppercase tracking-[0.22em] text-white shadow-[0_22px_55px_rgba(26,26,26,0.24)] transition-all hover:bg-black"
                 >
@@ -241,7 +331,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                     <p className="max-w-xs px-3 text-xs font-black uppercase leading-relaxed tracking-[0.12em] text-[#6B7280]">
                         Hemos enviado un enlace de acceso a:
                         <span className="mt-4 block break-all text-base font-black italic tracking-tight text-[#111827]">
-                            {formData.email}
+                            {formData.email.trim().toLowerCase()}
                         </span>
                     </p>
 
@@ -277,16 +367,18 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={{ opacity: 0, y: -12 }}
                                 transition={{ duration: 0.22 }}
-                                className="relative group"
                             >
-                                <User className={iconClasses('fullName')} />
-                                <input
-                                    type="text"
-                                    placeholder="NOMBRE COMPLETO"
-                                    className={inputClasses('fullName')}
-                                    value={formData.fullName}
-                                    onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                                />
+                                <div className="relative group">
+                                    <User className={iconClasses('fullName')} />
+                                    <input
+                                        type="text"
+                                        placeholder="NOMBRE COMPLETO"
+                                        className={inputClasses('fullName')}
+                                        value={formData.fullName}
+                                        onChange={(e) => updateFormField('fullName', e.target.value)}
+                                    />
+                                </div>
+                                <AnimatePresence>{fieldMessage('fullName')}</AnimatePresence>
                             </motion.div>
 
                             <motion.div
@@ -295,100 +387,115 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={{ opacity: 0, y: -12 }}
                                 transition={{ duration: 0.22 }}
-                                className="relative group"
                             >
-                                <Phone className={iconClasses('phone')} />
-                                <input
-                                    type="tel"
-                                    maxLength={10}
-                                    placeholder="TELÉFONO"
-                                    className={inputClasses('phone')}
-                                    value={formData.phone}
-                                    onChange={handlePhoneChange}
-                                />
-                                <span className={`absolute right-6 top-1/2 -translate-y-1/2 text-[10px] font-black tracking-widest ${errors.includes('phone') ? 'text-[#DC2626]' : 'text-[#CBD5E1]'}`}>
-                                    {formData.phone.length}/10
-                                </span>
+                                <div className="relative group">
+                                    <Phone className={iconClasses('phone')} />
+                                    <input
+                                        type="tel"
+                                        maxLength={10}
+                                        placeholder="TELÉFONO"
+                                        className={inputClasses('phone')}
+                                        value={formData.phone}
+                                        onChange={handlePhoneChange}
+                                    />
+                                    <span className={`absolute right-6 top-1/2 -translate-y-1/2 text-[10px] font-black tracking-widest ${errors.includes('phone') ? 'text-[#DC2626]' : 'text-[#CBD5E1]'}`}>
+                                        {formData.phone.length}/10
+                                    </span>
+                                </div>
+                                <AnimatePresence>{fieldMessage('phone')}</AnimatePresence>
                             </motion.div>
                         </>
                     )}
                 </AnimatePresence>
 
-                <div className="relative group">
-                    <Mail className={iconClasses('email')} />
-                    <input
-                        type="email"
-                        placeholder="EMAIL"
-                        className={inputClasses('email')}
-                        value={formData.email}
-                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    />
+                <div>
+                    <div className="relative group">
+                        <Mail className={iconClasses('email')} />
+                        <input
+                            type="email"
+                            placeholder="EMAIL"
+                            className={inputClasses('email')}
+                            value={formData.email}
+                            onChange={(e) => updateFormField('email', e.target.value)}
+                        />
+                    </div>
+                    <AnimatePresence>{fieldMessage('email')}</AnimatePresence>
                 </div>
 
                 {(mode === 'login' || mode === 'register') && (
-                    <div className="relative group">
-                        <Lock className={iconClasses('password')} />
-                        <input
-                            type="password"
-                            placeholder="CONTRASEÑA"
-                            className={inputClasses('password')}
-                            value={formData.password}
-                            onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                        />
+                    <div>
+                        <div className="relative group">
+                            <Lock className={iconClasses('password')} />
+                            <input
+                                type="password"
+                                placeholder="CONTRASEÑA"
+                                className={inputClasses('password')}
+                                value={formData.password}
+                                onChange={(e) => updateFormField('password', e.target.value)}
+                            />
+                        </div>
+                        <AnimatePresence>{fieldMessage('password')}</AnimatePresence>
                     </div>
                 )}
 
                 {mode === 'register' && (
-                    <motion.div
-                        animate={{
-                            scale: errors.includes('policies') ? 1.02 : 1
-                        }}
-                        className={`flex items-start gap-3 rounded-[1.5rem] border px-4 py-4 transition-all ${errors.includes('policies')
+                    <div>
+                        <motion.div
+                            animate={{
+                                scale: errors.includes('policies') ? 1.02 : 1
+                            }}
+                            className={`flex items-start gap-3 rounded-[1.5rem] border px-4 py-4 transition-all ${errors.includes('policies')
                                 ? 'border-[#FCA5A5] bg-[#FEF2F2]'
                                 : 'border-[#E5E7EB] bg-white/70'
-                            }`}
-                    >
-                        <div className="relative flex h-5 items-center">
-                            <input
-                                id="policies"
-                                type="checkbox"
-                                checked={acceptedPolicies}
-                                onChange={(e) => setAcceptedPolicies(e.target.checked)}
-                                className="h-5 w-5 cursor-pointer rounded border-[#E5E7EB] accent-[#F97316] focus:ring-[#F97316]"
-                            />
-                        </div>
-
-                        <label
-                            htmlFor="policies"
-                            className={`cursor-pointer text-[10px] font-black uppercase leading-relaxed tracking-[0.08em] ${errors.includes('policies') ? 'text-[#DC2626]' : 'text-[#6B7280]'
                                 }`}
                         >
-                            Acepto las{' '}
-                            <button
-                                type="button"
-                                onClick={() => setMode('rules')}
-                                className="border-none bg-transparent p-0 font-black text-[#111827] underline decoration-[#F97316] decoration-2 underline-offset-4 transition-colors hover:text-[#F97316]"
+                            <div className="relative flex h-5 items-center">
+                                <input
+                                    id="policies"
+                                    type="checkbox"
+                                    checked={acceptedPolicies}
+                                    onChange={(e) => {
+                                        setAcceptedPolicies(e.target.checked);
+                                        if (e.target.checked) cleanFieldError('policies');
+                                        setStatus(null);
+                                    }}
+                                    className="h-5 w-5 cursor-pointer rounded border-[#E5E7EB] accent-[#F97316] focus:ring-[#F97316]"
+                                />
+                            </div>
+
+                            <label
+                                htmlFor="policies"
+                                className={`cursor-pointer text-[10px] font-black uppercase leading-relaxed tracking-[0.08em] ${errors.includes('policies') ? 'text-[#DC2626]' : 'text-[#6B7280]'
+                                    }`}
                             >
-                                reglas
-                            </button>
-                            ,{' '}
-                            <button
-                                type="button"
-                                onClick={() => setMode('terms')}
-                                className="border-none bg-transparent p-0 font-black text-[#111827] underline decoration-[#F97316] decoration-2 underline-offset-4 transition-colors hover:text-[#F97316]"
-                            >
-                                términos
-                            </button>
-                            {' '}y{' '}
-                            <button
-                                type="button"
-                                onClick={() => setMode('privacy')}
-                                className="border-none bg-transparent p-0 font-black text-[#111827] underline decoration-[#F97316] decoration-2 underline-offset-4 transition-colors hover:text-[#F97316]"
-                            >
-                                privacidad
-                            </button>
-                        </label>
-                    </motion.div>
+                                Acepto las{' '}
+                                <button
+                                    type="button"
+                                    onClick={() => handleModeChange('rules')}
+                                    className="border-none bg-transparent p-0 font-black text-[#111827] underline decoration-[#F97316] decoration-2 underline-offset-4 transition-colors hover:text-[#F97316]"
+                                >
+                                    reglas
+                                </button>
+                                ,{' '}
+                                <button
+                                    type="button"
+                                    onClick={() => handleModeChange('terms')}
+                                    className="border-none bg-transparent p-0 font-black text-[#111827] underline decoration-[#F97316] decoration-2 underline-offset-4 transition-colors hover:text-[#F97316]"
+                                >
+                                    términos
+                                </button>
+                                {' '}y{' '}
+                                <button
+                                    type="button"
+                                    onClick={() => handleModeChange('privacy')}
+                                    className="border-none bg-transparent p-0 font-black text-[#111827] underline decoration-[#F97316] decoration-2 underline-offset-4 transition-colors hover:text-[#F97316]"
+                                >
+                                    privacidad
+                                </button>
+                            </label>
+                        </motion.div>
+                        <AnimatePresence>{fieldMessage('policies')}</AnimatePresence>
+                    </div>
                 )}
 
                 <AnimatePresence mode="wait">
@@ -400,8 +507,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                             exit={{ opacity: 0, scale: 0.96, y: -8 }}
                             transition={{ duration: 0.2 }}
                             className={`flex items-center gap-3 rounded-[1.4rem] border p-5 text-[10px] font-black uppercase leading-tight tracking-[0.16em] ${status.type === 'error'
-                                    ? 'border-[#FCA5A5] bg-[#FEF2F2] text-[#DC2626]'
-                                    : 'border-[#BBF7D0] bg-[#F0FDF4] text-[#16A34A]'
+                                ? 'border-[#FCA5A5] bg-[#FEF2F2] text-[#DC2626]'
+                                : 'border-[#BBF7D0] bg-[#F0FDF4] text-[#16A34A]'
                                 }`}
                         >
                             {status.type === 'error' ? (
@@ -565,7 +672,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                                             <>
                                                 <button
                                                     type="button"
-                                                    onClick={() => setMode('recovery')}
+                                                    onClick={() => handleModeChange('recovery')}
                                                     className="border-none bg-transparent text-[10px] font-black uppercase tracking-[0.22em] text-[#6B7280] outline-none transition-colors hover:text-[#DC2626]"
                                                 >
                                                     ¿Olvidaste tu contraseña?
@@ -573,7 +680,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
 
                                                 <button
                                                     type="button"
-                                                    onClick={() => setMode('register')}
+                                                    onClick={() => handleModeChange('register')}
                                                     className="group border-none bg-transparent text-xs font-black uppercase tracking-[0.18em] text-[#111827] outline-none"
                                                 >
                                                     ¿Sin cuenta?{' '}
@@ -587,7 +694,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                                         {(mode === 'register' || mode === 'recovery') && (
                                             <button
                                                 type="button"
-                                                onClick={() => setMode('login')}
+                                                onClick={() => handleModeChange('login')}
                                                 className="flex items-center justify-center gap-2 border-none bg-transparent text-xs font-black uppercase tracking-[0.18em] text-[#6B7280] outline-none transition-colors hover:text-[#111827]"
                                             >
                                                 <ArrowRight className="h-4 w-4 rotate-180" />
