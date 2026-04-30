@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Gamepad2, Gift, Fuel } from "lucide-react";
+import { Gamepad2, MapPin, Gift } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 
 export const Hero = () => {
@@ -41,7 +41,7 @@ export const Hero = () => {
                     >
                         <div className="w-2 h-2 rounded-full bg-[#F97316] animate-pulse" />
                         <span className="text-white text-[10px] font-black uppercase tracking-[0.2em]">
-                            Servicio Mundial • Premium Station
+                            Servicio Mundial • Gasolinera con Premios
                         </span>
                     </motion.div>
 
@@ -78,15 +78,16 @@ export const Hero = () => {
                             className="group relative flex items-center justify-center gap-3 px-10 py-5 bg-gradient-to-r from-[#F97316] via-[#EA580C] to-[#C2410C] text-white rounded-full font-black text-sm uppercase tracking-widest transition-all hover:scale-105 shadow-lg shadow-orange-900/40 border-none cursor-pointer focus:outline-none overflow-hidden"
                         >
                             <Gamepad2 className="w-5 h-5" />
-                            <span>JUGAR AHORA</span>
+                            <span>JUEGOS EXISTENTES</span>
                             <div className="absolute inset-0 bg-white opacity-0 group-hover:opacity-10 transition-opacity" />
                         </button>
 
                         <button
-                            onClick={() => handleScrollTo('premios')}
+                            onClick={() => handleScrollTo('mapa')}
                             className="flex items-center justify-center gap-3 px-10 py-5 bg-[#1A1A1A] hover:bg-[#111827] text-white border border-[#3F3F46] rounded-full font-black text-sm uppercase tracking-widest transition-all hover:scale-105 cursor-pointer focus:outline-none"
                         >
-                            <Gift className="w-5 h-5 text-[#F97316]" /> VER PREMIOS
+                            <MapPin className="w-5 h-5 text-[#F97316]" />
+                            <span>VER UBICACIÓN</span>
                         </button>
                     </motion.div>
                 </motion.div>
@@ -112,14 +113,19 @@ export const Hero = () => {
                         <motion.div
                             animate={{ y: [0, -12, 0] }}
                             transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-                            className="absolute -top-6 -right-6 bg-gradient-to-br from-[#1A1A1A] to-[#0F0F0F] p-5 rounded-2xl shadow-2xl flex items-center gap-4 border border-[#F97316]/50 z-30"
+                            className="absolute -top-6 -right-6 bg-gradient-to-br from-[#1A1A1A] to-[#0F0F0F] px-5 py-4 rounded-[2rem] shadow-2xl flex items-center gap-4 border border-[#F97316]/50 z-30 min-w-[280px]"
                         >
-                            <div className="w-12 h-12 bg-[#F97316] rounded-xl flex items-center justify-center text-white shadow-[0_0_15px_rgba(249,115,22,0.4)]">
-                                <Fuel className="w-6 h-6" />
+                            <div className="w-14 h-14 bg-[#F97316] rounded-2xl flex items-center justify-center text-white shadow-[0_0_20px_rgba(249,115,22,0.45)] shrink-0">
+                                <Gift className="w-7 h-7" />
                             </div>
-                            <div>
-                                <p className="text-[10px] font-black text-[#F97316] uppercase tracking-widest">Estado</p>
-                                <p className="text-lg font-black text-white leading-none uppercase italic">Premium</p>
+
+                            <div className="flex flex-col">
+                                <p className="text-[10px] font-black text-[#F97316] uppercase tracking-[0.3em] leading-none mb-1">
+                                    Último premio
+                                </p>
+                                <p className="text-2xl font-black text-white leading-none uppercase italic">
+                                    Bono gasolina
+                                </p>
                             </div>
                         </motion.div>
                     </div>

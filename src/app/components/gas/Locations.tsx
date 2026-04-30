@@ -6,10 +6,10 @@ export default function Locations() {
     const lat = 17.166882;
     const lng = -99.530807;
 
-    const mapEmbedUrl = `https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d15233.1!2d${lng}!3d${lat}!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMTfwn6SMMTAnMDAuOCJOIDk5wrA0MSc1MC45Ilc!5e0!3m2!1ses!2smx!4v1714488000000!5m2!1ses!2smx`;
+    const mapEmbedUrl = `https://maps.google.com/maps?q=${lat},${lng}&z=16&output=embed`;
 
     const handleMapsClick = () => {
-        const query = encodeURIComponent(`Servicio Mundial, ${address}`);
+        const query = encodeURIComponent(`${lat},${lng}`);
         window.open(`https://www.google.com/maps/search/?api=1&query=${query}`, '_blank');
     };
 
@@ -25,6 +25,7 @@ export default function Locations() {
                     >
                         NUESTRA <span className="text-[#F97316]">UBICACIÓN</span>
                     </motion.h2>
+
                     <p className="text-xl text-white/50 mt-4 max-w-2xl font-medium">
                         Visítanos en nuestra única sucursal en Guerrero. Carga combustible, juega y gana premios.
                     </p>
@@ -40,31 +41,42 @@ export default function Locations() {
                         allowFullScreen={true}
                         loading="lazy"
                         referrerPolicy="no-referrer-when-downgrade"
-                        className="grayscale-[0.5] contrast-[1.1] invert-[0.05]"
-                    ></iframe>
+                        className="grayscale-[0.35] contrast-[1.1] invert-[0.03]"
+                    />
 
                     <motion.div
                         initial={{ x: 50, opacity: 0 }}
                         whileInView={{ x: 0, opacity: 1 }}
+                        viewport={{ once: true }}
                         className="absolute top-8 right-8 hidden md:block bg-white/95 backdrop-blur-md p-8 rounded-[2.5rem] shadow-2xl border border-white/20 z-20 w-96"
                     >
                         <div className="flex items-start gap-5">
                             <div className="bg-[#171717] p-4 rounded-2xl text-white shadow-lg">
                                 <Navigation className="w-6 h-6 fill-current" />
                             </div>
+
                             <div className="flex-1">
-                                <h4 className="font-black text-[#171717] text-xl leading-tight uppercase italic">Servicio Mundial</h4>
+                                <h4 className="font-black text-[#171717] text-xl leading-tight uppercase italic">
+                                    Servicio Mundial
+                                </h4>
+
                                 <p className="text-[11px] text-gray-500 font-bold mt-2 uppercase leading-relaxed">
                                     {address}
                                 </p>
+
                                 <div className="mt-6 flex flex-col gap-2">
                                     <div className="bg-gray-50 p-3 rounded-xl flex items-center gap-2 border border-gray-100">
                                         <Zap className="w-4 h-4 text-[#FBBF24] fill-[#FBBF24]" />
-                                        <span className="text-[10px] font-black uppercase tracking-widest text-[#171717]">Dinámicas activas hoy</span>
+                                        <span className="text-[10px] font-black uppercase tracking-widest text-[#171717]">
+                                            Dinámicas activas hoy
+                                        </span>
                                     </div>
+
                                     <div className="bg-[#F97316]/10 p-3 rounded-xl flex items-center gap-2 border border-[#F97316]/20">
                                         <MapPin className="w-4 h-4 text-[#F97316]" />
-                                        <span className="text-[10px] font-black uppercase text-[#F97316] tracking-widest">Sede Única</span>
+                                        <span className="text-[10px] font-black uppercase text-[#F97316] tracking-widest">
+                                            Pin activo en el mapa
+                                        </span>
                                     </div>
                                 </div>
 

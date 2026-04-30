@@ -77,10 +77,10 @@ export const Navbar = () => {
 
     const navLinks = [
         { name: 'Inicio', href: 'hero', icon: Fuel },
-        { name: 'Jugar', type: 'modal', icon: Gamepad2 },
+        { name: 'Juegos', href: 'juegos', icon: Gamepad2 },
         { name: 'Premios', href: 'premios', icon: Trophy },
         { name: 'FAQ', href: 'faq', icon: HelpCircle },
-        { name: 'Estaciones', href: 'mapa', icon: MapPin },
+        { name: 'Estación', href: 'mapa', icon: MapPin },
         { name: 'Contacto', href: 'contacto', icon: Phone },
     ];
 
@@ -125,11 +125,10 @@ export const Navbar = () => {
     return (
         <>
             <nav className={`fixed top-0 left-0 right-0 z-[100] transition-all duration-500 ${isScrolled
-                    ? 'bg-white/95 backdrop-blur-md py-3 shadow-lg border-b border-gray-100'
-                    : 'bg-transparent py-4 md:py-6'
+                ? 'bg-white/95 backdrop-blur-md py-3 shadow-lg border-b border-gray-100'
+                : 'bg-transparent py-4 md:py-6'
                 }`}>
                 <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
-
                     <div className="flex items-center lg:order-1">
                         <img
                             src="/images/logo.jpg"
@@ -245,7 +244,7 @@ export const Navbar = () => {
                                 onClick={() => handleNavigation(link)}
                                 className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-black text-white/80 hover:text-white hover:bg-white/10 transition-all uppercase tracking-tight border-none bg-transparent cursor-pointer focus:outline-none"
                             >
-                                <link.icon className={`w-4 h-4 ${link.type === 'modal' ? 'text-amber-500 animate-pulse' : 'text-[#F97316]'}`} />
+                                <link.icon className="w-4 h-4 text-[#F97316]" />
                                 {link.name}
                             </button>
                         ))}
@@ -274,7 +273,7 @@ export const Navbar = () => {
                                         onClick={() => handleNavigation(link)}
                                         className="flex w-full items-center gap-4 py-4 px-4 rounded-2xl font-black text-[#1A1A1A] hover:bg-gray-50 transition-all text-xl border-none bg-transparent text-left focus:outline-none cursor-pointer"
                                     >
-                                        <link.icon className={`w-6 h-6 ${link.type === 'modal' ? 'text-amber-500' : 'text-[#F97316]'}`} />
+                                        <link.icon className="w-6 h-6 text-[#F97316]" />
                                         {link.name}
                                     </button>
                                 ))}
