@@ -22,13 +22,8 @@ export const Hero = () => {
             id="hero"
             className="relative min-h-screen flex items-center bg-[#0F0F0F] overflow-hidden pt-20 md:pt-0"
         >
-            {/* 1. Fondo con textura de asfalto */}
             <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/asphalt.png')] opacity-30 pointer-events-none z-0" />
-
-            {/* 2. DIFUMINADO SUPERIOR: Esto hace que el logo (fuera de este componente) sea legible sin marcos */}
             <div className="absolute top-0 left-0 w-full h-40 bg-gradient-to-b from-white via-white/80 to-transparent opacity-95 z-0" />
-
-            {/* 3. Gradiente radial industrial (Naranja) */}
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_30%,rgba(249,115,22,0.15),transparent_50%)] z-0" />
 
             <div className="container mx-auto px-6 grid lg:grid-cols-2 gap-12 z-10">
