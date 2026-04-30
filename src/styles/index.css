@@ -29,16 +29,22 @@
 }
 
 ::-webkit-scrollbar-track {
-    background: #f1f1f1;
+    background: #F8FAFC;
 }
 
 ::-webkit-scrollbar-thumb {
-    background: #006847;
-    border-radius: 10px;
+    background: linear-gradient(180deg, #F97316 0%, #C2410C 100%);
+    border-radius: 999px;
+    border: 2px solid #F8FAFC;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: #EE3D43;
+    background: linear-gradient(180deg, #FB923C 0%, #EA580C 100%);
+}
+
+* {
+    scrollbar-width: thin;
+    scrollbar-color: #F97316 #F8FAFC;
 }
 
 .alcaraz-map-marker {
@@ -48,15 +54,15 @@
 
 .marker-container {
     position: relative;
-    background-color: #006847;
+    background: linear-gradient(135deg, #F97316 0%, #EA580C 45%, #C2410C 100%);
     width: 46px;
     height: 46px;
     display: flex;
     align-items: center;
     justify-content: center;
     border-radius: 14px;
-    border: 3px solid white;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    border: 3px solid #FFFFFF;
+    box-shadow: 0 10px 25px rgba(249, 115, 22, 0.35);
 }
 
 .marker-pointer {
@@ -68,17 +74,17 @@
     height: 0;
     border-left: 9px solid transparent;
     border-right: 9px solid transparent;
-    border-top: 9px solid white;
+    border-top: 9px solid #FFFFFF;
 }
 
 .leaflet-popup-content-wrapper {
     border-radius: 1.5rem !important;
     padding: 8px !important;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1) !important;
+    box-shadow: 0 16px 35px rgba(26, 26, 26, 0.16) !important;
 }
 
 .leaflet-popup-tip {
-    background: white !important;
+    background: #FFFFFF !important;
 }
 
 .custom-scrollbar::-webkit-scrollbar {
@@ -90,6 +96,10 @@
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: rgba(0, 0, 0, 0.1);
-    border-radius: 10px;
+    background: linear-gradient(180deg, #F97316 0%, #C2410C 100%);
+    border-radius: 999px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, #FB923C 0%, #EA580C 100%);
 }
