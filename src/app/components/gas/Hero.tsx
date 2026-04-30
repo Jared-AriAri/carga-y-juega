@@ -101,7 +101,7 @@ export const Hero = () => {
                         <div className="absolute -inset-4 bg-[#F97316]/20 blur-2xl rounded-full" />
 
                         <img
-                            src="/public/images/hero.png"
+                            src="/images/hero.png"
                             className="relative z-10 rounded-[2.5rem] shadow-[0_0_50px_rgba(0,0,0,0.5)] border-4 border-[#3F3F46] w-full max-w-lg object-cover grayscale-[0.2] hover:grayscale-0 transition-all duration-700"
                             alt="Servicio Mundial Experience"
                         />
