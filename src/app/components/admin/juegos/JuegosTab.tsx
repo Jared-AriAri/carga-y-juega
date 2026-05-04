@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '../../../../lib/supabase';
 import {
@@ -31,15 +31,20 @@ export const JuegosTab = () => {
     const [isDemoMode, setIsDemoMode] = useState(false);
     const [selectedGame, setSelectedGame] = useState<any>(null);
 
-    const playUrl = `${window.location.origin}/juegos`;
+    const activeGame = useMemo(() => games.find(g => g.is_active), [games]);
+
+    const playUrl = useMemo(() => {
+        const base = `${window.location.origin}/juegos`;
+        return activeGame ? `${base}?gameId=${activeGame.id}` : base;
+    }, [activeGame]);
 
     const fetchGames = async () => {
         setLoading(true);
         const { data, error } = await supabase.from('games_catalog').select('*').order('name');
         if (!error && data) {
             setGames(data);
-            const activeGame = data.find(g => g.is_active);
-            if (activeGame && activeGame.difficulty) setGlobalDiff(activeGame.difficulty);
+            const active = data.find(g => g.is_active);
+            if (active && active.difficulty) setGlobalDiff(active.difficulty);
         }
         setLoading(false);
     };
@@ -141,8 +146,8 @@ export const JuegosTab = () => {
                     <div className="relative bg-white p-3 rounded-3xl border-4 border-[#F3F4F6] shadow-inner mb-4 transition-transform group-hover:scale-105 duration-500">
                         <QRCode value={playUrl} size={110} level="H" />
                         <div className="absolute inset-0 flex items-center justify-center">
-                            <div className="bg-white p-1 rounded-lg border border-gray-100 shadow-sm">
-                                <img src="/images/logo.png" className="w-6 h-6 object-contain brightness-0" alt="logo" />
+                            <div className="bg-white p-1 rounded-lg border border-gray-100 shadow-sm overflow-hidden w-8 h-8 flex items-center justify-center">
+                                <img src="/images/logo.jpg" className="w-full h-full object-contain" alt="logo" />
                             </div>
                         </div>
                     </div>
@@ -155,14 +160,13 @@ export const JuegosTab = () => {
                             {copied ? <CheckCircle2 size={12} className="text-[#16A34A]" /> : <Copy size={12} />}
                             {copied ? 'Copiado' : 'Link'}
                         </button>
-                        <a
-                            href={playUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="flex-1 flex items-center justify-center gap-2 py-3 bg-[#1A1A1A] text-white rounded-xl text-[9px] font-black uppercase tracking-tighter hover:bg-[#F97316] transition-colors"
+                        <button
+                            onClick={() => activeGame && openPreview(activeGame, false)}
+                            className="flex-1 flex items-center justify-center gap-2 py-3 bg-[#1A1A1A] text-white rounded-xl text-[9px] font-black uppercase tracking-tighter hover:bg-[#F97316] transition-colors disabled:opacity-50"
+                            disabled={!activeGame}
                         >
                             <ExternalLink size={12} /> Jugar
-                        </a>
+                        </button>
                     </div>
                 </div>
             </div>

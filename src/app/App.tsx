@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Routes, Route, useLocation } from "react-router-dom";
+import { Routes, Route, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { motion, useScroll, useSpring, AnimatePresence } from "framer-motion";
 import { Navbar } from "./components/gas/Navbar";
 import { Hero } from "./components/gas/Hero";
@@ -12,19 +12,12 @@ import TermsPage from "./components/legal/TermsPage";
 import PrivacyPage from "./components/legal/PrivacyPage";
 import RulesPage from "./components/legal/RulesPage";
 import { ResetPasswordPage } from "./auth/ResetPassword";
-
-const BRAND = {
-  primary: "#F97316",
-  secondary: "#C2410C",
-  accent: "#FFB020",
-  dark: "#0F0F0F",
-  charcoal: "#1A1A1A",
-  light: "#F8FAFC",
-  white: "#FFFFFF"
-};
+import { PlayerExperienceModal } from "./components/player/PlayerExperienceModal";
 
 export default function App() {
   const { pathname, hash } = useLocation();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { scrollYProgress } = useScroll();
 
   const scaleX = useSpring(scrollYProgress, {
@@ -36,23 +29,48 @@ export default function App() {
   useEffect(() => {
     if (hash) {
       const id = hash.replace("#", "");
-
       setTimeout(() => {
         const element = document.getElementById(id);
-
         if (element) {
           const offset = 80;
           const bodyRect = document.body.getBoundingClientRect().top;
           const elementRect = element.getBoundingClientRect().top;
           const offsetPosition = elementRect - bodyRect - offset;
-
           window.scrollTo({ top: offsetPosition, behavior: "smooth" });
         }
       }, 300);
-    } else {
+    } else if (pathname !== "/juegos") {
       window.scrollTo(0, 0);
     }
   }, [pathname, hash]);
+
+  const LandingContent = (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.4 }}
+      className="bg-[#F8FAFC]"
+    >
+      <section id="hero">
+        <Hero />
+      </section>
+      <div className="relative z-10 bg-[#F8FAFC]">
+        <section id="juegos" className="bg-[#F8FAFC]">
+          <GameCatalog />
+        </section>
+        <section id="premios" className="bg-[#F8FAFC]">
+          <Leaderboard />
+        </section>
+        <section id="faq" className="bg-[#F8FAFC]">
+          <Faq />
+        </section>
+        <section id="mapa" className="bg-[#0F0F0F]">
+          <Locations />
+        </section>
+      </div>
+    </motion.div>
+  );
 
   return (
     <div className="relative min-h-screen bg-[#F8FAFC] selection:bg-[#F97316] selection:text-white font-sans scroll-smooth">
@@ -66,38 +84,20 @@ export default function App() {
       <main className="flex flex-col w-full bg-[#F8FAFC]">
         <AnimatePresence mode="wait">
           <Routes location={pathname} key={pathname}>
+            <Route path="/" element={LandingContent} />
+
             <Route
-              path="/"
+              path="/juegos"
               element={
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.4 }}
-                  className="bg-[#F8FAFC]"
-                >
-                  <section id="hero">
-                    <Hero />
-                  </section>
-
-                  <div className="relative z-10 bg-[#F8FAFC]">
-                    <section id="juegos" className="bg-[#F8FAFC]">
-                      <GameCatalog />
-                    </section>
-
-                    <section id="premios" className="bg-[#F8FAFC]">
-                      <Leaderboard />
-                    </section>
-
-                    <section id="faq" className="bg-[#F8FAFC]">
-                      <Faq />
-                    </section>
-
-                    <section id="mapa" className="bg-[#0F0F0F]">
-                      <Locations />
-                    </section>
-                  </div>
-                </motion.div>
+                <>
+                  {LandingContent}
+                  <PlayerExperienceModal
+                    isOpen={true}
+                    onClose={() => navigate("/")}
+                    selectedGameId={searchParams.get("gameId") || undefined}
+                    autoStart={true}
+                  />
+                </>
               }
             />
 
