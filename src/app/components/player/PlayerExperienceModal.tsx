@@ -55,11 +55,11 @@ export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({
     const [catalogRewards, setCatalogRewards] = useState<any[]>([])
 
     const BRAND = {
-        name: "CLUB 1978",
-        slug: "club-1978",
-        primary: "#3b82f6",
-        secondary: "#2563eb",
-        logo: "/images/logo.png"
+        name: "Servicio Mundial",
+        slug: "servicio-mundial",
+        primary: "#F97316",
+        secondary: "#C2410C",
+        logo: "/images/logo.jpg"
     }
 
     const GAME_MAP: Record<string, React.FC<any>> = {
@@ -290,7 +290,7 @@ export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({
                             style={{ backgroundColor: `${BRAND.secondary}33` }}
                         />
 
-                        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.10),transparent_35%),linear-gradient(135deg,rgba(59,130,246,0.08),transparent_35%,rgba(255,255,255,0.04))]" />
+                        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.10),transparent_35%),linear-gradient(135deg,rgba(249,115,22,0.08),transparent_35%,rgba(255,255,255,0.04))]" />
                     </div>
 
                     <motion.div
@@ -323,13 +323,13 @@ export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({
                                         >
                                             <div className="relative flex h-24 w-24 items-center justify-center">
                                                 <div className="absolute inset-0 rounded-[2.2rem] blur-2xl opacity-20" style={{ backgroundColor: BRAND.primary }} />
-                                                <div className="relative flex h-24 w-24 items-center justify-center rounded-[2.2rem] border border-blue-100 bg-gradient-to-br from-white via-blue-50 to-blue-100">
-                                                    <Loader2 className="h-11 w-11 animate-spin text-[#3b82f6]" />
+                                                <div className="relative flex h-24 w-24 items-center justify-center rounded-[2.2rem] border border-orange-100 bg-gradient-to-br from-white via-orange-50 to-orange-100">
+                                                    <Loader2 className="h-11 w-11 animate-spin text-[#F97316]" />
                                                 </div>
                                             </div>
 
                                             <div>
-                                                <p className="mb-3 text-[10px] font-black uppercase tracking-[0.34em] text-[#3b82f6]">
+                                                <p className="mb-3 text-[10px] font-black uppercase tracking-[0.34em] text-[#F97316]">
                                                     Cargando sistemas
                                                 </p>
                                                 <p className="text-[11px] font-black uppercase leading-relaxed tracking-[0.18em] text-[#9CA3AF]">
@@ -413,12 +413,17 @@ export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({
                                             )}
 
                                             {step === 'confirmation' && (
-                                                <ConfirmationScreen
-                                                    businessName={BRAND.name}
-                                                    primaryColor={BRAND.primary}
-                                                    secondaryColor={BRAND.secondary}
-                                                    onRestart={onClose}
-                                                />
+                                                <motion.div
+                                                    key="confirmation"
+                                                    className="flex min-h-0 flex-1 flex-col"
+                                                >
+                                                    <ConfirmationScreen
+                                                        businessName={BRAND.name}
+                                                        primaryColor={BRAND.primary}
+                                                        secondaryColor={BRAND.secondary}
+                                                        onRestart={onClose}
+                                                    />
+                                                </motion.div>
                                             )}
                                         </motion.div>
                                     )}
