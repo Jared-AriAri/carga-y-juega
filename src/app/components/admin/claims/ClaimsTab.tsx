@@ -11,48 +11,92 @@ export const ClaimsTab = ({ claims, redeemReward }: any) => {
     const [manualCode, setManualCode] = useState('');
     const [status, setStatus] = useState<{ type: 'success' | 'error' | 'idle'; msg: string; data?: any }>({ type: 'idle', msg: '' });
     const [loading, setLoading] = useState(false);
+    const [cameraError, setCameraError] = useState('');
 
     const scannerRef = useRef<Html5Qrcode | null>(null);
+    const isProcessingRef = useRef(false);
 
     useEffect(() => {
+        let mounted = true;
+
         if (isScanning) {
-            const timer = setTimeout(() => {
-                startCamera();
-            }, 400);
-            return () => clearTimeout(timer);
+            setTimeout(() => {
+                if (mounted) startCamera();
+            }, 300);
         } else {
             stopCamera();
         }
+
+        return () => {
+            mounted = false;
+            stopCamera();
+        };
     }, [isScanning]);
 
     const startCamera = async () => {
+        setCameraError('');
+        isProcessingRef.current = false;
+
         try {
             const scanner = new Html5Qrcode("reader");
             scannerRef.current = scanner;
 
-            await scanner.start(
-                { facingMode: "environment" },
-                { fps: 15, qrbox: { width: 250, height: 250 } },
-                (decodedText) => {
+            const config = {
+                fps: 10,
+                qrbox: { width: 250, height: 250 },
+                aspectRatio: 1.0
+            };
+
+            const successCallback = (decodedText: string) => {
+                if (!isProcessingRef.current) {
+                    isProcessingRef.current = true;
                     handleRedeem(decodedText);
                     setIsScanning(false);
-                },
-                () => { }
-            );
-        } catch (err) {
+                }
+            };
+
+            const errorCallback = () => { };
+
+            try {
+                const devices = await Html5Qrcode.getCameras();
+                if (devices && devices.length > 0) {
+                    const backCamera = devices.find(d =>
+                        d.label.toLowerCase().includes('back') ||
+                        d.label.toLowerCase().includes('trasera') ||
+                        d.label.toLowerCase().includes('environment')
+                    );
+                    const cameraId = backCamera ? backCamera.id : devices[devices.length - 1].id;
+
+                    await scanner.start(cameraId, config, successCallback, errorCallback);
+                    return;
+                }
+            } catch (fetchErr) {
+                console.warn(fetchErr);
+            }
+
+            await scanner.start({ facingMode: "environment" }, config, successCallback, errorCallback);
+
+        } catch (err: any) {
             setIsScanning(false);
-            setStatus({ type: 'error', msg: 'ACCESO A CÁMARA DENEGADO' });
+            setStatus({
+                type: 'error',
+                msg: err?.name === 'NotAllowedError' ? 'PERMISO DE CÁMARA DENEGADO' : 'ERROR AL INICIAR CÁMARA'
+            });
         }
     };
 
     const stopCamera = async () => {
         if (scannerRef.current) {
             try {
-                if (scannerRef.current.isScanning) {
+                const state = scannerRef.current.getState();
+                if (state === 2 || state === 3) {
                     await scannerRef.current.stop();
                 }
+                scannerRef.current.clear();
+            } catch (err) {
+            } finally {
                 scannerRef.current = null;
-            } catch (err) { }
+            }
         }
     };
 
@@ -131,11 +175,20 @@ export const ClaimsTab = ({ claims, redeemReward }: any) => {
                             </div>
 
                             <div className="w-full aspect-square overflow-hidden rounded-[3.5rem] border-4 border-[#3F3F46] bg-black relative shadow-[0_0_50px_rgba(249,115,22,0.2)]">
-                                <div id="reader" className="w-full h-full"></div>
-                                <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
-                                    <div className="w-52 h-52 border-2 border-[#F97316]/40 rounded-3xl animate-pulse" />
-                                    <div className="absolute w-full h-[2px] bg-[#F97316]/40 shadow-[0_0_15px_#F97316] top-1/2 -translate-y-1/2 animate-[scan_2s_ease-in-out_infinite]" />
-                                </div>
+                                {cameraError ? (
+                                    <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-6">
+                                        <AlertCircle size={40} className="text-[#DC2626] mb-4" />
+                                        <p className="text-white font-black text-xs uppercase tracking-widest">{cameraError}</p>
+                                    </div>
+                                ) : (
+                                    <>
+                                        <div id="reader" className="w-full h-full"></div>
+                                        <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
+                                            <div className="w-52 h-52 border-2 border-[#F97316]/40 rounded-3xl animate-pulse" />
+                                            <div className="absolute w-full h-[2px] bg-[#F97316]/40 shadow-[0_0_15px_#F97316] top-1/2 -translate-y-1/2 animate-[scan_2s_ease-in-out_infinite]" />
+                                        </div>
+                                    </>
+                                )}
                             </div>
 
                             <p className="text-[#71717A] font-black text-[10px] uppercase tracking-[0.4em] mt-10 text-center">

@@ -13,7 +13,10 @@ import {
     Loader2,
     Phone,
     Inbox,
-    ChevronLeft
+    ChevronLeft,
+    Eye,
+    EyeOff,
+    RefreshCw
 } from 'lucide-react';
 
 import PrivacyPage from '../components/legal/PrivacyPage';
@@ -27,7 +30,7 @@ interface AuthModalProps {
 
 type AuthMode = 'login' | 'register' | 'recovery' | 'verify' | 'recovery_sent' | 'privacy' | 'rules' | 'terms';
 
-type FieldKey = 'email' | 'password' | 'fullName' | 'phone' | 'policies';
+type FieldKey = 'email' | 'password' | 'confirmPassword' | 'fullName' | 'phone' | 'policies';
 
 type FieldErrors = Partial<Record<FieldKey, string>>;
 
@@ -39,10 +42,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
     const [errors, setErrors] = useState<string[]>([]);
     const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
     const [acceptedPolicies, setAcceptedPolicies] = useState(false);
+    const [showPassword, setShowPassword] = useState(false);
+    const [resendLoading, setResendLoading] = useState(false);
 
     const [formData, setFormData] = useState({
         email: '',
         password: '',
+        confirmPassword: '',
         fullName: '',
         phone: ''
     });
@@ -58,7 +64,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                 setErrors([]);
                 setFieldErrors({});
                 setAcceptedPolicies(false);
-                setFormData({ email: '', password: '', fullName: '', phone: '' });
+                setShowPassword(false);
+                setFormData({ email: '', password: '', confirmPassword: '', fullName: '', phone: '' });
             }, 300);
             document.body.style.overflow = 'unset';
         } else {
@@ -79,7 +86,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
         });
     };
 
-    const updateFormField = (field: 'email' | 'password' | 'fullName' | 'phone', value: string) => {
+    const updateFormField = (field: FieldKey, value: string) => {
         setFormData(prev => ({ ...prev, [field]: value }));
         cleanFieldError(field);
         setStatus(null);
@@ -99,6 +106,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
 
         const email = formData.email.trim();
         const password = formData.password.trim();
+        const confirmPassword = formData.confirmPassword.trim();
         const fullName = formData.fullName.trim();
         const phone = formData.phone.trim();
 
@@ -121,6 +129,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
             if (!acceptedPolicies) {
                 nextErrors.policies = 'Debes aceptar reglas, términos y privacidad.';
                 errorFields.push('policies');
+            }
+
+            if (password !== confirmPassword) {
+                nextErrors.confirmPassword = 'Las contraseñas no coinciden.';
+                errorFields.push('confirmPassword');
             }
         }
 
@@ -155,6 +168,32 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
         setFieldErrors({});
         setStatus(null);
         return true;
+    };
+
+    const handleResend = async () => {
+        setResendLoading(true);
+        setStatus(null);
+        const email = formData.email.trim().toLowerCase();
+
+        try {
+            if (mode === 'verify') {
+                const { error } = await supabase.auth.resend({
+                    type: 'signup',
+                    email
+                });
+                if (error) throw error;
+            } else {
+                const { error } = await supabase.auth.resetPasswordForEmail(email, {
+                    redirectTo: `${window.location.origin}/reset-password`
+                });
+                if (error) throw error;
+            }
+            setStatus({ type: 'success', msg: 'CORREO REENVIADO EXITOSAMENTE' });
+        } catch (err: any) {
+            setStatus({ type: 'error', msg: 'ERROR AL REENVIAR. INTENTA DE NUEVO.' });
+        } finally {
+            setResendLoading(false);
+        }
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -219,10 +258,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
         setStatus(null);
         setErrors([]);
         setFieldErrors({});
+        setShowPassword(false);
     };
 
     const inputClasses = (field: FieldKey) => `
-        w-full pl-14 pr-6 py-5 rounded-[1.45rem] outline-none transition-all duration-300
+        w-full pl-14 pr-14 py-5 rounded-[1.45rem] outline-none transition-all duration-300
         font-black text-[12px] uppercase tracking-[0.12em] placeholder:text-[#9CA3AF]
         border
         ${errors.includes(field)
@@ -328,21 +368,50 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                         </span>
                     </h2>
 
-                    <p className="max-w-xs px-3 text-xs font-black uppercase leading-relaxed tracking-[0.12em] text-[#6B7280]">
-                        Hemos enviado un enlace de acceso a:
-                        <span className="mt-4 block break-all text-base font-black italic tracking-tight text-[#111827]">
-                            {formData.email.trim().toLowerCase()}
-                        </span>
-                    </p>
+                    <div className="space-y-4 max-w-xs px-3">
+                        <p className="text-xs font-black uppercase leading-relaxed tracking-[0.12em] text-[#6B7280]">
+                            Hemos enviado un enlace a:
+                            <span className="mt-2 block break-all text-base font-black italic tracking-tight text-[#111827]">
+                                {formData.email.trim().toLowerCase()}
+                            </span>
+                        </p>
 
-                    <motion.button
-                        whileHover={{ scale: 1.04 }}
-                        whileTap={{ scale: 0.96 }}
-                        onClick={onClose}
-                        className="mt-10 rounded-full bg-[#1A1A1A] px-12 py-5 text-xs font-black uppercase tracking-[0.24em] text-white shadow-[0_24px_60px_rgba(26,26,26,0.28)] transition-all hover:bg-black"
-                    >
-                        Entendido
-                    </motion.button>
+                        <div className="rounded-2xl bg-amber-50 border border-amber-100 p-4 text-[10px] font-black uppercase tracking-wider text-amber-800 leading-normal">
+                            ⚠️ Revisa tu carpeta de Spam o Correo no deseado si no lo ves en unos minutos.
+                        </div>
+
+                        <AnimatePresence>
+                            {status && (
+                                <motion.div
+                                    initial={{ opacity: 0, y: 5 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    className={`text-[10px] font-black uppercase p-3 rounded-xl border ${status.type === 'success' ? 'bg-green-50 border-green-100 text-green-700' : 'bg-red-50 border-red-100 text-red-700'}`}
+                                >
+                                    {status.msg}
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
+
+                        <div className="flex flex-col gap-3 pt-4">
+                            <button
+                                onClick={handleResend}
+                                disabled={resendLoading}
+                                className="flex items-center justify-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-[#F97316] hover:text-[#EA580C] transition-colors disabled:opacity-50"
+                            >
+                                {resendLoading ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />}
+                                Reenviar correo
+                            </button>
+
+                            <motion.button
+                                whileHover={{ scale: 1.04 }}
+                                whileTap={{ scale: 0.96 }}
+                                onClick={onClose}
+                                className="rounded-full bg-[#1A1A1A] px-12 py-5 text-xs font-black uppercase tracking-[0.24em] text-white shadow-[0_24px_60px_rgba(26,26,26,0.28)] transition-all hover:bg-black"
+                            >
+                                Entendido
+                            </motion.button>
+                        </div>
+                    </div>
                 </motion.div>
             );
         }
@@ -423,18 +492,47 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                 </div>
 
                 {(mode === 'login' || mode === 'register') && (
-                    <div>
-                        <div className="relative group">
-                            <Lock className={iconClasses('password')} />
-                            <input
-                                type="password"
-                                placeholder="CONTRASEÑA"
-                                className={inputClasses('password')}
-                                value={formData.password}
-                                onChange={(e) => updateFormField('password', e.target.value)}
-                            />
+                    <div className="space-y-4">
+                        <div>
+                            <div className="relative group">
+                                <Lock className={iconClasses('password')} />
+                                <input
+                                    type={showPassword ? "text" : "password"}
+                                    placeholder="CONTRASEÑA"
+                                    className={inputClasses('password')}
+                                    value={formData.password}
+                                    onChange={(e) => updateFormField('password', e.target.value)}
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => setShowPassword(!showPassword)}
+                                    className="absolute right-5 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#F97316] transition-colors p-1"
+                                >
+                                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                                </button>
+                            </div>
+                            <AnimatePresence>{fieldMessage('password')}</AnimatePresence>
                         </div>
-                        <AnimatePresence>{fieldMessage('password')}</AnimatePresence>
+
+                        {mode === 'register' && (
+                            <motion.div
+                                initial={{ opacity: 0, height: 0 }}
+                                animate={{ opacity: 1, height: 'auto' }}
+                                exit={{ opacity: 0, height: 0 }}
+                            >
+                                <div className="relative group">
+                                    <Lock className={iconClasses('confirmPassword')} />
+                                    <input
+                                        type={showPassword ? "text" : "password"}
+                                        placeholder="CONFIRMAR CONTRASEÑA"
+                                        className={inputClasses('confirmPassword')}
+                                        value={formData.confirmPassword}
+                                        onChange={(e) => updateFormField('confirmPassword', e.target.value)}
+                                    />
+                                </div>
+                                <AnimatePresence>{fieldMessage('confirmPassword')}</AnimatePresence>
+                            </motion.div>
+                        )}
                     </div>
                 )}
 

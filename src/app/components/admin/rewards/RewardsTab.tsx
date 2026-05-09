@@ -27,6 +27,7 @@ export const RewardsTab = ({
             description: data.description || '',
             stock: Number(data.stock),
             probability: Number(data.probability),
+            duration: Number(data.duration), // <--- CRITICAL: Debe ir aquí
             is_active: data.is_active ?? true
         };
 

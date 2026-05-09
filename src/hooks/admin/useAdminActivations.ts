@@ -50,6 +50,7 @@ export const useAdminActivations = () => {
                 image_url: finalImageUrl,
                 stock: parseInt(reward.stock) || 0,
                 probability: parseFloat(reward.probability) || 0,
+                duration: parseInt(reward.duration) || 0,
                 is_active: reward.is_active
             };
 

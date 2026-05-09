@@ -111,12 +111,16 @@ export const RewardForm = ({ editingReward, onSave, onCancel }: any) => {
         try {
             const cleanTitle = formData.title.trim();
             const payload = {
-                ...formData,
+                id: formData.id,
                 title: cleanTitle,
                 name: cleanTitle,
+                description: formData.description,
                 stock: Number(formData.stock),
                 probability: Number(formData.probability),
-                duration: Number(formData.duration)
+                duration: Number(formData.duration),
+                is_active: formData.is_active,
+                remove_image: formData.remove_image,
+                image_url: formData.image_url
             };
 
             const result = await onSave(payload, imageFile);
