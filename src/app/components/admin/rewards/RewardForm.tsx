@@ -90,7 +90,6 @@ export const RewardForm = ({ editingReward, onSave, onCancel }: any) => {
         const durationValue = Number(formData.duration);
 
         if (!formData.title.trim()) newErrors.push('El nombre del premio es obligatorio');
-        if (!formData.image_url && !formData.image) newErrors.push('Debes subir una imagen');
         if (!formData.stock || Number.isNaN(stockValue) || stockValue < 0) newErrors.push('El stock no es válido');
         if (!formData.probability || Number.isNaN(probabilityValue) || probabilityValue <= 0 || probabilityValue > 100) {
             newErrors.push('La probabilidad debe estar entre 0.1 y 100');
