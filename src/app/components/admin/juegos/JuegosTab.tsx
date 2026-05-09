@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { supabase } from "../../../../lib/supabase";
 import {
@@ -13,19 +13,23 @@ import {
     LayoutDashboard,
     QrCode,
     ExternalLink,
-    Copy
+    Copy,
+    Download
 } from "lucide-react";
 import QRCode from "react-qr-code";
 
 import { PlayerExperienceModal } from "../../player/PlayerExperienceModal";
 
 export const JuegosTab = () => {
+    const qrRef = useRef<HTMLDivElement | null>(null);
+
     const [games, setGames] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const [globalDiff, setGlobalDiff] = useState("media");
     const [isUpdating, setIsUpdating] = useState(false);
     const [status, setStatus] = useState<{ type: "success" | "error" | "idle"; msg: string }>({ type: "idle", msg: "" });
     const [copied, setCopied] = useState(false);
+    const [downloadingQr, setDownloadingQr] = useState(false);
 
     const [isExperienceOpen, setIsExperienceOpen] = useState(false);
     const [isDemoMode, setIsDemoMode] = useState(false);
@@ -37,6 +41,49 @@ export const JuegosTab = () => {
         const base = `${window.location.origin}/juegos`;
         return activeGame ? `${base}?gameId=${activeGame.id}` : base;
     }, [activeGame]);
+
+    const loadImage = (src: string) => {
+        return new Promise<HTMLImageElement>((resolve, reject) => {
+            const image = new Image();
+            image.crossOrigin = "anonymous";
+            image.onload = () => resolve(image);
+            image.onerror = reject;
+            image.src = src;
+        });
+    };
+
+    const drawRoundedRect = (
+        ctx: CanvasRenderingContext2D,
+        x: number,
+        y: number,
+        width: number,
+        height: number,
+        radius: number,
+        fillStyle: string
+    ) => {
+        ctx.fillStyle = fillStyle;
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.lineTo(x + width - radius, y);
+        ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+        ctx.lineTo(x + width, y + height - radius);
+        ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+        ctx.lineTo(x + radius, y + height);
+        ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+        ctx.lineTo(x, y + radius);
+        ctx.quadraticCurveTo(x, y, x + radius, y);
+        ctx.closePath();
+        ctx.fill();
+    };
+
+    const sanitizeFileName = (name: string) => {
+        return name
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/(^-|-$)+/g, "");
+    };
 
     const fetchGames = async () => {
         setLoading(true);
@@ -67,6 +114,81 @@ export const JuegosTab = () => {
         await navigator.clipboard.writeText(playUrl);
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
+    };
+
+    const downloadQrAsPng = async () => {
+        if (!qrRef.current || !activeGame || downloadingQr) return;
+
+        const svg = qrRef.current.querySelector("svg");
+        if (!svg) return;
+
+        setDownloadingQr(true);
+
+        try {
+            const clonedSvg = svg.cloneNode(true) as SVGSVGElement;
+            clonedSvg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+            clonedSvg.setAttribute("width", "1024");
+            clonedSvg.setAttribute("height", "1024");
+
+            const svgString = new XMLSerializer().serializeToString(clonedSvg);
+            const svgBlob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
+            const svgUrl = URL.createObjectURL(svgBlob);
+            const qrImage = await loadImage(svgUrl);
+
+            const canvas = document.createElement("canvas");
+            const size = 1400;
+            const padding = 120;
+            const qrSize = size - padding * 2;
+            const ctx = canvas.getContext("2d");
+
+            if (!ctx) {
+                URL.revokeObjectURL(svgUrl);
+                setDownloadingQr(false);
+                return;
+            }
+
+            canvas.width = size;
+            canvas.height = size;
+
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fillRect(0, 0, size, size);
+            ctx.drawImage(qrImage, padding, padding, qrSize, qrSize);
+
+            URL.revokeObjectURL(svgUrl);
+
+            try {
+                const logo = await loadImage("/images/logo.jpg");
+                const logoBox = 260;
+                const logoSize = 190;
+                const logoBoxX = (size - logoBox) / 2;
+                const logoBoxY = (size - logoBox) / 2;
+                const logoX = (size - logoSize) / 2;
+                const logoY = (size - logoSize) / 2;
+
+                drawRoundedRect(ctx, logoBoxX, logoBoxY, logoBox, logoBox, 48, "#FFFFFF");
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.roundRect(logoX, logoY, logoSize, logoSize, 28);
+                ctx.clip();
+                ctx.drawImage(logo, logoX, logoY, logoSize, logoSize);
+                ctx.restore();
+            } catch {
+                drawRoundedRect(ctx, size / 2 - 95, size / 2 - 95, 190, 190, 40, "#FFFFFF");
+            }
+
+            const link = document.createElement("a");
+            link.download = `qr-${sanitizeFileName(activeGame.name || "juego")}.png`;
+            link.href = canvas.toDataURL("image/png");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            setStatus({ type: "success", msg: "QR DESCARGADO EN PNG" });
+            setTimeout(() => setStatus({ type: "idle", msg: "" }), 2500);
+        } finally {
+            setDownloadingQr(false);
+        }
     };
 
     const updateGlobalDifficulty = async (newDiff: string) => {
@@ -166,8 +288,8 @@ export const JuegosTab = () => {
                                     disabled={isUpdating}
                                     onClick={() => updateGlobalDifficulty(level)}
                                     className={`relative p-5 rounded-[1.8rem] border-none cursor-pointer transition-all flex flex-col items-center gap-2 ${globalDiff === level
-                                            ? "bg-white text-[#1A1A1A] shadow-xl shadow-orange-500/10"
-                                            : "bg-white/5 text-gray-500 hover:bg-white/10"
+                                        ? "bg-white text-[#1A1A1A] shadow-xl shadow-orange-500/10"
+                                        : "bg-white/5 text-gray-500 hover:bg-white/10"
                                         }`}
                                 >
                                     <div className={`${globalDiff === level ? diffMap[level].color : "text-current"}`}>
@@ -194,28 +316,40 @@ export const JuegosTab = () => {
                         </span>
                     </div>
 
-                    <div className="relative bg-white p-3 rounded-3xl border-4 border-[#F3F4F6] shadow-inner mb-4 transition-transform group-hover:scale-105 duration-500">
+                    <div
+                        ref={qrRef}
+                        className="relative bg-white p-3 rounded-3xl border-4 border-[#F3F4F6] shadow-inner mb-4 transition-transform group-hover:scale-105 duration-500"
+                    >
                         <QRCode value={playUrl} size={110} level="H" />
 
-                        <div className="absolute inset-0 flex items-center justify-center">
+                        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                             <div className="bg-white p-1 rounded-lg border border-gray-100 shadow-sm overflow-hidden w-8 h-8 flex items-center justify-center">
                                 <img src="/images/logo.jpg" className="w-full h-full object-contain" alt="logo" />
                             </div>
                         </div>
                     </div>
 
-                    <div className="flex w-full gap-2">
+                    <div className="grid grid-cols-3 w-full gap-2">
                         <button
                             onClick={copyToClipboard}
-                            className="flex-1 flex items-center justify-center gap-2 py-3 bg-[#F3F4F6] rounded-xl text-[9px] font-black uppercase tracking-tighter hover:bg-[#E5E7EB] transition-colors"
+                            className="flex items-center justify-center gap-1.5 py-3 bg-[#F3F4F6] rounded-xl text-[8px] font-black uppercase tracking-tighter hover:bg-[#E5E7EB] transition-colors"
                         >
                             {copied ? <CheckCircle2 size={12} className="text-[#16A34A]" /> : <Copy size={12} />}
-                            {copied ? "Copiado" : "Link"}
+                            {copied ? "OK" : "Link"}
+                        </button>
+
+                        <button
+                            onClick={downloadQrAsPng}
+                            disabled={!activeGame || downloadingQr}
+                            className="flex items-center justify-center gap-1.5 py-3 bg-[#F97316] text-white rounded-xl text-[8px] font-black uppercase tracking-tighter hover:bg-[#EA580C] transition-colors disabled:opacity-50"
+                        >
+                            {downloadingQr ? <Loader2 size={12} className="animate-spin" /> : <Download size={12} />}
+                            PNG
                         </button>
 
                         <button
                             onClick={handlePlay}
-                            className="flex-1 flex items-center justify-center gap-2 py-3 bg-[#1A1A1A] text-white rounded-xl text-[9px] font-black uppercase tracking-tighter hover:bg-[#F97316] transition-colors disabled:opacity-50"
+                            className="flex items-center justify-center gap-1.5 py-3 bg-[#1A1A1A] text-white rounded-xl text-[8px] font-black uppercase tracking-tighter hover:bg-[#F97316] transition-colors disabled:opacity-50"
                             disabled={!activeGame}
                         >
                             <ExternalLink size={12} />

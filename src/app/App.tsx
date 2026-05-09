@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Routes, Route, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { motion, useScroll, useSpring, AnimatePresence } from "framer-motion";
 import { Loader2, LockKeyhole, LogIn } from "lucide-react";
@@ -13,6 +13,7 @@ import TermsPage from "./components/legal/TermsPage";
 import PrivacyPage from "./components/legal/PrivacyPage";
 import RulesPage from "./components/legal/RulesPage";
 import { ResetPasswordPage } from "./auth/ResetPassword";
+import { AuthModal } from "./auth/AuthModal";
 import { PlayerExperienceModal } from "./components/player/PlayerExperienceModal";
 import { useAuth } from "../context/AuthContext";
 
@@ -24,8 +25,14 @@ export default function App() {
   const { user, loading } = useAuth();
   const { scrollYProgress } = useScroll();
 
+  const [isAuthOpen, setIsAuthOpen] = useState(false);
+  const [pendingGameRedirect, setPendingGameRedirect] = useState<string | null>(null);
+
   const selectedGameId = searchParams.get("gameId") || undefined;
-  const cleanGamePath = selectedGameId ? `/juegos?gameId=${encodeURIComponent(selectedGameId)}` : "/juegos";
+
+  const cleanGamePath = useMemo(() => {
+    return selectedGameId ? `/juegos?gameId=${encodeURIComponent(selectedGameId)}` : "/juegos";
+  }, [selectedGameId]);
 
   const scaleX = useSpring(scrollYProgress, {
     stiffness: 100,
@@ -52,47 +59,42 @@ export default function App() {
   }, [pathname, hash]);
 
   useEffect(() => {
+    if (pathname !== "/juegos") return;
+    if (loading) return;
+
+    if (!user) {
+      setPendingGameRedirect(cleanGamePath);
+      sessionStorage.setItem("pending_game_redirect", cleanGamePath);
+    }
+  }, [pathname, loading, user, cleanGamePath]);
+
+  useEffect(() => {
     if (loading || !user) return;
 
-    const pendingGameRedirect = sessionStorage.getItem("pending_game_redirect");
+    const savedRedirect = sessionStorage.getItem("pending_game_redirect");
+    const targetRedirect = pendingGameRedirect || savedRedirect;
 
-    if (!pendingGameRedirect) return;
+    if (!targetRedirect) return;
 
     sessionStorage.removeItem("pending_game_redirect");
+    setPendingGameRedirect(null);
+    setIsAuthOpen(false);
 
     const currentPath = `${pathname}${search}`;
 
-    if (currentPath !== pendingGameRedirect) {
-      navigate(pendingGameRedirect, { replace: true });
+    if (currentPath !== targetRedirect) {
+      navigate(targetRedirect, { replace: true });
     }
-  }, [loading, user, pathname, search, navigate]);
+  }, [loading, user, pendingGameRedirect, pathname, search, navigate]);
 
   const handleRequireLogin = () => {
+    setPendingGameRedirect(cleanGamePath);
     sessionStorage.setItem("pending_game_redirect", cleanGamePath);
+    setIsAuthOpen(true);
+  };
 
-    window.dispatchEvent(
-      new CustomEvent("open-auth-modal", {
-        detail: {
-          mode: "login",
-          redirect: cleanGamePath
-        }
-      })
-    );
-
-    window.dispatchEvent(
-      new CustomEvent("openAuthModal", {
-        detail: {
-          mode: "login",
-          redirect: cleanGamePath
-        }
-      })
-    );
-
-    const nextParams = new URLSearchParams(searchParams);
-    nextParams.set("auth", "login");
-    nextParams.set("redirect", cleanGamePath);
-
-    navigate(`/juegos?${nextParams.toString()}`, { replace: true });
+  const handleCloseAuth = () => {
+    setIsAuthOpen(false);
   };
 
   const LandingContent = (
@@ -146,6 +148,7 @@ export default function App() {
               <h2 className="text-[#1A1A1A] text-xl font-black uppercase tracking-tight">
                 Validando sesión
               </h2>
+
               <p className="text-[#6B7280] text-sm font-semibold leading-relaxed">
                 Estamos revisando tu acceso antes de iniciar el juego.
               </p>
@@ -240,6 +243,11 @@ export default function App() {
       </main>
 
       <Footer />
+
+      <AuthModal
+        isOpen={isAuthOpen}
+        onClose={handleCloseAuth}
+      />
     </div>
   );
 }
