@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { X, Trophy, Gift, Calendar, CheckCircle2, Clock, ChevronRight, Fuel, Loader2, Zap, ArrowLeft, Copy, CheckCircle } from 'lucide-react'
+import { X, Trophy, Gift, Calendar, CheckCircle2, Clock, ChevronRight, Fuel, Loader2, Zap, ArrowLeft, Copy, CheckCircle, AlertCircle } from 'lucide-react'
 import { useRewards } from '../../../hooks/user/useRewards'
 import QRCode from 'react-qr-code'
 
@@ -25,6 +25,11 @@ export const RewardsModal: React.FC<RewardsModalProps> = ({ isOpen, onClose }) =
     const resetAndClose = () => {
         setSelectedReward(null)
         onClose()
+    }
+
+    const isExpired = (expiresAt: string | null) => {
+        if (!expiresAt) return false
+        return new Date(expiresAt) < new Date()
     }
 
     return (
@@ -163,6 +168,7 @@ export const RewardsModal: React.FC<RewardsModalProps> = ({ isOpen, onClose }) =
                                                         item={item}
                                                         index={index}
                                                         onClick={() => setSelectedReward(item)}
+                                                        isExpired={isExpired(item.expires_at)}
                                                     />
                                                 ))}
                                             </div>
@@ -222,6 +228,7 @@ export const RewardsModal: React.FC<RewardsModalProps> = ({ isOpen, onClose }) =
                                                         value={selectedReward.code || "PENDING"}
                                                         size={180}
                                                         level="H"
+                                                        fgColor={isExpired(selectedReward.expires_at) || selectedReward.redeemed ? "#9CA3AF" : "#000000"}
                                                     />
                                                 </div>
                                             </div>
@@ -246,22 +253,24 @@ export const RewardsModal: React.FC<RewardsModalProps> = ({ isOpen, onClose }) =
                                                 initial={{ opacity: 0, y: 12 }}
                                                 animate={{ opacity: 1, y: 0 }}
                                                 transition={{ duration: 0.24, delay: 0.08 }}
-                                                onClick={() => handleCopy(selectedReward.code)}
-                                                className="group w-full cursor-pointer rounded-[2rem] border border-[#E5E7EB] bg-white/90 px-5 py-5 shadow-[0_16px_35px_rgba(17,24,39,0.04)] transition-all duration-300 active:scale-[0.98] hover:border-[#F97316] hover:shadow-[0_0_0_5px_rgba(249,115,22,0.10),0_18px_40px_rgba(249,115,22,0.08)]"
+                                                onClick={() => !isExpired(selectedReward.expires_at) && !selectedReward.redeemed && handleCopy(selectedReward.code)}
+                                                className={`group w-full rounded-[2rem] border bg-white/90 px-5 py-5 shadow-[0_16px_35px_rgba(17,24,39,0.04)] transition-all duration-300 ${isExpired(selectedReward.expires_at) || selectedReward.redeemed ? 'border-[#E5E7EB] opacity-60 cursor-not-allowed' : 'border-[#E5E7EB] cursor-pointer active:scale-[0.98] hover:border-[#F97316] hover:shadow-[0_0_0_5px_rgba(249,115,22,0.10),0_18px_40px_rgba(249,115,22,0.08)]'}`}
                                             >
                                                 <span className="mb-2 block text-[8px] font-black uppercase tracking-[0.3em] text-[#9CA3AF]">
                                                     Código para canjear
                                                 </span>
 
                                                 <div className="flex items-center justify-center gap-3">
-                                                    <span className="break-all font-mono text-2xl font-black tracking-widest text-[#111827]">
+                                                    <span className={`break-all font-mono text-2xl font-black tracking-widest ${isExpired(selectedReward.expires_at) || selectedReward.redeemed ? 'text-[#9CA3AF] line-through' : 'text-[#111827]'}`}>
                                                         {selectedReward.code || '------'}
                                                     </span>
 
-                                                    {copied ? (
-                                                        <CheckCircle size={19} className="shrink-0 text-[#16A34A] drop-shadow-[0_0_8px_rgba(22,163,74,0.25)]" />
-                                                    ) : (
-                                                        <Copy size={19} className="shrink-0 text-[#CBD5E1] transition-all group-hover:text-[#F97316] group-hover:drop-shadow-[0_0_8px_rgba(249,115,22,0.35)]" />
+                                                    {!isExpired(selectedReward.expires_at) && !selectedReward.redeemed && (
+                                                        copied ? (
+                                                            <CheckCircle size={19} className="shrink-0 text-[#16A34A] drop-shadow-[0_0_8px_rgba(22,163,74,0.25)]" />
+                                                        ) : (
+                                                            <Copy size={19} className="shrink-0 text-[#CBD5E1] transition-all group-hover:text-[#F97316] group-hover:drop-shadow-[0_0_8px_rgba(249,115,22,0.35)]" />
+                                                        )
                                                     )}
                                                 </div>
                                             </motion.div>
@@ -285,17 +294,31 @@ export const RewardsModal: React.FC<RewardsModalProps> = ({ isOpen, onClose }) =
                                                 initial={{ opacity: 0, y: 12 }}
                                                 animate={{ opacity: 1, y: 0 }}
                                                 transition={{ duration: 0.24, delay: 0.16 }}
-                                                className="rounded-[2rem] border border-[#FED7AA] bg-[#FFF7ED] p-5 text-center"
+                                                className={`rounded-[2rem] border p-5 text-center ${isExpired(selectedReward.expires_at) ? 'border-[#FCA5A5] bg-[#FEF2F2]' : 'border-[#FED7AA] bg-[#FFF7ED]'}`}
                                             >
                                                 <div className="mb-2 flex items-center justify-center gap-2">
-                                                    <Gift className="h-4 w-4 text-[#F97316]" />
-                                                    <span className="text-[9px] font-black uppercase tracking-[0.24em] text-[#F97316]">
-                                                        Presenta este código al personal
-                                                    </span>
+                                                    {isExpired(selectedReward.expires_at) ? (
+                                                        <>
+                                                            <AlertCircle className="h-4 w-4 text-[#DC2626]" />
+                                                            <span className="text-[9px] font-black uppercase tracking-[0.24em] text-[#DC2626]">
+                                                                Este premio ha expirado
+                                                            </span>
+                                                        </>
+                                                    ) : (
+                                                        <>
+                                                            <Gift className="h-4 w-4 text-[#F97316]" />
+                                                            <span className="text-[9px] font-black uppercase tracking-[0.24em] text-[#F97316]">
+                                                                Presenta este código al personal
+                                                            </span>
+                                                        </>
+                                                    )}
                                                 </div>
 
-                                                <p className="text-[10px] font-bold uppercase leading-relaxed tracking-[0.12em] text-[#9CA3AF]">
-                                                    El QR y el código pertenecen a esta recompensa
+                                                <p className={`text-[10px] font-bold uppercase leading-relaxed tracking-[0.12em] ${isExpired(selectedReward.expires_at) ? 'text-[#EF4444]' : 'text-[#9CA3AF]'}`}>
+                                                    {isExpired(selectedReward.expires_at)
+                                                        ? `Expiró el ${selectedReward.expires_at ? new Date(selectedReward.expires_at).toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' }) : '---'}`
+                                                        : 'El QR y el código pertenecen a esta recompensa'
+                                                    }
                                                 </p>
                                             </motion.div>
                                         </div>
@@ -316,9 +339,10 @@ export const RewardsModal: React.FC<RewardsModalProps> = ({ isOpen, onClose }) =
     )
 }
 
-const RewardCard = ({ item, index, onClick }: { item: any, index: number, onClick: () => void }) => {
+const RewardCard = ({ item, index, onClick, isExpired }: { item: any, index: number, onClick: () => void, isExpired: boolean }) => {
     const catalog = item.rewards_catalog
-    const date = new Date(item.created_at).toLocaleDateString('es-MX', { day: '2-digit', month: 'short' })
+    const createdDate = new Date(item.created_at).toLocaleDateString('es-MX', { day: '2-digit', month: 'short' })
+    const expireDate = item.expires_at ? new Date(item.expires_at).toLocaleDateString('es-MX', { day: '2-digit', month: 'short' }) : null
 
     return (
         <motion.div
@@ -328,23 +352,23 @@ const RewardCard = ({ item, index, onClick }: { item: any, index: number, onClic
             whileHover={{ y: -3 }}
             whileTap={{ scale: 0.98 }}
             onClick={onClick}
-            className="group relative flex cursor-pointer items-center gap-4 overflow-hidden rounded-[2rem] border border-[#E5E7EB] bg-white/90 p-4 shadow-[0_16px_35px_rgba(17,24,39,0.04)] transition-all duration-300 hover:border-[#F97316]/60 hover:shadow-[0_0_0_5px_rgba(249,115,22,0.08),0_20px_50px_rgba(249,115,22,0.12)]"
+            className={`group relative flex cursor-pointer items-center gap-4 overflow-hidden rounded-[2rem] border bg-white/90 p-4 shadow-[0_16px_35px_rgba(17,24,39,0.04)] transition-all duration-300 ${isExpired && !item.redeemed ? 'border-[#FCA5A5]/60 bg-red-50/50 hover:border-[#EF4444]' : 'border-[#E5E7EB] hover:border-[#F97316]/60 hover:shadow-[0_0_0_5px_rgba(249,115,22,0.08),0_20px_50px_rgba(249,115,22,0.12)]'}`}
         >
             <div className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                <div className="absolute -right-10 -top-10 h-28 w-28 rounded-full bg-[#F97316]/10 blur-2xl" />
-                <div className="absolute -bottom-12 left-10 h-24 w-24 rounded-full bg-[#EA580C]/10 blur-2xl" />
+                <div className={`absolute -right-10 -top-10 h-28 w-28 rounded-full blur-2xl ${isExpired && !item.redeemed ? 'bg-red-500/10' : 'bg-[#F97316]/10'}`} />
+                <div className={`absolute -bottom-12 left-10 h-24 w-24 rounded-full blur-2xl ${isExpired && !item.redeemed ? 'bg-rose-500/10' : 'bg-[#EA580C]/10'}`} />
             </div>
 
-            <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-[#FED7AA] bg-[#FFF7ED] shadow-inner">
+            <div className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border shadow-inner ${isExpired && !item.redeemed ? 'border-red-200 bg-red-50 opacity-60' : 'border-[#FED7AA] bg-[#FFF7ED]'}`}>
                 {catalog.image_url ? (
                     <img
                         src={catalog.image_url}
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                        className={`h-full w-full object-cover transition-transform duration-500 group-hover:scale-110 ${isExpired && !item.redeemed ? 'grayscale' : ''}`}
                         alt=""
                     />
                 ) : (
-                    <div className="flex h-full w-full items-center justify-center text-[#F97316]">
-                        <Fuel className="h-6 w-6 drop-shadow-[0_0_8px_rgba(249,115,22,0.25)]" />
+                    <div className={`flex h-full w-full items-center justify-center ${isExpired && !item.redeemed ? 'text-red-300' : 'text-[#F97316]'}`}>
+                        <Fuel className={`h-6 w-6 ${isExpired && !item.redeemed ? '' : 'drop-shadow-[0_0_8px_rgba(249,115,22,0.25)]'}`} />
                     </div>
                 )}
 
@@ -353,26 +377,33 @@ const RewardCard = ({ item, index, onClick }: { item: any, index: number, onClic
 
             <div className="relative min-w-0 flex-1">
                 <div className="mb-2 flex flex-wrap items-center gap-2">
-                    <span className="rounded-full border border-[#FED7AA] bg-[#FFF7ED] px-2.5 py-1 font-mono text-[8px] font-black uppercase tracking-[0.12em] text-[#EA580C]">
+                    <span className={`rounded-full border px-2.5 py-1 font-mono text-[8px] font-black uppercase tracking-[0.12em] ${isExpired && !item.redeemed ? 'border-red-200 bg-red-50 text-red-500 line-through' : 'border-[#FED7AA] bg-[#FFF7ED] text-[#EA580C]'}`}>
                         Código: {item.code || '---'}
                     </span>
 
                     <div className="flex items-center gap-1 text-[8px] font-black uppercase tracking-[0.08em] text-[#9CA3AF]">
                         <Calendar size={10} />
-                        {date}
+                        {createdDate}
                     </div>
                 </div>
 
-                <h3 className="mb-2 truncate text-lg font-black uppercase italic leading-none tracking-tighter text-[#111827]">
+                <h3 className={`mb-2 truncate text-lg font-black uppercase italic leading-none tracking-tighter ${isExpired && !item.redeemed ? 'text-gray-400' : 'text-[#111827]'}`}>
                     {catalog.title}
                 </h3>
 
-                <div className="flex items-center">
+                <div className="flex flex-wrap items-center gap-2">
                     {item.redeemed ? (
                         <div className="inline-flex items-center gap-1.5 rounded-full border border-[#BBF7D0] bg-[#F0FDF4] px-2.5 py-1">
                             <CheckCircle2 size={10} className="text-[#16A34A]" />
                             <span className="text-[8px] font-black uppercase tracking-widest text-[#16A34A]">
                                 Canjeado
+                            </span>
+                        </div>
+                    ) : isExpired ? (
+                        <div className="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-2.5 py-1">
+                            <AlertCircle size={10} className="text-red-500" />
+                            <span className="text-[8px] font-black uppercase tracking-widest text-red-500">
+                                Expirado
                             </span>
                         </div>
                     ) : (
@@ -383,10 +414,16 @@ const RewardCard = ({ item, index, onClick }: { item: any, index: number, onClic
                             </span>
                         </div>
                     )}
+
+                    {!item.redeemed && !isExpired && expireDate && (
+                        <span className="text-[8px] font-bold uppercase tracking-widest text-gray-400">
+                            Expira: {expireDate}
+                        </span>
+                    )}
                 </div>
             </div>
 
-            <div className="relative flex h-9 w-9 items-center justify-center rounded-full border border-[#E5E7EB] bg-white text-[#CBD5E1] transition-all duration-300 group-hover:border-[#F97316] group-hover:bg-[#F97316] group-hover:text-white group-hover:shadow-[0_12px_25px_rgba(249,115,22,0.25)]">
+            <div className={`relative flex h-9 w-9 items-center justify-center rounded-full border transition-all duration-300 ${isExpired && !item.redeemed ? 'border-red-100 bg-white text-red-300 group-hover:border-red-500 group-hover:bg-red-500 group-hover:text-white' : 'border-[#E5E7EB] bg-white text-[#CBD5E1] group-hover:border-[#F97316] group-hover:bg-[#F97316] group-hover:text-white group-hover:shadow-[0_12px_25px_rgba(249,115,22,0.25)]'}`}>
                 <ChevronRight size={18} />
             </div>
         </motion.div>
