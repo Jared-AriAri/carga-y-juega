@@ -22,7 +22,7 @@ export const ClaimsTab = ({ claims, redeemReward }: any) => {
         if (isScanning) {
             setTimeout(() => {
                 if (mounted) startCamera();
-            }, 400);
+            }, 500);
         } else {
             stopCamera();
         }
@@ -38,6 +38,9 @@ export const ClaimsTab = ({ claims, redeemReward }: any) => {
         isProcessingRef.current = false;
 
         try {
+            const readerElement = document.getElementById('reader');
+            if (!readerElement) throw new Error("Contenedor no listo");
+
             const scanner = new Html5Qrcode("reader");
             scannerRef.current = scanner;
 
@@ -61,14 +64,14 @@ export const ClaimsTab = ({ claims, redeemReward }: any) => {
                 try {
                     await scanner.start({ facingMode: "user" }, config, successCallback, () => { });
                 } catch (userError) {
-                    throw new Error("No se pudo acceder a la cámara");
+                    throw new Error("No se pudo acceder a ninguna cámara");
                 }
             }
         } catch (err: any) {
             setIsScanning(false);
             setStatus({
                 type: 'error',
-                msg: 'PERMISO DENEGADO O CÁMARA NO DISPONIBLE'
+                msg: 'PERMISO DENEGADO O CÁMARA NO SOPORTADA'
             });
         }
     };
@@ -110,8 +113,9 @@ export const ClaimsTab = ({ claims, redeemReward }: any) => {
     return (
         <div className="space-y-6">
             <style>{`
-                #reader video { border-radius: 2.5rem !important; object-fit: cover !important; width: 100% !important; height: 100% !important; }
-                #reader { border: none !important; }
+                #reader { width: 100% !important; height: 100% !important; border: none !important; background: transparent !important; }
+                #reader video { border-radius: 2.5rem !important; object-fit: cover !important; width: 100% !important; height: 100% !important; position: absolute; top: 0; left: 0; }
+                #qr-shaded-region { border-radius: 2.5rem !important; }
             `}</style>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -170,8 +174,8 @@ export const ClaimsTab = ({ claims, redeemReward }: any) => {
                                     </div>
                                 ) : (
                                     <>
-                                        <div id="reader" className="w-full h-full"></div>
-                                        <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
+                                        <div id="reader" className="w-full h-full relative"></div>
+                                        <div className="absolute inset-0 pointer-events-none flex items-center justify-center z-10">
                                             <div className="w-52 h-52 border-2 border-[#F97316]/40 rounded-3xl animate-pulse" />
                                             <div className="absolute w-full h-[2px] bg-[#F97316]/40 shadow-[0_0_15px_#F97316] top-1/2 -translate-y-1/2 animate-[scan_2s_ease-in-out_infinite]" />
                                         </div>

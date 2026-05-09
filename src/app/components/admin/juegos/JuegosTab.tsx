@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { useNavigate } from "react-router";
 import { motion, AnimatePresence } from "framer-motion";
 import { supabase } from "../../../../lib/supabase";
 import {
@@ -21,7 +20,6 @@ import QRCode from "react-qr-code";
 import { PlayerExperienceModal } from "../../player/PlayerExperienceModal";
 
 export const JuegosTab = () => {
-    const navigate = useNavigate();
     const [games, setGames] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const [globalDiff, setGlobalDiff] = useState("media");
@@ -42,12 +40,20 @@ export const JuegosTab = () => {
 
     const fetchGames = async () => {
         setLoading(true);
-        const { data, error } = await supabase.from("games_catalog").select("*").order("name");
+
+        const { data, error } = await supabase
+            .from("games_catalog")
+            .select("*")
+            .order("name");
 
         if (!error && data) {
             setGames(data);
+
             const active = data.find((g) => g.is_active);
-            if (active && active.difficulty) setGlobalDiff(active.difficulty);
+
+            if (active && active.difficulty) {
+                setGlobalDiff(active.difficulty);
+            }
         }
 
         setLoading(false);
@@ -115,7 +121,7 @@ export const JuegosTab = () => {
 
     const handlePlay = () => {
         if (!activeGame) return;
-        navigate(`/juegos?gameId=${activeGame.id}`);
+        window.location.href = `/juegos?gameId=${encodeURIComponent(activeGame.id)}`;
     };
 
     const diffMap: any = {
@@ -167,6 +173,7 @@ export const JuegosTab = () => {
                                     <div className={`${globalDiff === level ? diffMap[level].color : "text-current"}`}>
                                         {React.createElement(diffMap[level].icon, { size: 22 })}
                                     </div>
+
                                     <span className="font-black text-[9px] uppercase tracking-[0.2em]">
                                         {diffMap[level].label}
                                     </span>
@@ -181,6 +188,7 @@ export const JuegosTab = () => {
                         <div className="p-2 bg-[#F3F4F6] rounded-xl">
                             <QrCode size={18} className="text-[#1A1A1A]" />
                         </div>
+
                         <span className="font-black text-[10px] uppercase tracking-widest text-[#1A1A1A]">
                             Acceso Móvil
                         </span>
@@ -188,6 +196,7 @@ export const JuegosTab = () => {
 
                     <div className="relative bg-white p-3 rounded-3xl border-4 border-[#F3F4F6] shadow-inner mb-4 transition-transform group-hover:scale-105 duration-500">
                         <QRCode value={playUrl} size={110} level="H" />
+
                         <div className="absolute inset-0 flex items-center justify-center">
                             <div className="bg-white p-1 rounded-lg border border-gray-100 shadow-sm overflow-hidden w-8 h-8 flex items-center justify-center">
                                 <img src="/images/logo.jpg" className="w-full h-full object-contain" alt="logo" />
@@ -271,6 +280,7 @@ export const JuegosTab = () => {
                                 <h4 className="font-black text-xl uppercase text-[#1A1A1A] tracking-tighter truncate leading-none mb-2 italic">
                                     {game.name}
                                 </h4>
+
                                 <p className="text-[9px] font-black text-[#6B7280] uppercase tracking-[0.2em]">
                                     {game.category}
                                 </p>
