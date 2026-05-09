@@ -19,8 +19,6 @@ export const ChronoGame = memo(function ChronoGame({
     userId,
     sessionId,
     onFinish,
-    primaryColor,
-    secondaryColor,
     difficulty = 'media',
     isDemo = false
 }: ChronoGameProps) {

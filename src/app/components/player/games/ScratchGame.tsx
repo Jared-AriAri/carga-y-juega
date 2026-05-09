@@ -120,7 +120,7 @@ export const ScratchGame = memo(function ScratchGame({
                     </span>
                 </div>
                 <h2 className="text-2xl font-black italic text-gray-900 uppercase tracking-tighter">
-                    Suerte <span style={{ color: primaryColor }}>Pemex</span>
+                    Suerte <span style={{ color: primaryColor }}>Servicio Mundial</span>
                 </h2>
             </div>
 
