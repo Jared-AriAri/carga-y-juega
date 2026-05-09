@@ -22,7 +22,7 @@ export const ClaimsTab = ({ claims, redeemReward }: any) => {
         if (isScanning) {
             setTimeout(() => {
                 if (mounted) startCamera();
-            }, 300);
+            }, 400);
         } else {
             stopCamera();
         }
@@ -55,32 +55,20 @@ export const ClaimsTab = ({ claims, redeemReward }: any) => {
                 }
             };
 
-            const errorCallback = () => { };
-
             try {
-                const devices = await Html5Qrcode.getCameras();
-                if (devices && devices.length > 0) {
-                    const backCamera = devices.find(d =>
-                        d.label.toLowerCase().includes('back') ||
-                        d.label.toLowerCase().includes('trasera') ||
-                        d.label.toLowerCase().includes('environment')
-                    );
-                    const cameraId = backCamera ? backCamera.id : devices[devices.length - 1].id;
-
-                    await scanner.start(cameraId, config, successCallback, errorCallback);
-                    return;
+                await scanner.start({ facingMode: "environment" }, config, successCallback, () => { });
+            } catch (envError) {
+                try {
+                    await scanner.start({ facingMode: "user" }, config, successCallback, () => { });
+                } catch (userError) {
+                    throw new Error("No se pudo acceder a la cámara");
                 }
-            } catch (fetchErr) {
-                console.warn(fetchErr);
             }
-
-            await scanner.start({ facingMode: "environment" }, config, successCallback, errorCallback);
-
         } catch (err: any) {
             setIsScanning(false);
             setStatus({
                 type: 'error',
-                msg: err?.name === 'NotAllowedError' ? 'PERMISO DE CÁMARA DENEGADO' : 'ERROR AL INICIAR CÁMARA'
+                msg: 'PERMISO DENEGADO O CÁMARA NO DISPONIBLE'
             });
         }
     };
