@@ -2,12 +2,19 @@ import { motion } from "framer-motion";
 import { MapPin, Navigation, Zap, ExternalLink } from "lucide-react";
 
 export default function Locations() {
-    const address = "Km. 332, México 95, Marquelia, 39944 Gro.";
-    const mapsQuery = encodeURIComponent(address);
-    const mapEmbedUrl = `https://maps.google.com/maps?q=${mapsQuery}&z=16&output=embed`;
+    const address = "CARRETERA MEXICO-ACAPULCO KM.332-4, COL. SAN JOSE, Juan R. Escudero, Guerrero, C. P. 39940";
+    const coordinates = `17°10'01.5"N 99°31'50.8"W`;
+    const latitude = "17.167083";
+    const longitude = "-99.530778";
+    const mapsQuery = encodeURIComponent(`${latitude},${longitude}`);
+    const mapEmbedUrl = `https://maps.google.com/maps?q=${mapsQuery}&z=17&output=embed`;
 
     const handleMapsClick = () => {
         window.open(`https://www.google.com/maps/search/?api=1&query=${mapsQuery}`, "_blank");
+    };
+
+    const handleDirectionsClick = () => {
+        window.open(`https://www.google.com/maps/dir/?api=1&destination=${mapsQuery}`, "_blank");
     };
 
     return (
@@ -64,6 +71,10 @@ export default function Locations() {
                                     {address}
                                 </button>
 
+                                <p className="text-left text-[10px] text-gray-400 font-black mt-3 uppercase tracking-widest leading-relaxed">
+                                    {coordinates}
+                                </p>
+
                                 <div className="mt-6 flex flex-col gap-2">
                                     <div className="bg-gray-50 p-3 rounded-xl flex items-center gap-2 border border-gray-100">
                                         <Zap className="w-4 h-4 text-[#FBBF24] fill-[#FBBF24]" />
@@ -84,7 +95,7 @@ export default function Locations() {
                                 </div>
 
                                 <button
-                                    onClick={handleMapsClick}
+                                    onClick={handleDirectionsClick}
                                     className="w-full mt-6 py-4 bg-[#F97316] hover:bg-orange-600 text-white rounded-2xl font-black text-[11px] uppercase tracking-widest flex items-center justify-center gap-2 transition-all hover:scale-[1.02] shadow-xl shadow-orange-600/20 border-none cursor-pointer focus:outline-none"
                                 >
                                     <ExternalLink className="w-4 h-4" />
@@ -113,12 +124,16 @@ export default function Locations() {
                                 >
                                     {address}
                                 </button>
+
+                                <p className="text-left text-[10px] text-gray-400 font-black mt-3 uppercase tracking-widest leading-relaxed">
+                                    {coordinates}
+                                </p>
                             </div>
                         </div>
                     </div>
 
                     <button
-                        onClick={handleMapsClick}
+                        onClick={handleDirectionsClick}
                         className="w-full py-5 bg-[#F97316] text-white rounded-[2rem] font-black text-sm uppercase tracking-widest flex items-center justify-center gap-3 shadow-xl shadow-orange-600/20 border-none cursor-pointer"
                     >
                         <Navigation className="w-5 h-5 fill-current" />

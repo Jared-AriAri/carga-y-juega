@@ -41,8 +41,8 @@ export default function GameCatalog() {
     };
 
     const handleMapsClick = () => {
-        const address = "Km. 332, México 95, Marquelia, 39944 Gro.";
-        window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`, '_blank');
+        const coordinates = "17.167083,-99.530778";
+        window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(coordinates)}`, '_blank');
     };
 
     return (
