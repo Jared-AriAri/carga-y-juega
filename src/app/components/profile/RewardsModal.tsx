@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { X, Trophy, Gift, Calendar, CheckCircle2, Clock, ChevronRight, Fuel, Loader2, Zap, ArrowLeft, Copy, CheckCircle, AlertCircle } from 'lucide-react'
 import { useRewards } from '../../../hooks/user/useRewards'
@@ -9,10 +9,31 @@ interface RewardsModalProps {
     onClose: () => void
 }
 
+const safeParseDate = (dateStr: string | null): Date | null => {
+    if (!dateStr) return null
+    const clean = String(dateStr).trim()
+    if (clean.includes('T')) {
+        return new Date(clean)
+    }
+    if (clean.includes(' ')) {
+        return new Date(clean.replace(' ', 'T'))
+    }
+    return new Date(clean.replace(/-/g, '/'))
+}
+
 export const RewardsModal: React.FC<RewardsModalProps> = ({ isOpen, onClose }) => {
     const { rewards, loading } = useRewards()
     const [selectedReward, setSelectedReward] = useState<any>(null)
     const [copied, setCopied] = useState(false)
+    const [now, setNow] = useState(new Date())
+
+    useEffect(() => {
+        if (!isOpen) return
+        const interval = setInterval(() => {
+            setNow(new Date())
+        }, 10000)
+        return () => clearInterval(interval)
+    }, [isOpen])
 
     const handleCopy = async (code: string) => {
         try {
@@ -28,8 +49,9 @@ export const RewardsModal: React.FC<RewardsModalProps> = ({ isOpen, onClose }) =
     }
 
     const isExpired = (expiresAt: string | null) => {
-        if (!expiresAt) return false
-        return new Date(expiresAt) < new Date()
+        const expiry = safeParseDate(expiresAt)
+        if (!expiry) return false
+        return expiry < now
     }
 
     return (
@@ -294,10 +316,17 @@ export const RewardsModal: React.FC<RewardsModalProps> = ({ isOpen, onClose }) =
                                                 initial={{ opacity: 0, y: 12 }}
                                                 animate={{ opacity: 1, y: 0 }}
                                                 transition={{ duration: 0.24, delay: 0.16 }}
-                                                className={`rounded-[2rem] border p-5 text-center ${isExpired(selectedReward.expires_at) ? 'border-[#FCA5A5] bg-[#FEF2F2]' : 'border-[#FED7AA] bg-[#FFF7ED]'}`}
+                                                className={`rounded-[2rem] border p-5 text-center ${selectedReward.redeemed ? 'border-[#BBF7D0] bg-[#F0FDF4]' : isExpired(selectedReward.expires_at) ? 'border-[#FCA5A5] bg-[#FEF2F2]' : 'border-[#FED7AA] bg-[#FFF7ED]'}`}
                                             >
                                                 <div className="mb-2 flex items-center justify-center gap-2">
-                                                    {isExpired(selectedReward.expires_at) ? (
+                                                    {selectedReward.redeemed ? (
+                                                        <>
+                                                            <CheckCircle2 className="h-4 w-4 text-[#16A34A]" />
+                                                            <span className="text-[9px] font-black uppercase tracking-[0.24em] text-[#16A34A]">
+                                                                Premio Canjeado Exitosamente
+                                                            </span>
+                                                        </>
+                                                    ) : isExpired(selectedReward.expires_at) ? (
                                                         <>
                                                             <AlertCircle className="h-4 w-4 text-[#DC2626]" />
                                                             <span className="text-[9px] font-black uppercase tracking-[0.24em] text-[#DC2626]">
@@ -314,10 +343,12 @@ export const RewardsModal: React.FC<RewardsModalProps> = ({ isOpen, onClose }) =
                                                     )}
                                                 </div>
 
-                                                <p className={`text-[10px] font-bold uppercase leading-relaxed tracking-[0.12em] ${isExpired(selectedReward.expires_at) ? 'text-[#EF4444]' : 'text-[#9CA3AF]'}`}>
-                                                    {isExpired(selectedReward.expires_at)
-                                                        ? `Expiró el ${selectedReward.expires_at ? new Date(selectedReward.expires_at).toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' }) : '---'}`
-                                                        : 'El QR y el código pertenecen a esta recompensa'
+                                                <p className={`text-[10px] font-bold uppercase leading-relaxed tracking-[0.12em] ${selectedReward.redeemed ? 'text-[#16A34A]' : isExpired(selectedReward.expires_at) ? 'text-[#EF4444]' : 'text-[#9CA3AF]'}`}>
+                                                    {selectedReward.redeemed
+                                                        ? 'Esta recompensa ya fue entregada y validada'
+                                                        : isExpired(selectedReward.expires_at)
+                                                            ? `Expiró el ${safeParseDate(selectedReward.expires_at)?.toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' })} ${safeParseDate(selectedReward.expires_at)?.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })} hrs`
+                                                            : 'El QR y el código pertenecen a esta recompensa'
                                                     }
                                                 </p>
                                             </motion.div>
@@ -341,8 +372,12 @@ export const RewardsModal: React.FC<RewardsModalProps> = ({ isOpen, onClose }) =
 
 const RewardCard = ({ item, index, onClick, isExpired }: { item: any, index: number, onClick: () => void, isExpired: boolean }) => {
     const catalog = item.rewards_catalog
-    const createdDate = new Date(item.created_at).toLocaleDateString('es-MX', { day: '2-digit', month: 'short' })
-    const expireDate = item.expires_at ? new Date(item.expires_at).toLocaleDateString('es-MX', { day: '2-digit', month: 'short' }) : null
+    const createdDate = safeParseDate(item.created_at)?.toLocaleDateString('es-MX', { day: '2-digit', month: 'short' }) || '---'
+
+    const expiry = safeParseDate(item.expires_at)
+    const expireDate = expiry
+        ? `${expiry.toLocaleDateString('es-MX', { day: '2-digit', month: 'short' })} - ${expiry.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })} hrs`
+        : null
 
     return (
         <motion.div

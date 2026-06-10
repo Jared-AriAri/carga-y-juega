@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Upload, Trash2, Percent, Box, Trophy, Circle, AlertCircle, Loader2, CheckCircle2, CalendarDays } from 'lucide-react';
+import { Upload, Trash2, Percent, Box, Trophy, Circle, AlertCircle, Loader2, CheckCircle2, Clock } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 type RewardFormData = {
@@ -94,8 +94,8 @@ export const RewardForm = ({ editingReward, onSave, onCancel }: any) => {
         if (!formData.probability || Number.isNaN(probabilityValue) || probabilityValue <= 0 || probabilityValue > 100) {
             newErrors.push('La probabilidad debe estar entre 0.1 y 100');
         }
-        if (!formData.duration || Number.isNaN(durationValue) || durationValue <= 0) {
-            newErrors.push('La duración en días debe ser mayor a 0');
+        if (!formData.duration || Number.isNaN(durationValue) || durationValue <= 0 || durationValue > 24) {
+            newErrors.push('La duración del código debe ser entre 1 y 24 horas');
         }
 
         setErrors(newErrors);
@@ -248,12 +248,14 @@ export const RewardForm = ({ editingReward, onSave, onCancel }: any) => {
                     </div>
 
                     <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase text-[#6B7280] ml-4">Duración (Días) *</label>
+                        <label className="text-[10px] font-black uppercase text-[#6B7280] ml-4">Vencimiento del código (Horas) *</label>
                         <div className={`relative transition-all ${hasError('duración') ? 'scale-[1.02]' : ''}`}>
-                            <CalendarDays className={`absolute left-5 top-1/2 -translate-y-1/2 ${hasError('duración') ? 'text-[#DC2626]' : 'text-gray-300'}`} size={18} />
+                            <Clock className={`absolute left-5 top-1/2 -translate-y-1/2 ${hasError('duración') ? 'text-[#DC2626]' : 'text-gray-300'}`} size={18} />
                             <input
                                 type="number"
-                                placeholder="Ej. 30"
+                                min="1"
+                                max="24"
+                                placeholder="Ej. 24"
                                 className={`w-full pl-12 pr-5 py-5 rounded-[1.8rem] border-none text-sm font-bold focus:ring-2 outline-none transition-all ${hasError('duración') ? 'bg-red-50 ring-[#DC2626]' : 'bg-[#F3F4F6] focus:ring-[#F97316]'}`}
                                 value={formData.duration}
                                 onChange={(e) => setFormData(prev => ({ ...prev, duration: e.target.value }))}

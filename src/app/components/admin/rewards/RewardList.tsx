@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Trophy, Edit3, Trash2, Box, Percent, CalendarDays } from 'lucide-react';
+import { Trophy, Edit3, Trash2, Box, Percent, Clock } from 'lucide-react';
 import { ConfirmModal } from '../../ui/ConfirmModal';
 
 export const RewardList = ({ activations, onEdit, onDelete }: any) => {
@@ -48,8 +48,8 @@ export const RewardList = ({ activations, onEdit, onDelete }: any) => {
                                         <span className="text-[10px] font-bold text-[#6B7280] uppercase tracking-tight">Prob: <span className="text-[#1A1A1A]">{item.probability}%</span></span>
                                     </div>
                                     <div className="flex items-center gap-1.5">
-                                        <CalendarDays size={12} className="text-[#F97316] shrink-0" />
-                                        <span className="text-[10px] font-bold text-[#6B7280] uppercase tracking-tight">Dura: <span className="text-[#1A1A1A]">{item.duration} días</span></span>
+                                        <Clock size={12} className="text-[#F97316] shrink-0" />
+                                        <span className="text-[10px] font-bold text-[#6B7280] uppercase tracking-tight">Dura: <span className="text-[#1A1A1A]">{item.duration} hrs</span></span>
                                     </div>
                                 </div>
 

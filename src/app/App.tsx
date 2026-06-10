@@ -4,7 +4,6 @@ import { motion, useScroll, useSpring, AnimatePresence } from "framer-motion";
 import { Loader2, LockKeyhole, LogIn } from "lucide-react";
 import { Navbar } from "./components/gas/Navbar";
 import { Hero } from "./components/gas/Hero";
-import { Leaderboard } from "./components/gas/Leaderboard";
 import { Faq } from "./components/gas/Faq";
 import GameCatalog from "./components/gas/GameCatalog";
 import Locations from "./components/gas/Locations";
@@ -112,10 +111,6 @@ export default function App() {
       <div className="relative z-10 bg-[#F8FAFC]">
         <section id="juegos" className="bg-[#F8FAFC]">
           <GameCatalog />
-        </section>
-
-        <section id="premios" className="bg-[#F8FAFC]">
-          <Leaderboard />
         </section>
 
         <section id="faq" className="bg-[#F8FAFC]">

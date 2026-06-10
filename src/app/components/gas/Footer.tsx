@@ -83,7 +83,7 @@ export default function Footer() {
                                     href="tel:7454540000"
                                     className="hover:text-[#F97316] transition-colors"
                                 >
-                                    745 454 0000
+                                    744 383 9987
                                 </a>
                                 <Phone className="w-5 h-5 text-[#F97316] shrink-0" />
                             </li>

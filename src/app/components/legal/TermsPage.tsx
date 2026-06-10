@@ -21,13 +21,13 @@ const TermsPage: React.FC<TermsPageProps> = ({ isModal = false }) => {
                     </section>
                     <section>
                         <h2 className="text-xs font-black uppercase tracking-tight mb-2 text-[#1a1a1a]">2. Requisitos</h2>
-                        <p>Ser mayor de edad, residir en México y realizar una carga mínima de $250.00 MXN de combustible Synergy™️.</p>
+                        <p>Ser mayor de edad, residir en México y realizar una carga mínima de $150.00 MXN de combustible Regular o Premium presentando su ticket de compra del mismo día.</p>
                     </section>
                     <section>
                         <h2 className="text-xs font-black uppercase tracking-tight mb-2 text-[#1a1a1a]">3. Mecánica</h2>
-                        <p>Registro de "check-ins" mediante escaneo de QR. Máximo 3 por semana según el tipo de combustible.</p>
+                        <p>Participación digital a través de la plataforma. Los premios se visualizarán en la aplicación y se notificará al usuario mediante el correo electrónico de su premio.</p>
                     </section>
-                    <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 pt-2 border-t border-gray-100">Actualizado: Abril 2026</p>
+                    <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 pt-2 border-t border-gray-100">Actualizado: Junio 2026</p>
                 </div>
             </div>
         )
@@ -69,52 +69,28 @@ const TermsPage: React.FC<TermsPageProps> = ({ isModal = false }) => {
                                 <h2 className="text-2xl font-black uppercase tracking-tight mb-4 text-[#1a1a1a] flex items-center gap-3">
                                     <FileText className="text-[#F97316]" size={24} /> 1. Organizador y Vigencia
                                 </h2>
-                                <p>ALCARAZ HERMANOS, S.A. DE C.V. organiza la dinámica "RETO ALCARAZ 2026", vigente del 01 de enero al 31 de marzo de 2026, o hasta agotar existencias de incentivos.</p>
+                                <p>ALCARAZ HERMANOS, S.A. DE C.V. organiza la dinámica "RETO ALCARAZ 2026", vigente en las estaciones participantes participantes hasta agotar existencias de los incentivos asignados en la plataforma.</p>
                             </section>
 
                             <section>
                                 <h2 className="text-2xl font-black uppercase tracking-tight mb-4 text-[#1a1a1a]">2. Requisitos de Participación</h2>
                                 <ul className="list-disc pl-6 space-y-2">
-                                    <li>Ser mayor de edad (18 años).</li>
-                                    <li>Residir en la República Mexicana.</li>
-                                    <li>Realizar una carga mínima de $250.00 MXN (Synergy Extra™️ o Synergy Supreme+™️).</li>
-                                    <li>Estar registrado en la plataforma oficial con al menos 10 check-ins iniciales.</li>
+                                    <li>Ser mayor de edad (18 años cumplidos).</li>
+                                    <li>Residir dentro de la República Mexicana.</li>
+                                    <li>Realizar un consumo mínimo de <b>$150.00 MXN</b> en combustible Regular o Premium.</li>
+                                    <li>Presentar obligatoriamente el ticket de compra física de ese mismo día al momento de reclamar el incentivo.</li>
                                 </ul>
                             </section>
 
                             <section>
-                                <h2 className="text-2xl font-black uppercase tracking-tight mb-4 text-[#1a1a1a]">3. Mecánica y Días Especiales</h2>
-                                <p>Escaneo de QR para registro de carga. Máximo 3 check-ins semanales por tipo de combustible. Los sábados y domingos otorgan Doble Check-in en cargas mayores a $400.00 MXN.</p>
-                                <div className="mt-4 p-6 bg-[#1a1a1a] rounded-2xl text-white">
-                                    <p className="font-black uppercase text-[#F97316] mb-2 text-sm tracking-widest">Actividad de Impacto (3x Check-ins):</p>
-                                    <p className="text-sm">06 de Enero, 13 de Febrero y 16 de Marzo.</p>
-                                </div>
-                            </section>
-
-                            <section>
-                                <h2 className="text-2xl font-black uppercase tracking-tight mb-4 text-[#1a1a1a]">4. Tabla de Incentivos</h2>
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                    {[
-                                        { c: 10, v: 40 }, { c: 20, v: 100 }, { c: 30, v: 200 },
-                                        { c: 60, v: 450 }, { c: 80, v: 700 }, { c: 100, v: 1000 }
-                                    ].map((p, idx) => (
-                                        <div key={idx} className="flex justify-between items-center p-4 border border-gray-100 rounded-xl bg-white shadow-sm">
-                                            <span className="font-bold text-xs uppercase text-gray-400">{p.c} Check-ins</span>
-                                            <span className="font-black text-[#F97316]">Vale de ${p.v}.00</span>
-                                        </div>
-                                    ))}
-                                </div>
-                            </section>
-
-                            <section>
-                                <h2 className="text-2xl font-black uppercase tracking-tight mb-4 text-[#1a1a1a]">5. Entrega y Restricciones</h2>
-                                <p>Premios no transferibles ni canjeables por efectivo. El cliente debe validar su cuenta mediante SMS para solicitar el canje. Se prohíbe el uso de sistemas automatizados o fraude bajo pena de descalificación inmediata.</p>
+                                <h2 className="text-2xl font-black uppercase tracking-tight mb-4 text-[#1a1a1a]">3. Entrega y Restricciones</h2>
+                                <p>Los premios son intransferibles y no podrán ser canjeados por dinero en efectivo. Para la entrega física del incentivo en la estación, el cliente deberá mostrar la pantalla de validación dentro de <b>la aplicación</b> o el <b>correo electrónico de su premio</b> en un horario de 9:00 am a 6:00 pm. Cualquier indicio de alteración digital o fraude resultará en la baja de la cuenta.</p>
                             </section>
 
                             <div className="pt-16 border-t border-gray-100">
                                 <div className="flex flex-col md:flex-row justify-between items-center gap-6 opacity-40">
                                     <p className="text-xs font-black uppercase tracking-widest italic text-[#1a1a1a]">Alcaraz Hermanos, S.A. de C.V.</p>
-                                    <p className="text-xs font-black tracking-widest text-[#1a1a1a]">Actualizado: Abril 2026</p>
+                                    <p className="text-xs font-black tracking-widest text-[#1a1a1a]">Actualizado: Junio 2026</p>
                                 </div>
                             </div>
                         </div>

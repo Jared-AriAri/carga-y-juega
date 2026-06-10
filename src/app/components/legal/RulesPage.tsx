@@ -27,12 +27,12 @@ const RulesPage: React.FC<RulesPageProps> = ({ isModal = false }) => {
 
                     <section>
                         <h2 className="text-xs font-black uppercase tracking-tight mb-2 text-[#1a1a1a]">3. Reclamación</h2>
-                        <p>Si resultas ganador, se generará un código único (QR o Alfanumérico). Deberás presentarlo al personal autorizado dentro de las instalaciones para tu validación.</p>
+                        <p>Si ganas, se generará un código QR. Deberás presentarlo al personal autorizado de 9:00 am a 6:00 pm junto con tu ticket de compra del mismo día por un consumo mínimo de $150 pesos en gasolina Regular o Premium.</p>
                     </section>
 
                     <section>
                         <h2 className="text-xs font-black uppercase tracking-tight mb-2 text-[#1a1a1a]">4. Caducidad</h2>
-                        <p>Todos los premios tienen una fecha de vencimiento clara que se mostrará en pantalla. Un código expirado no podrá ser canjeado bajo ninguna circunstancia.</p>
+                        <p>El código QR tiene una vigencia máxima de 24 horas desde su generación. Un código expirado no podrá ser canjeado bajo ninguna circunstancia.</p>
                     </section>
 
                     <section>
@@ -40,7 +40,7 @@ const RulesPage: React.FC<RulesPageProps> = ({ isModal = false }) => {
                         <p>El uso de bots, múltiples cuentas o manipulación del código fuente resultará en el baneo permanente del usuario en futuras dinámicas.</p>
                     </section>
 
-                    <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 pt-2 border-t border-gray-100">Actualizado: Abril 2026</p>
+                    <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 pt-2 border-t border-gray-100">Actualizado: Junio 2026</p>
                 </div>
             </div>
         )
@@ -92,12 +92,12 @@ const RulesPage: React.FC<RulesPageProps> = ({ isModal = false }) => {
 
                             <section>
                                 <h2 className="text-2xl font-black uppercase tracking-tight mb-4 text-[#1a1a1a]">3. Reclamación de Premios</h2>
-                                <p>Si resultas ganador, el sistema generará un código único y encriptado. Deberás presentar esta pantalla a nuestro personal autorizado directamente en las cajas o centros de canje estipulados para su validación.</p>
+                                <p>Si resultas ganador, el sistema generará un código QR único. Para hacer válido tu premio, deberás presentar esta pantalla ante nuestro personal autorizado en las cajas en un horario de <b>9:00 am a 6:00 pm</b>, acompañado obligatoriamente del <b>ticket de compra de ese mismo día</b> con un consumo mínimo de <b>$150 pesos</b> en combustible Regular o Premium.</p>
                             </section>
 
                             <section>
                                 <h2 className="text-2xl font-black uppercase tracking-tight mb-4 text-[#1a1a1a]">4. Caducidad</h2>
-                                <p>Todos los premios tienen una fecha de vencimiento y un periodo de reclamación claro que se mostrará junto al código. Un premio expirado es eliminado del sistema y no podrá ser canjeado bajo ninguna circunstancia.</p>
+                                <p>Todos los códigos QR generados tienen una <b>vigencia máxima de 24 horas</b>. Una vez expirado este plazo, el premio se eliminará automáticamente del sistema y no podrá ser reclamado bajo ninguna circunstancia.</p>
                             </section>
 
                             <section>
@@ -108,7 +108,7 @@ const RulesPage: React.FC<RulesPageProps> = ({ isModal = false }) => {
                             <div className="pt-16 border-t border-gray-100">
                                 <div className="flex flex-col md:flex-row justify-between items-center gap-6 opacity-40">
                                     <p className="text-xs font-black uppercase tracking-widest italic text-[#1a1a1a]">Servicio Mundial</p>
-                                    <p className="text-xs font-black tracking-widest text-[#1a1a1a]">Actualizado: Abril 2026</p>
+                                    <p className="text-xs font-black tracking-widest text-[#1a1a1a]">Actualizado: Junio 2026</p>
                                 </div>
                             </div>
                         </div>
