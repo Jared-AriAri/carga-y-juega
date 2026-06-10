@@ -80,11 +80,32 @@ export const useAdminData = () => {
             })
             .eq('id', id);
 
-        if (!error) fetchData();
+        if (!error) await fetchData();
         return { success: !error };
     };
 
-    useEffect(() => { fetchData(); }, []);
+    const deleteUser = async (id: string) => {
+        const { error } = await supabase
+            .from('profiles')
+            .delete()
+            .eq('id', id);
 
-    return { users, activations, claims, loading, redeemReward, toggleUserAdmin, refetch: fetchData };
+        if (!error) await fetchData();
+        return { success: !error };
+    };
+
+    useEffect(() => {
+        fetchData();
+    }, []);
+
+    return {
+        users,
+        activations,
+        claims,
+        loading,
+        redeemReward,
+        toggleUserAdmin,
+        deleteUser,
+        refetch: fetchData
+    };
 };
