@@ -216,7 +216,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                     password
                 });
 
-                if (error) throw error;
+                if (error) {
+                    const errStr = error.message.toLowerCase();
+                    if (errStr.includes('confirmed') || errStr.includes('confirmation') || errStr.includes('validate')) {
+                        setMode('verify');
+                        setStatus({ type: 'error', msg: 'TU CUENTA REQUIERE VALIDACIÓN. REENVÍA EL CORREO.' });
+                        setLoading(false);
+                        return;
+                    }
+                    throw error;
+                }
                 onClose();
             } else if (mode === 'register') {
                 const { error } = await supabase.auth.signUp({
@@ -230,7 +239,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                     }
                 });
 
-                if (error) throw error;
+                if (error) {
+                    const errStr = error.message.toLowerCase();
+                    if (errStr.includes('already registered') || errStr.includes('exists')) {
+                        setMode('verify');
+                        setStatus({ type: 'error', msg: 'REGISTRO PREVIO DETECTADO. VERIFICA TU BANDEJA.' });
+                        setLoading(false);
+                        return;
+                    }
+                    throw error;
+                }
                 setMode('verify');
             } else if (mode === 'recovery') {
                 const { error } = await supabase.auth.resetPasswordForEmail(email, {
