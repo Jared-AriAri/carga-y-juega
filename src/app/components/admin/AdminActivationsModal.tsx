@@ -124,11 +124,13 @@ const ModalContent = ({
                         </AnimatePresence>
 
                         <div className="flex items-center gap-2.5 min-w-0">
-                            <div className="w-12 h-12 sm:w-28 sm:h-28 flex-shrink-0 flex items-center justify-center rounded-xl overflow-hidden bg-gray-50 p-1 sm:p-0">
-                                <img
+                            <div className="w-12 h-12 sm:w-28 sm:h-28 flex-shrink-0 flex items-center justify-center rounded-xl overflow-hidden bg-transparent">
+                                <motion.img
+                                    whileHover={{ scale: 1.05, rotate: 2 }}
+                                    transition={{ type: 'spring', stiffness: 220, damping: 14 }}
                                     src="/images/logo.jpg"
                                     alt="Servicio"
-                                    className="w-full h-full object-contain"
+                                    className="w-full h-full object-contain mix-blend-multiply cursor-pointer"
                                 />
                             </div>
 
