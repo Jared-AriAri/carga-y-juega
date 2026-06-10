@@ -5,22 +5,22 @@ import { HelpCircle, ChevronDown, Zap, Gift, Smartphone, Fuel } from 'lucide-rea
 const FAQS = [
     {
         question: "¿Cómo puedo participar en las dinámicas?",
-        answer: "Es muy sencillo. Después de realizar tu carga de combustible en Servicio Mundial, busca y escanea el código QR que encontrarás disponible en nuestra estación. Esto activará automáticamente los desafíos y juegos en tu aplicación.",
+        answer: "Es muy sencillo. Después de realizar tu carga mínima de $150 pesos en combustible Regular o Premium en Servicio Mundial, busca y escanea el código QR que encontrarás disponible en nuestra estación. Esto activará automáticamente los desafíos y juegos en tu aplicación.",
         icon: Smartphone
     },
     {
         question: "¿Qué tipo de premios puedo ganar?",
-        answer: "Contamos con una gran variedad de beneficios que incluyen litros de combustible gratis, cupones canjeables en nuestra tienda (café, snacks, bebidas) y servicios de lavado premium para tu auto.",
+        answer: "Nuestros premios de arranque incluyen playeras oficiales, gorras exclusivas y litros de combustible gratis para tu vehículo.",
         icon: Gift
     },
     {
         question: "¿Tienen algún costo los juegos?",
-        answer: "No, las dinámicas son totalmente gratuitas para nuestros clientes. El único requisito es haber realizado una carga de combustible para obtener el acceso a las dinámicas del día.",
+        answer: "No, las dinámicas son totalmente gratuitas para nuestros clientes. El único requisito es haber realizado una carga mínima de $150 pesos en combustible Regular o Premium para obtener el acceso a las dinámicas del día.",
         icon: Zap
     },
     {
         question: "¿Dónde puedo canjear mis premios?",
-        answer: "Todos tus premios se guardan en tu perfil dentro de la sección 'Mis Premios'. Puedes canjearlos directamente en nuestra sucursal presentando el código de beneficio a nuestro personal encargado.",
+        answer: "Todos tus premios se guardan en tu perfil dentro de la sección 'Mis Premios'. Puedes canjearlos directamente en nuestra sucursal en un horario de 9:00 AM a 6:00 PM presentando el código de beneficio a nuestro personal encargado. Nota: El premio de combustible se aplica únicamente directo al tanque de tu vehículo, por seguridad no se llenará ninguna garrafa o contenedor externo.",
         icon: Fuel
     }
 ];
@@ -104,7 +104,7 @@ export const Faq = () => {
                         ¿Aún tienes dudas?
                     </p>
                     <p className="text-white font-black text-xl uppercase italic">
-                        Contáctanos directamente en la estación o vía soporte.
+                        Contáctanos directamente en la estación de 9:00 AM a 6:00 PM o vía soporte.
                     </p>
                 </motion.div>
             </div>
