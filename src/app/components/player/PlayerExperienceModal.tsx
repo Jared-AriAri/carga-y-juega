@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react'
+import React, { useEffect, useRef, useState, useMemo } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Loader2 } from 'lucide-react'
@@ -123,6 +123,7 @@ export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({
             setStep('welcome')
             setWonPrize(null)
             setSessionId(null)
+            setLastPlayedAt(null)
             startLockRef.current = false
             finishLockRef.current = false
             document.body.style.overflow = 'hidden'
@@ -149,7 +150,7 @@ export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({
                     .eq('status', 'completed')
                     .order('played_at', { ascending: false })
                     .limit(1)
-                    .single()
+                    .maybeSingle()
 
                 const playedAt = session?.played_at || null
                 setLastPlayedAt(playedAt)
@@ -240,7 +241,7 @@ export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({
                                     ) : (
                                         <motion.div key={step} className="relative flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-transparent">
                                             {step === 'welcome' && (
-                                                <WelcomeScreen businessName={BRAND.name} primaryColor={BRAND.primary} secondaryColor={BRAND.secondary} activeGame={activeGame} onPlay={() => handleStartPlaying()} canPlay={true} prizesCount={catalogRewards.length} isSupabaseConnected={true} lastPlayedAt={lastPlayedAt} logoUrl={BRAND.logo} />
+                                                <WelcomeScreen businessName={BRAND.name} primaryColor={BRAND.primary} secondaryColor={BRAND.secondary} activeGame={activeGame} onPlay={() => handleStartPlaying()} canPlay={true} prizesCount={catalogRewards.length} isSupabaseConnected={true} lastPlayedAt={isDemo ? null : lastPlayedAt} logoUrl={BRAND.logo} />
                                             )}
                                             {step === 'playing' && CurrentGameComponent && (
                                                 <CurrentGameComponent key={sessionId} gameId={activeGame.id} userId={user?.id || 'demo'} sessionId={sessionId} onFinish={handleGameFinish} primaryColor={BRAND.primary} secondaryColor={BRAND.secondary} difficulty={activeGame.difficulty || 'media'} isDemo={isDemo} prizes={catalogRewards} />

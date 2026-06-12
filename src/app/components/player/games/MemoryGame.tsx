@@ -48,49 +48,83 @@ export const MemoryGame = memo(function MemoryGame({
     const [done, setDone] = useState(false)
 
     const handleFlip = async (id: number) => {
-        if (done || submitting || (!sessionId && !isDemo) || flipped.length >= 2 || flipped.includes(id) || matched.has(id)) return
+        if (
+            done ||
+            submitting ||
+            (!sessionId && !isDemo) ||
+            flipped.length >= 2 ||
+            flipped.includes(id) ||
+            matched.has(id)
+        ) {
+            return
+        }
+
         if (moves >= maxMoves) return
 
         const newFlipped = [...flipped, id]
         setFlipped(newFlipped)
 
-        if (newFlipped.length === 2) {
-            const currentMoves = moves + 1
-            setMoves(currentMoves)
-            const [a, b] = newFlipped
+        if (newFlipped.length !== 2) return
 
-            if (cards[a].color === cards[b].color) {
-                const newMatched = new Set(matched).add(a).add(b)
-                setMatched(newMatched)
-                setFlipped([])
+        const currentMoves = moves + 1
+        setMoves(currentMoves)
 
-                if (newMatched.size === cards.length) {
-                    setDone(true)
-                    try {
-                        const result = await playTurn(difficulty, sessionId, isDemo)
-                        setTimeout(() => onFinish(result), 1500)
-                    } catch (e) {
-                        onFinish({ success: false, won: false })
-                    }
+        const [a, b] = newFlipped
+
+        if (cards[a].color === cards[b].color) {
+            const newMatched = new Set(matched)
+            newMatched.add(a)
+            newMatched.add(b)
+
+            setMatched(newMatched)
+            setFlipped([])
+
+            if (newMatched.size === cards.length) {
+                setDone(true)
+
+                try {
+                    const result = await playTurn(
+                        difficulty,
+                        sessionId,
+                        isDemo,
+                        'won'
+                    )
+
+                    setTimeout(() => {
+                        onFinish(result)
+                    }, 1500)
+                } catch (error) {
+                    console.error(error)
+                    onFinish({
+                        success: false,
+                        error: true,
+                        won: true,
+                        reward: 0,
+                        points: 0
+                    })
                 }
-            } else {
-                if (currentMoves >= maxMoves) setDone(true)
-                setTimeout(async () => {
-                    if (currentMoves >= maxMoves) {
-                        try {
-                            const result = await playTurn(difficulty, sessionId, isDemo)
-                            setTimeout(() => onFinish(result), 1000)
-                        } catch (e) {
-                            onFinish({ success: false, won: false })
-                        }
-                    } else {
-                        setFlipped([])
-                    }
-                }, 1000)
             }
-        }
-    }
 
+            return
+        }
+
+        setTimeout(() => {
+            setFlipped([])
+
+            if (currentMoves >= maxMoves) {
+                setDone(true)
+
+                setTimeout(() => {
+                    onFinish({
+                        success: true,
+                        won: false,
+                        reward: 0,
+                        points: 0
+                    })
+                }, 500)
+            }
+        }, 1000)
+    }
     const cols = isHard ? 4 : 3
     const rows = Math.ceil((pairCount * 2) / cols)
 
@@ -152,7 +186,6 @@ export const MemoryGame = memo(function MemoryGame({
                                 perspective: '1000px',
                             }}
                         >
-                            {/* ATRAS DE LA CARTA (LOGO) */}
                             <div
                                 className={`absolute inset-0 flex items-center justify-center rounded-2xl transition-opacity duration-300 transform-gpu ${isFlipped ? 'opacity-0 scale-90' : 'opacity-100 scale-100'} border-4 bg-[#F3F4F6] border-[#E5E7EB] shadow-sm`}
                                 style={{ backfaceVisibility: 'hidden' }}
@@ -164,7 +197,6 @@ export const MemoryGame = memo(function MemoryGame({
                                 />
                             </div>
 
-                            {/* FRENTE DE LA CARTA (COLOR) */}
                             <div
                                 className={`absolute inset-0 flex items-center justify-center rounded-2xl transition-opacity duration-300 ${isFlipped ? 'opacity-100 shadow-lg' : 'opacity-0'}`}
                                 style={{

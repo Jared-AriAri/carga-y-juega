@@ -49,7 +49,7 @@ export const ChronoGame = memo(function ChronoGame({
     }, [])
 
     const handleStart = () => {
-        if (submitting || !sessionId) return
+        if (submitting || (!sessionId && !isDemo)) return
         setPhase('running')
         setDisplayTime(0)
         setResultState('idle')
@@ -77,11 +77,17 @@ export const ChronoGame = memo(function ChronoGame({
         }
 
         try {
-            const result = await playTurn(difficulty, sessionId, isDemo)
+            const result = await playTurn(difficulty, sessionId, isDemo, 'won')
             setTimeout(() => onFinish(result), 2500)
         } catch (err) {
             console.error(err)
-            onFinish({ success: false, won: false })
+            onFinish({
+                success: false,
+                error: true,
+                won: true,
+                reward: 0,
+                points: 0
+            })
         }
     }
 

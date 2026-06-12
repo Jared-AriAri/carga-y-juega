@@ -14,15 +14,16 @@ export const useGameTurn = (gameId: string, userId: string) => {
     const [serverError, setServerError] = useState<string | null>(null)
 
     const playTurn = useCallback(
-        async (difficulty: string, sessionId: string, isDemo: boolean = false) => {
+        async (difficulty: string, sessionId: string, isDemo: boolean = false, outcome?: 'won' | 'lost') => {
             if (isDemo) {
                 const winThreshold = difficulty === 'facil' ? 0.8 : difficulty === 'media' ? 0.4 : 0.1
                 const isWinner = Math.random() < winThreshold
+                const finalWon = outcome === 'won' ? true : isWinner
 
                 return {
                     success: true,
-                    won: isWinner,
-                    result: isWinner ? 'won' : 'lost',
+                    won: finalWon,
+                    result: finalWon ? 'won' : 'lost',
                     reward: isWinner ? {
                         id: 'demo-prize',
                         title: 'PREMIO DE PRUEBA (DEMO)',
@@ -50,7 +51,8 @@ export const useGameTurn = (gameId: string, userId: string) => {
                             gameId: gameId || 'demo-game',
                             sessionId,
                             isDemo,
-                            difficulty: difficulty === 'facil' ? 'easy' : difficulty === 'media' ? 'medium' : 'hard'
+                            difficulty: difficulty === 'facil' ? 'easy' : difficulty === 'media' ? 'medium' : 'hard',
+                            outcome
                         },
                     }
                 )
@@ -66,7 +68,7 @@ export const useGameTurn = (gameId: string, userId: string) => {
                 return data
             } catch (err: any) {
                 setServerError('ERROR DE CONEXIÓN')
-                return { success: false, error: 'ERROR DE CONEXIÓN' }
+                throw new Error(err?.message || 'ERROR DE CONEXIÓN')
             } finally {
                 setSubmitting(false)
             }

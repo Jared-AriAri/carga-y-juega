@@ -21,6 +21,15 @@ const TRIVIA_QUESTIONS = [
     { q: '¿Cuál es el octanaje de la gasolina Premium?', options: ['87 octanos', '92 octanos', '95 octanos', '98 octanos'], correct: 1 },
     { q: '¿Qué tipo de energía es el petróleo?', options: ['Renovable', 'No renovable', 'Limpiadora', 'Sintética'], correct: 1 },
     { q: '¿Cuál es el color oficial de PEMEX?', options: ['Azul y Rojo', 'Verde y Rojo', 'Verde y Blanco', 'Rojo y Blanco'], correct: 1 },
+    { q: '¿Cuál es el río más largo del mundo?', options: ['Amazonas', 'Nilo', 'Misisipi', 'Yangtsé'], correct: 0 },
+    { q: '¿Quién pintó la Mona Lisa?', options: ['Vincent van Gogh', 'Pablo Picasso', 'Leonardo da Vinci', 'Claude Monet'], correct: 2 },
+    { q: '¿Cuál es el planeta más grande del sistema solar?', options: ['Tierra', 'Marte', 'Júpiter', 'Saturno'], correct: 2 },
+    { q: '¿En qué año comenzó la Segunda Guerra Mundial?', options: ['1914', '1939', '1945', '1918'], correct: 1 },
+    { q: '¿Cuál es el elemento químico más abundante en el universo?', options: ['Oxígeno', 'Hidrógeno', 'Carbono', 'Nitrógeno'], correct: 1 },
+    { q: '¿Qué órgano del cuerpo humano produce la insulina?', options: ['Hígado', 'Páncreas', 'Riñón', 'Estómago'], correct: 1 },
+    { q: '¿Cuál es la capital de Francia?', options: ['Londres', 'Madrid', 'Berlín', 'París'], correct: 3 },
+    { q: '¿Cuántos huesos tiene el cuerpo humano adulto?', options: ['206', '300', '150', '212'], correct: 0 },
+    { q: '¿Quién escribió "Cien años de soledad"?', options: ['Mario Vargas Llosa', 'Gabriel García Márquez', 'Julio Cortázar', 'Jorge Luis Borges'], correct: 1 }
 ]
 
 export const TriviaGame = memo(function TriviaGame({
@@ -66,12 +75,15 @@ export const TriviaGame = memo(function TriviaGame({
     const handleTimeOut = async () => {
         if (answered) return
         setAnswered(true)
-        try {
-            const result = await playTurn(difficulty, sessionId, isDemo)
-            setTimeout(() => onFinish(result), 2000)
-        } catch {
-            onFinish({ success: false, won: false })
-        }
+        setTimeout(() => {
+            onFinish({
+                success: true,
+                won: false,
+                result: 'lost',
+                reward: 0,
+                points: 0
+            })
+        }, 2000)
     }
 
     const handleAnswer = async (idx: number) => {
@@ -81,21 +93,35 @@ export const TriviaGame = memo(function TriviaGame({
         if (timerRef.current) clearInterval(timerRef.current)
 
         if (idx !== question.correct) {
-            setTimeout(() => onFinish({ success: true, won: false, result: 'lost' }), 2000)
+            setTimeout(() => {
+                onFinish({
+                    success: true,
+                    won: false,
+                    result: 'lost',
+                    reward: 0,
+                    points: 0
+                })
+            }, 2000)
             return
         }
 
         try {
-            const res = await playTurn(difficulty, sessionId, isDemo)
+            const res = await playTurn(difficulty, sessionId, isDemo, 'won')
             setTimeout(() => onFinish(res), 2500)
-        } catch {
-            onFinish({ success: false, won: false })
+        } catch (error) {
+            console.error(error)
+            onFinish({
+                success: false,
+                error: true,
+                won: true,
+                reward: 0,
+                points: 0
+            })
         }
     }
 
     return (
         <div className="flex-1 flex flex-col min-h-0 w-full max-w-sm mx-auto px-4 pb-3">
-
             <div className="shrink-0 pt-4 pr-14 mb-3">
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
