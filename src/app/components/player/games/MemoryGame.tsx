@@ -103,6 +103,19 @@ export const MemoryGame = memo(function MemoryGame({
                         points: 0
                     })
                 }
+                return
+            }
+
+            if (currentMoves >= maxMoves) {
+                setDone(true)
+                setTimeout(() => {
+                    onFinish({
+                        success: true,
+                        won: false,
+                        reward: 0,
+                        points: 0
+                    })
+                }, 500)
             }
 
             return

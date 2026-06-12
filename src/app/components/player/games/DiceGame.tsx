@@ -75,6 +75,7 @@ export const DiceGame = memo(function DiceGame({
     const [rolling, setRolling] = useState(false)
     const [dice, setDice] = useState<number[]>(Array(numDice).fill(1))
     const [showResult, setShowResult] = useState(false)
+    const [done, setDone] = useState(false)
     const intervalRef = useRef<number | null>(null)
     const { playTurn, submitting, serverError } = useGameTurn(gameId, userId)
 
@@ -83,7 +84,7 @@ export const DiceGame = memo(function DiceGame({
     }, [])
 
     const roll = useCallback(async () => {
-        if (rolling || submitting || (!sessionId && !isDemo)) return
+        if (rolling || submitting || done || (!sessionId && !isDemo)) return
 
         setRolling(true)
         setShowResult(false)
@@ -114,6 +115,7 @@ export const DiceGame = memo(function DiceGame({
 
                     setRolling(false)
                     setShowResult(true)
+                    setDone(true)
                     setTimeout(() => onFinish(result), 2500)
                 }
             }, 100)
@@ -122,7 +124,7 @@ export const DiceGame = memo(function DiceGame({
             if (intervalRef.current) window.clearInterval(intervalRef.current)
             onFinish({ success: false, won: false })
         }
-    }, [rolling, submitting, playTurn, onFinish, difficulty, numDice, maxScore, sessionId, isDemo])
+    }, [rolling, submitting, done, playTurn, onFinish, difficulty, numDice, maxScore, sessionId, isDemo])
 
     const currentSum = dice.reduce((a, b) => a + b, 0)
 
@@ -161,13 +163,13 @@ export const DiceGame = memo(function DiceGame({
             <div className="w-full space-y-4">
                 <button
                     onClick={roll}
-                    disabled={rolling || submitting}
+                    disabled={rolling || submitting || done}
                     className="relative w-full h-20 rounded-full border-none cursor-pointer overflow-hidden transition-all active:scale-95 disabled:opacity-50 shadow-xl shadow-orange-500/20 bg-gradient-to-r from-[#F97316] to-[#C2410C]"
                 >
                     <div className="relative z-10 flex items-center justify-center gap-3">
-                        <Fuel className={`w-6 h-6 text-white ${rolling || submitting ? 'animate-spin' : ''}`} />
+                        <Fuel className={`w-6 h-6 text-white ${rolling || submitting || done ? 'animate-spin' : ''}`} />
                         <span className="text-lg font-black uppercase italic tracking-widest text-white">
-                            {rolling || submitting ? 'VALIDANDO...' : '¡LANZAR DADOS!'}
+                            {rolling || submitting || done ? 'VALIDANDO...' : '¡LANZAR DADOS!'}
                         </span>
                     </div>
                 </button>
