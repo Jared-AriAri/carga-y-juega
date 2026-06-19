@@ -4,6 +4,7 @@ import { supabase } from '../../../../lib/supabase'
 type PlayGameTurnResponse = {
     success: boolean
     won?: boolean
+    result?: string
     reward?: any
     error?: string
     alreadyPlayed?: boolean
@@ -18,13 +19,21 @@ export const useGameTurn = (gameId: string, userId: string) => {
             if (isDemo) {
                 const winThreshold = difficulty === 'facil' ? 0.8 : difficulty === 'media' ? 0.4 : 0.1
                 const isWinner = Math.random() < winThreshold
-                const finalWon = outcome === 'won' ? true : isWinner
+
+                let finalWon = false
+                if (outcome === 'won') {
+                    finalWon = true
+                } else if (outcome === 'lost') {
+                    finalWon = false
+                } else {
+                    finalWon = isWinner
+                }
 
                 return {
                     success: true,
                     won: finalWon,
                     result: finalWon ? 'won' : 'lost',
-                    reward: isWinner ? {
+                    reward: finalWon ? {
                         id: 'demo-prize',
                         title: 'PREMIO DE PRUEBA (DEMO)',
                         code: 'DEMO-2026',

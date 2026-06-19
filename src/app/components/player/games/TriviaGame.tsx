@@ -75,15 +75,21 @@ export const TriviaGame = memo(function TriviaGame({
     const handleTimeOut = async () => {
         if (answered) return
         setAnswered(true)
-        setTimeout(() => {
+        try {
+            const res = await playTurn(difficulty, sessionId, isDemo, 'lost')
+            setTimeout(() => {
+                onFinish(res)
+            }, 2000)
+        } catch (error) {
+            console.error(error)
             onFinish({
-                success: true,
+                success: false,
+                error: true,
                 won: false,
-                result: 'lost',
                 reward: 0,
                 points: 0
             })
-        }, 2000)
+        }
     }
 
     const handleAnswer = async (idx: number) => {
@@ -93,15 +99,21 @@ export const TriviaGame = memo(function TriviaGame({
         if (timerRef.current) clearInterval(timerRef.current)
 
         if (idx !== question.correct) {
-            setTimeout(() => {
+            try {
+                const res = await playTurn(difficulty, sessionId, isDemo, 'lost')
+                setTimeout(() => {
+                    onFinish(res)
+                }, 2000)
+            } catch (error) {
+                console.error(error)
                 onFinish({
-                    success: true,
+                    success: false,
+                    error: true,
                     won: false,
-                    result: 'lost',
                     reward: 0,
                     points: 0
                 })
-            }, 2000)
+            }
             return
         }
 

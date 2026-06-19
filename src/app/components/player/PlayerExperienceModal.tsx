@@ -188,16 +188,17 @@ export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({
             let finalExpiresAt = new Date(Date.now() + 2592000000).toISOString()
             let finalUserRewardId = isDemo ? 'demo' : rewardData.id
 
-            if (!isDemo) {
+            if (!isDemo && rewardData?.id) {
                 try {
-                    await supabase
-                        .from('game_sessions')
-                        .update({ status: 'completed', result: 'won', played_at: new Date().toISOString(), prize_id: rewardData.id })
-                        .eq('id', sessionId)
-
                     const { data: ins } = await supabase
                         .from('user_rewards')
-                        .insert({ user_id: user?.id, reward_id: rewardData.id, expires_at: finalExpiresAt, redeemed: false })
+                        .insert({
+                            user_id: user?.id,
+                            reward_id: rewardData.id,
+                            game_session_id: sessionId,
+                            expires_at: finalExpiresAt,
+                            redeemed: false
+                        })
                         .select('id, code, expires_at')
                         .single()
 
@@ -209,12 +210,16 @@ export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({
                 } catch (err) { console.error(err) }
             }
 
-            setWonPrize({ id: finalUserRewardId, code: finalRewardCode, prizeName: rewardData.title || rewardData.name, expiresAt: finalExpiresAt, instructions: rewardData.instructions, image_url: rewardData.image_url })
+            setWonPrize({
+                id: finalUserRewardId,
+                code: finalRewardCode,
+                prizeName: rewardData.title || rewardData.name,
+                expiresAt: finalExpiresAt,
+                instructions: rewardData.instructions,
+                image_url: rewardData.image_url
+            })
             setStep('celebration')
         } else {
-            if (!isDemo) {
-                await supabase.from('game_sessions').update({ status: 'completed', result: 'lost', played_at: new Date().toISOString() }).eq('id', sessionId)
-            }
             setStep('lost')
         }
     }

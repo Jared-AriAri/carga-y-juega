@@ -81,15 +81,8 @@ export const MemoryGame = memo(function MemoryGame({
 
             if (newMatched.size === cards.length) {
                 setDone(true)
-
                 try {
-                    const result = await playTurn(
-                        difficulty,
-                        sessionId,
-                        isDemo,
-                        'won'
-                    )
-
+                    const result = await playTurn(difficulty, sessionId, isDemo, 'won')
                     setTimeout(() => {
                         onFinish(result)
                     }, 1500)
@@ -108,36 +101,50 @@ export const MemoryGame = memo(function MemoryGame({
 
             if (currentMoves >= maxMoves) {
                 setDone(true)
-                setTimeout(() => {
+                try {
+                    const result = await playTurn(difficulty, sessionId, isDemo, 'lost')
+                    setTimeout(() => {
+                        onFinish(result)
+                    }, 500)
+                } catch (error) {
+                    console.error(error)
                     onFinish({
-                        success: true,
+                        success: false,
+                        error: true,
                         won: false,
                         reward: 0,
                         points: 0
                     })
-                }, 500)
+                }
             }
 
             return
         }
 
-        setTimeout(() => {
+        setTimeout(async () => {
             setFlipped([])
 
             if (currentMoves >= maxMoves) {
                 setDone(true)
-
-                setTimeout(() => {
+                try {
+                    const result = await playTurn(difficulty, sessionId, isDemo, 'lost')
+                    setTimeout(() => {
+                        onFinish(result)
+                    }, 500)
+                } catch (error) {
+                    console.error(error)
                     onFinish({
-                        success: true,
+                        success: false,
+                        error: true,
                         won: false,
                         reward: 0,
                         points: 0
                     })
-                }, 500)
+                }
             }
         }, 1000)
     }
+
     const cols = isHard ? 4 : 3
     const rows = Math.ceil((pairCount * 2) / cols)
 
