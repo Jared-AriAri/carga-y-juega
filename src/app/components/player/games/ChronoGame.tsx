@@ -72,7 +72,13 @@ export const ChronoGame = memo(function ChronoGame({
         setResultState(isWin ? 'success' : 'fail')
 
         if (!isWin) {
-            setTimeout(() => onFinish({ success: true, won: false, result: 'lost' }), 2000)
+            try {
+                const result = await playTurn(difficulty, sessionId, isDemo, 'lost')
+                setTimeout(() => onFinish(result), 2000)
+            } catch (err) {
+                console.error(err)
+                setTimeout(() => onFinish({ success: false, won: false, result: 'lost' }), 2000)
+            }
             return
         }
 
