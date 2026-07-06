@@ -92,7 +92,7 @@ export const MemoryGame = memo(function MemoryGame({
                         success: false,
                         error: true,
                         won: true,
-                        reward: 0,
+                        reward: null,
                         points: 0
                     })
                 }
@@ -112,7 +112,7 @@ export const MemoryGame = memo(function MemoryGame({
                         success: false,
                         error: true,
                         won: false,
-                        reward: 0,
+                        reward: null,
                         points: 0
                     })
                 }
@@ -137,7 +137,7 @@ export const MemoryGame = memo(function MemoryGame({
                         success: false,
                         error: true,
                         won: false,
-                        reward: 0,
+                        reward: null,
                         points: 0
                     })
                 }

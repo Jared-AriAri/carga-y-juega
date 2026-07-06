@@ -183,42 +183,22 @@ export const PlayerExperienceModal: React.FC<PlayerExperienceModalProps> = ({
         const isWin = result?.won === true || result?.result === 'won' || result?.status === 'won'
 
         if (isWin) {
-            const rewardData = result.reward || result.prize || { title: "Premio", instructions: "En caja" }
-            let finalRewardCode = isDemo ? 'DEMO-ONLY' : ''
-            let finalExpiresAt = new Date(Date.now() + 2592000000).toISOString()
-            let finalUserRewardId = isDemo ? 'demo' : rewardData.id
+            const rewardData = result.reward
+            const calculatedExpiresAt = new Date(Date.now() + 2592000000).toISOString()
 
-            if (!isDemo && rewardData?.id) {
-                try {
-                    const { data: ins } = await supabase
-                        .from('user_rewards')
-                        .insert({
-                            user_id: user?.id,
-                            reward_id: rewardData.id,
-                            game_session_id: sessionId,
-                            expires_at: finalExpiresAt,
-                            redeemed: false
-                        })
-                        .select('id, code, expires_at')
-                        .single()
-
-                    if (ins) {
-                        finalUserRewardId = ins.id
-                        finalRewardCode = ins.code
-                        finalExpiresAt = ins.expires_at
-                    }
-                } catch (err) { console.error(err) }
+            if (rewardData) {
+                setWonPrize({
+                    id: rewardData.id,
+                    code: rewardData.code || (isDemo ? 'DEMO-ONLY' : ''),
+                    prizeName: rewardData.title || rewardData.name || "Premio",
+                    expiresAt: calculatedExpiresAt,
+                    instructions: rewardData.instructions,
+                    image_url: rewardData.image_url
+                })
+                setStep('celebration')
+            } else {
+                setStep('lost')
             }
-
-            setWonPrize({
-                id: finalUserRewardId,
-                code: finalRewardCode,
-                prizeName: rewardData.title || rewardData.name,
-                expiresAt: finalExpiresAt,
-                instructions: rewardData.instructions,
-                image_url: rewardData.image_url
-            })
-            setStep('celebration')
         } else {
             setStep('lost')
         }
